@@ -1,0 +1,195 @@
+.home-glass {
+  --home-glass-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --home-glass-rim: rgb(236 216 201 / 25%);
+  --home-glass-rim-lit: rgb(239 194 155 / 70%);
+}
+
+.home-glass .home-glass-panel {
+  background:
+    linear-gradient(128deg, rgb(244 216 197 / 9%), transparent 47%),
+    linear-gradient(143deg, rgb(25 28 44 / 59%), rgb(12 14 24 / 63%) 65%, rgb(33 23 31 / 56%));
+  border-color: var(--home-glass-rim);
+  -webkit-backdrop-filter: blur(15px) saturate(145%);
+  backdrop-filter: blur(15px) saturate(145%);
+  box-shadow:
+    0 20px 46px -18px rgb(0 0 0 / 76%),
+    inset 0 1px 0 rgb(255 242 227 / 26%),
+    inset 0 -1px 0 rgb(255 242 227 / 7%);
+}
+
+.home-glass-panel::after,
+.home-glass-tile::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(130deg, rgb(255 232 212 / 10%), transparent 30% 82%, rgb(238 161 110 / 6%));
+}
+
+.home-glass-label {
+  color: #f0cbae;
+  text-shadow: 0 1px 8px #080910, 0 1px 2px #080910;
+}
+
+.home-glass-hero {
+  animation: home-glass-arrive 550ms var(--home-glass-ease) backwards;
+}
+
+.home-glass-profile {
+  animation: home-glass-arrive 575ms var(--home-glass-ease) 75ms backwards;
+}
+
+.home-glass-hero-art {
+  opacity: 0.87;
+  mask-image: linear-gradient(to right, transparent, black 35%, black 82%, transparent);
+}
+
+.home-glass-art-shade {
+  background:
+    linear-gradient(90deg, rgb(11 12 21 / 65%) 8%, rgb(11 12 21 / 48%) 37%, transparent 76%),
+    linear-gradient(0deg, rgb(9 11 19 / 45%), transparent 53%);
+}
+
+.home-glass-hero-copy {
+  animation: home-glass-copy-in 330ms var(--home-glass-ease) backwards;
+}
+
+.home-glass-carousel {
+  border-top: 1px solid rgb(237 216 197 / 18%);
+  background: linear-gradient(180deg, rgb(246 221 200 / 7%), transparent 53%), rgb(9 11 18 / 58%);
+}
+
+.home-glass-portrait {
+  border-color: rgb(224 210 198 / 22%);
+  opacity: 0.8;
+  transition: opacity 220ms ease, border-color 220ms ease, box-shadow 220ms ease, transform 260ms var(--home-glass-ease);
+}
+
+.home-glass-portrait[aria-pressed='true'] {
+  border-color: var(--home-glass-rim-lit);
+  box-shadow: 0 0 0 1px rgb(245 209 176 / 50%), 0 3px 14px rgb(229 157 105 / 21%);
+  opacity: 1;
+}
+
+.home-glass-portrait-line {
+  transform: scaleX(0);
+  opacity: 0;
+  transition: transform 280ms var(--home-glass-ease), opacity 180ms ease;
+}
+
+.home-glass-portrait[aria-pressed='true'] .home-glass-portrait-line {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+.home-glass-control {
+  transition: transform 250ms var(--home-glass-ease), background-color 200ms ease, border-color 200ms ease;
+}
+
+.home-glass-control:active {
+  transform: scale(0.96);
+}
+
+.home-glass-arrow {
+  transition: transform 280ms var(--home-glass-ease);
+}
+
+.home-glass-tile {
+  border: 1px solid var(--home-glass-rim);
+  background: linear-gradient(145deg, rgb(37 42 61 / 71%), rgb(14 17 27 / 68%) 57%, rgb(46 31 39 / 64%));
+  box-shadow: 0 10px 24px -8px rgb(0 0 0 / 65%), inset 0 1px 0 rgb(255 240 226 / 21%);
+  animation: home-glass-arrive 565ms var(--home-glass-ease) var(--home-glass-delay, 140ms) backwards;
+  transition: transform 300ms var(--home-glass-ease), border-color 230ms ease, box-shadow 260ms ease;
+}
+
+.home-glass-tile:nth-child(2) { --home-glass-delay: 180ms; }
+.home-glass-tile:nth-child(3) { --home-glass-delay: 220ms; }
+.home-glass-tile:nth-child(4) { --home-glass-delay: 260ms; }
+.home-glass-tile:nth-child(5) { --home-glass-delay: 300ms; }
+.home-glass-tile:nth-child(6) { --home-glass-delay: 340ms; }
+
+.home-glass-tile::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgb(255 230 202 / 13%) 49%, transparent 69%);
+  opacity: 0;
+  transform: translateX(-82%);
+  transition: opacity 220ms ease, transform 630ms var(--home-glass-ease);
+}
+
+.home-glass-tile-art {
+  opacity: 0.61;
+  transition: opacity 260ms ease, transform 450ms var(--home-glass-ease);
+}
+
+.home-glass-tile:focus-visible {
+  animation: none;
+  border-color: var(--home-glass-rim-lit);
+}
+
+.home-glass-tile:active {
+  transform: scale(0.985);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .home-glass-tile:hover {
+    transform: translateY(-4px);
+    border-color: var(--home-glass-rim-lit);
+    box-shadow: 0 18px 34px -10px rgb(0 0 0 / 75%), inset 0 1px 0 rgb(255 232 209 / 42%);
+  }
+
+  .home-glass-tile:hover::before {
+    opacity: 1;
+    transform: translateX(76%);
+  }
+
+  .home-glass-tile:hover .home-glass-tile-art {
+    opacity: 0.85;
+    transform: scale(1.045);
+  }
+
+  .home-glass-tile:hover .home-glass-arrow,
+  .home-glass-profile a:hover .home-glass-arrow {
+    transform: translate(2px, -2px);
+  }
+
+  .home-glass-portrait:hover {
+    transform: translateY(-2px);
+    opacity: 1;
+  }
+}
+
+@media (max-width: 639px) {
+  .home-glass-hero-art {
+    opacity: 0.72;
+  }
+}
+
+@keyframes home-glass-arrive {
+  from { opacity: 0; transform: translateY(11px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes home-glass-copy-in {
+  from { opacity: 0.38; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-glass :is(.home-glass-panel, .home-glass-hero-copy, .home-glass-tile) {
+    animation: none;
+  }
+
+  .home-glass :is(.home-glass-control, .home-glass-tile, .home-glass-arrow, .home-glass-tile-art, .home-glass-portrait, .home-glass-portrait-line) {
+    transition: none;
+    transform: none;
+  }
+
+  .home-glass-tile::before {
+    display: none;
+  }
+}

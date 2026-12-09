@@ -14,7 +14,7 @@ interface Props {
   nickname?: string;
 }
 
-const secondaryLink = 'focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-2 text-sm font-semibold text-[#f3e8df] transition-colors hover:border-[#caa07d]/55';
+const secondaryLink = 'home-glass-control focus-ring inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] px-2 text-sm font-semibold text-[#f3e8df] transition-colors hover:border-[#caa07d]/55';
 
 export function ProfileOverviewCard({ characterCount, luck, mapPercent, isAdmin, nickname }: Props) {
   const [profile] = useLocalStorage('ww_profile', DEFAULT_PLAYER_PROFILE);
@@ -30,14 +30,14 @@ export function ProfileOverviewCard({ characterCount, luck, mapPercent, isAdmin,
   ];
 
   return (
-    <section aria-labelledby="home-profile-heading" className="relative isolate flex min-w-0 flex-col overflow-hidden rounded-3xl border border-[#caa07d]/20 bg-[#101117] p-5 shadow-[0_16px_44px_#0004] xl:p-6">
+    <section aria-labelledby="home-profile-heading" className="glass-panel home-glass-panel home-glass-profile isolate flex min-w-0 flex-col overflow-hidden p-5 xl:p-6">
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-40 overflow-hidden bg-[radial-gradient(ellipse_at_top_right,#6c493d70,transparent_72%)]">
         {bannerUrl && (
           <img src={bannerUrl} alt="" className="h-full w-full object-cover opacity-35 [mask-image:linear-gradient(black,transparent)]" />
         )}
       </div>
 
-      <h2 id="home-profile-heading" className="text-xs font-semibold uppercase tracking-[0.18em] text-[#caa07d]">
+      <h2 id="home-profile-heading" className="home-glass-label text-xs font-semibold uppercase tracking-[0.18em]">
         Профиль игрока
       </h2>
       <Link to="/profile" className="focus-ring group mt-4 flex min-w-0 items-center gap-3 rounded-xl">
@@ -50,7 +50,7 @@ export function ProfileOverviewCard({ characterCount, luck, mapPercent, isAdmin,
           <p className="mt-1 text-xs tabular-nums text-gray-300">UID {profile.uid} · UL {profile.unionLevel}</p>
           <p className="mt-1 text-xs font-medium text-[#d9ae8e]">Доставщик солнца</p>
         </div>
-        <ArrowUpRight size={16} aria-hidden="true" className="shrink-0 text-[#caa07d]" />
+        <ArrowUpRight size={16} aria-hidden="true" className="home-glass-arrow shrink-0 text-[#ecd2ba]" />
       </Link>
 
       <dl className="mt-4 divide-y divide-white/10 border-y border-white/10">

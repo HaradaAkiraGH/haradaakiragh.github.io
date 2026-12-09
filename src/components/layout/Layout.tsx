@@ -63,11 +63,11 @@ export const Layout = () => {
         style={{
           transition: 'padding-left 300ms cubic-bezier(0.4, 0, 0.2, 1)',
         }}
-        className={`relative z-10 min-w-0 flex-1 pb-20 md:pb-0 min-h-screen ${isHome ? 'bg-[#07080d]/90' : ''} ${
+        className={`relative z-10 min-w-0 flex-1 pb-20 md:pb-0 min-h-screen ${
           collapsed ? 'md:pl-28' : 'md:pl-72'
         }`}
       >
-        <div className={`mx-auto p-4 md:p-8 animate-fade-in ${isHome ? 'max-w-[1540px]' : 'max-w-7xl'}`}>
+        <div className={`mx-auto p-4 md:p-8 ${isHome ? 'max-w-[1540px]' : 'max-w-7xl animate-fade-in'}`}>
           <Outlet />
         </div>
       </main>
