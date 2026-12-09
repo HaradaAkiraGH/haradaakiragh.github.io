@@ -7,6 +7,25 @@ import { IMAGES } from '../data/images';
 import { PRYDWEN_CHAR_META, PrydwenTier, PrydwenRoleCol } from '../data/prydwenMeta';
 import type { Character } from '../data/types';
 import { apiGetCharacterOverrides, API_ENABLED } from './api';
+import { HOME_TILES_CLOUD_ID, saveHomeTiles } from './homeTilesStorage';
+
+export {
+  DEFAULT_HOME_TILES,
+  getHomeTiles,
+  HOME_TILES_CLOUD_ID,
+  resetHomeTiles,
+  saveHomeTiles,
+  type HomeTileItem,
+} from './homeTilesStorage';
+
+export {
+  getAdminGuides,
+  getAdminNews,
+  saveAdminGuides,
+  saveAdminNews,
+  type AdminGuideItem,
+  type AdminNewsItem,
+} from './adminCmsStorage';
 
 const CUSTOM_CHARS_KEY = 'ww_admin_custom_chars_v1';
 const CHAR_OVERRIDES_KEY = 'ww_admin_char_overrides_v1';
@@ -14,13 +33,6 @@ const CUSTOM_IMAGES_KEY = 'ww_admin_custom_images_v1';
 const CUSTOM_ICONS_KEY = 'ww_admin_custom_icons_v1';
 const CUSTOM_SPLASHES_KEY = 'ww_admin_custom_splashes_v1';
 const CUSTOM_ART_POS_KEY = 'ww_admin_custom_art_pos_v1';
-const CUSTOM_NEWS_KEY = 'ww_admin_news_v1';
-const CUSTOM_GUIDES_KEY = 'ww_admin_guides_v1';
-// Ключ v2 автоматически сбрасывает старый тестовый кэш v1
-const HOME_TILES_KEY = 'ww_admin_home_tiles_v2';
-
-export const HOME_TILES_CLOUD_ID = '__home_tiles_config_v2__';
-
 const ORIGINAL_CHARS_SNAPSHOT: Map<string, Character> = new Map(
   CHARACTERS.map((c) => [c.id, JSON.parse(JSON.stringify(c)) as Character]),
 );
@@ -54,146 +66,6 @@ export interface CharacterArtBundle {
   icon: string;
   splash: string;
   transforms: CharacterArtTransforms;
-}
-
-/* ==================== 6 ГОРИЗОНТАЛЬНЫХ ПЛИТОК ИЗ ОРИГИНАЛЬНОГО HOMEPAGE.TSX ==================== */
-export interface HomeTileItem {
-  id: string;
-  title: string;
-  badge: string;
-  description: string;
-  path: string;
-  image: string;
-  imagePosX?: number;
-  imagePosY?: number;
-  imageScale?: number;
-}
-
-export const DEFAULT_HOME_TILES: HomeTileItem[] = [
-  {
-    id: 'tile-characters',
-    title: 'Каталог резонаторов',
-    badge: '61 героев',
-    description:
-      '61 игровых персонажей · Билды, эхо, ротации и прокачка',
-    path: '/characters',
-    image:
-      'https://images.unsplash.com/photo-1508739773434-c26b3d09e071?auto=format&fit=crop&w=900&q=80',
-    imagePosX: 50,
-    imagePosY: 50,
-    imageScale: 105,
-  },
-  {
-    id: 'tile-pulls',
-    title: 'Pull Tracker & Аналитика 50/50',
-    badge: 'Трекер',
-    description:
-      'Импорт истории круток из игры, лента 5★ пити и авто-расчёт S0–S6',
-    path: '/pulls',
-    image:
-      'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=900&q=80',
-    imagePosX: 50,
-    imagePosY: 50,
-    imageScale: 105,
-  },
-  {
-    id: 'tile-bestiary',
-    title: 'Бестиарий Соларис-3',
-    badge: 'Архив 3.7',
-    description:
-      'Полная база всех материалов вознесения (патч 3.7), оружия, эхо и боссов',
-    path: '/bestiary',
-    image:
-      'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=80',
-    imagePosX: 50,
-    imagePosY: 50,
-    imageScale: 105,
-  },
-  {
-    id: 'tile-calculator',
-    title: 'Оценщик Эхо (Echo Scorer)',
-    badge: 'SSS Калькулятор',
-    description:
-      'Проверка сабстатов Эхо с рангами B–SSS, расчёт Crit Value и урона',
-    path: '/calculator',
-    image:
-      'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=900&q=80',
-    imagePosX: 50,
-    imagePosY: 50,
-    imageScale: 105,
-  },
-  {
-    id: 'tile-map',
-    title: 'Интерактивная карта',
-    badge: 'Собрано 0%',
-    description:
-      'Сундуки, боссы, головоломки и точки фарма Хуанлуна и Ринаты',
-    path: '/map',
-    image:
-      'https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=900&q=80',
-    imagePosX: 50,
-    imagePosY: 50,
-    imageScale: 105,
-  },
-  {
-    id: 'tile-meta',
-    title: 'Мета-тирлист патча',
-    badge: 'Tier T0–T3',
-    description:
-      'Актуальный рейтинг резонаторов для Tower of Adversity и Whimpering Wastes',
-    path: '/meta',
-    image:
-      'https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=900&q=80',
-    imagePosX: 50,
-    imagePosY: 50,
-    imageScale: 105,
-  },
-];
-
-export const getHomeTiles = (): HomeTileItem[] => {
-  try {
-    const raw = localStorage.getItem(HOME_TILES_KEY);
-    if (!raw) return DEFAULT_HOME_TILES;
-    const parsed = JSON.parse(raw) as HomeTileItem[];
-    return Array.isArray(parsed) && parsed.length > 0 ? parsed : DEFAULT_HOME_TILES;
-  } catch {
-    return DEFAULT_HOME_TILES;
-  }
-};
-
-export const saveHomeTiles = (tiles: HomeTileItem[]): void => {
-  try {
-    localStorage.setItem(HOME_TILES_KEY, JSON.stringify(tiles));
-  } catch {
-    // игнорируем переполнение
-  }
-};
-
-export const resetHomeTiles = (): HomeTileItem[] => {
-  try {
-    localStorage.removeItem(HOME_TILES_KEY);
-  } catch {
-    // игнорируем
-  }
-  return DEFAULT_HOME_TILES;
-};
-
-export interface AdminNewsItem {
-  id: string;
-  title: string;
-  category: 'Обновление' | 'Ивент' | 'Баннер' | 'Система';
-  date: string;
-  summary: string;
-  image?: string;
-}
-
-export interface AdminGuideItem {
-  id: string;
-  title: string;
-  category: 'Новичкам' | 'Боевая механика' | 'Эхо и Билды' | 'Эндгейм';
-  readTime: string;
-  author: string;
-  content: string;
 }
 
 export const getCustomImagesMap = (): Record<string, string> => {
@@ -490,11 +362,7 @@ export const syncAdminContentToRuntime = (
   }
 };
 
-let initialized = false;
-export const initAdminRuntimeSync = async (): Promise<void> => {
-  syncAdminContentToRuntime();
-  if (initialized || !API_ENABLED) return;
-  initialized = true;
+async function loadCloudOverrides(): Promise<void> {
   try {
     const res: any = await apiGetCharacterOverrides();
     if (Array.isArray(res?.overrides)) {
@@ -510,38 +378,10 @@ export const initAdminRuntimeSync = async (): Promise<void> => {
   } catch {
     // работаем на локальном кэше
   }
-};
+}
 
-export const getAdminNews = (): AdminNewsItem[] => {
-  try {
-    const raw = localStorage.getItem(CUSTOM_NEWS_KEY);
-    return raw ? (JSON.parse(raw) as AdminNewsItem[]) : [];
-  } catch {
-    return [];
-  }
-};
-
-export const saveAdminNews = (items: AdminNewsItem[]): void => {
-  try {
-    localStorage.setItem(CUSTOM_NEWS_KEY, JSON.stringify(items));
-  } catch {
-    // игнорируем
-  }
-};
-
-export const getAdminGuides = (): AdminGuideItem[] => {
-  try {
-    const raw = localStorage.getItem(CUSTOM_GUIDES_KEY);
-    return raw ? (JSON.parse(raw) as AdminGuideItem[]) : [];
-  } catch {
-    return [];
-  }
-};
-
-export const saveAdminGuides = (items: AdminGuideItem[]): void => {
-  try {
-    localStorage.setItem(CUSTOM_GUIDES_KEY, JSON.stringify(items));
-  } catch {
-    // игнорируем
-  }
+let cloudSync: Promise<void> | undefined;
+export const initAdminRuntimeSync = async (): Promise<void> => {
+  syncAdminContentToRuntime();
+  if (API_ENABLED) await (cloudSync ??= loadCloudOverrides());
 };

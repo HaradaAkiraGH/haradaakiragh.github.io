@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { Trophy, Users, Sparkles, Layers } from 'lucide-react';
 import { CHARACTERS, getCharacterById } from '../data/characters';
 import { ImagePlaceholder } from '../components/ui/ImagePlaceholder';
-import { ELEMENTS } from '../utils/constants';
+import { ELEMENTS, TIER_STYLES } from '../utils/constants';
 import { getCharacterResonanceChain } from '../utils/pullMatch';
 import {
   PRYDWEN_CHAR_META,
@@ -23,17 +23,6 @@ const COLUMNS: PrydwenRoleCol[] = [
   'Hybrid / Sub DPS',
   'Support / Sustain',
 ];
-
-const TIER_BADGE_STYLE: Record<PrydwenTier, string> = {
-  T0: 'bg-gradient-to-b from-amber-400/30 to-amber-600/15 text-amber-300 border-amber-400/50 shadow-[0_0_24px_rgba(251,191,36,0.2)]',
-  'T0.5':
-    'bg-gradient-to-b from-rose-500/25 to-rose-700/15 text-rose-300 border-rose-400/45',
-  T1: 'bg-gradient-to-b from-purple-500/25 to-purple-700/15 text-purple-300 border-purple-400/45',
-  'T1.5':
-    'bg-gradient-to-b from-sky-500/25 to-sky-700/15 text-sky-300 border-sky-400/40',
-  T2: 'bg-gradient-to-b from-emerald-500/20 to-emerald-700/10 text-emerald-300 border-emerald-400/35',
-  T3: 'bg-white/[0.04] text-gray-400 border-white/10',
-};
 
 export const MetaPage = () => {
   useDocumentMeta({
@@ -192,7 +181,7 @@ export const MetaPage = () => {
                 } gap-3 items-stretch`}
               >
                 <div
-                  className={`rounded-2xl border flex flex-col items-center justify-center p-4 shrink-0 ${TIER_BADGE_STYLE[tier]}`}
+                  className={`rounded-2xl border flex flex-col items-center justify-center p-4 shrink-0 ${TIER_STYLES[tier]}`}
                 >
                   <span className="text-2xl sm:text-3xl font-black tracking-tight">{tier}</span>
                   <span className="text-[10px] font-bold uppercase tracking-widest opacity-75 mt-0.5">
@@ -325,7 +314,7 @@ export const MetaPage = () => {
                   </div>
 
                   <span
-                    className={`px-3.5 py-1.5 rounded-xl border text-base font-black shrink-0 ${TIER_BADGE_STYLE[teamTier]}`}
+                    className={`px-3.5 py-1.5 rounded-xl border text-base font-black shrink-0 ${TIER_STYLES[teamTier]}`}
                   >
                     {teamTier}
                   </span>

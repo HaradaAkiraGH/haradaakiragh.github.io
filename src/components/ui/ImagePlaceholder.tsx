@@ -1,6 +1,6 @@
 // Отрисовка портретов персонажей с поддержкой 3 форматов (card, icon, splash)
 // и точным позиционированием (X%, Y%, Scale%), настроенным в Админке
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { IMAGES } from '../../data/images';
 import { getCharacterArtUrls } from '../../utils/adminStorage';
 
@@ -31,8 +31,6 @@ export const ImagePlaceholder = ({
   className = '',
   variant,
 }: Props) => {
-  const [failed, setFailed] = useState(false);
-
   const arts = getCharacterArtUrls(id);
 
   let resolvedVariant: 'card' | 'icon' | 'splash' = variant ?? 'card';
@@ -48,7 +46,7 @@ export const ImagePlaceholder = ({
     }
   }
 
-  const src =
+  const artUrl =
     resolvedVariant === 'icon'
       ? arts.icon || arts.card || IMAGES[id]
       : resolvedVariant === 'splash'
@@ -57,17 +55,18 @@ export const ImagePlaceholder = ({
 
   const pos = arts.transforms[resolvedVariant] ?? { x: 50, y: 15, scale: 100 };
 
-  useEffect(() => {
-    setFailed(false);
-  }, [id, src]);
+  const src = artUrl?.startsWith('/images/') || artUrl?.startsWith('/icons/')
+    ? `${import.meta.env.BASE_URL}${artUrl.slice(1)}`
+    : artUrl;
+  const [failedSrc, setFailedSrc] = useState<string>();
 
-  if (src && !failed) {
+  if (src && src !== failedSrc) {
     return (
       <img
         src={src}
         alt={initials}
         decoding="async"
-        onError={() => setFailed(true)}
+        onError={() => setFailedSrc(src)}
         style={{
           imageRendering: 'auto',
           WebkitBackfaceVisibility: 'hidden',

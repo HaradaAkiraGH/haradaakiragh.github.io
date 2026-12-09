@@ -1,6 +1,6 @@
 // Общий каркас сайта: плавная синхронизация сворачивания сайдбара + автоподгрузка новых героев из админки
 import { useEffect, useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { Outlet, useMatch } from 'react-router-dom';
 import { ChevronLeft } from 'lucide-react';
 import { Sidebar } from './Sidebar';
 import { MobileNav } from './MobileNav';
@@ -10,6 +10,7 @@ import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { initAdminRuntimeSync } from '../../utils/adminStorage';
 
 export const Layout = () => {
+  const isHome = Boolean(useMatch('/home'));
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [collapsed, setCollapsed] = useLocalStorage<boolean>('ww_sidebar_collapsed', false);
   const [, setSyncTick] = useState(0);
@@ -62,11 +63,11 @@ export const Layout = () => {
         style={{
           transition: 'padding-left 300ms cubic-bezier(0.4, 0, 0.2, 1)',
         }}
-        className={`relative z-10 flex-1 pb-20 md:pb-0 min-h-screen ${
+        className={`relative z-10 min-w-0 flex-1 pb-20 md:pb-0 min-h-screen ${isHome ? 'bg-[#07080d]/90' : ''} ${
           collapsed ? 'md:pl-28' : 'md:pl-72'
         }`}
       >
-        <div className="max-w-7xl mx-auto p-4 md:p-8 animate-fade-in">
+        <div className={`mx-auto p-4 md:p-8 animate-fade-in ${isHome ? 'max-w-[1540px]' : 'max-w-7xl'}`}>
           <Outlet />
         </div>
       </main>

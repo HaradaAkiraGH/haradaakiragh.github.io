@@ -1,84 +1,23 @@
 // Плавающий сайдбар Stellar Wiki без белой обводки, с мягкой глубокой тенью и синхронным сворачиванием
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { NavLink, useNavigate, Link, useLocation } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { useEffect, useRef, useState } from 'react';
+import { NavLink, useNavigate, Link } from 'react-router-dom';
 import {
   Compass,
-  House,
-  Users,
-  Skull,
-  Archive,
-  Dice5,
-  Map,
-  Trophy,
-  Calculator,
-  Newspaper,
-  BookOpen,
-  Settings as SettingsIcon,
   Search,
   LogOut,
-  ShieldCheck,
   Play,
   Pause,
   Volume2,
   VolumeX,
   Clock,
 } from 'lucide-react';
-import { NAV_ITEMS } from '../../utils/constants';
-import { CHARACTERS } from '../../data/characters';
 import { MAP_MARKERS } from '../../data/map';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
-import { PlayerProfile } from '../../data/types';
 import { useAuth } from '../../hooks/useAuth';
 import { getCachedLuckSummary } from '../../utils/pullMatch';
-
-const ICONS: Record<string, any> = {
-  home: House,
-  users: Users,
-  bestiary: Skull,
-  archive: Archive,
-  dice: Dice5,
-  map: Map,
-  trophy: Trophy,
-  calculator: Calculator,
-  news: Newspaper,
-  guides: BookOpen,
-  settings: SettingsIcon,
-};
-
-const DEFAULT_PROFILE: PlayerProfile = {
-  uid: '700134928',
-  nickname: 'HaradaAkira',
-  unionLevel: 80,
-  signature: '',
-  roster: [],
-};
-
-const GROUP_MAP: Record<string, 'db' | 'tools' | 'system'> = {
-  home: 'db',
-  characters: 'db',
-  bestiary: 'db',
-  meta: 'db',
-  pulls: 'tools',
-  map: 'tools',
-  calculator: 'tools',
-  guides: 'system',
-  news: 'system',
-  settings: 'system',
-};
-
-const SPRING = { type: 'spring' as const, bounce: 0.2, duration: 0.5 };
-
-function getShortResetTimer(): string {
-  const now = new Date();
-  const target = new Date(now);
-  target.setHours(4, 0, 0, 0);
-  if (now >= target) target.setDate(target.getDate() + 1);
-  const diff = Math.max(0, target.getTime() - now.getTime());
-  const h = Math.floor(diff / 3600000);
-  const m = Math.floor((diff % 3600000) / 60000);
-  return `${String(h).padStart(2, '0')}ч ${String(m).padStart(2, '0')}м`;
-}
+import { dailyResetParts, useNow } from '../../utils/countdown';
+import { DEFAULT_PLAYER_PROFILE, readProfileArtwork } from '../../utils/profileOverview';
+import { SidebarNavigation } from './SidebarNavigation';
 
 interface Props {
   onOpenSearch: () => void;
@@ -87,40 +26,15 @@ interface Props {
 }
 
 export const Sidebar = ({ onOpenSearch, collapsed }: Props) => {
-  const location = useLocation();
   const navigate = useNavigate();
   const { user, logout } = useAuth();
-  const [profile] = useLocalStorage<PlayerProfile>('ww_profile', DEFAULT_PROFILE);
+  const [profile] = useLocalStorage('ww_profile', DEFAULT_PLAYER_PROFILE);
   const [collected] = useLocalStorage<string[]>('ww_map_collected', []);
 
-  const [customData, setCustomData] = useState<{
-    avatarUrl?: string;
-    bannerUrl?: string;
-    username?: string;
-  }>({});
-
-  useEffect(() => {
-    try {
-      const rawV2 = localStorage.getItem('ww_profile_custom_v2');
-      const rawV1 = localStorage.getItem('ww_profile_custom_v1');
-      const parsed = JSON.parse(rawV2 || rawV1 || '{}');
-      setCustomData(parsed);
-    } catch {
-      setCustomData({});
-    }
-  }, [location.pathname]);
-
-  const luckSummary = useMemo(() => getCachedLuckSummary(), [location.pathname]);
-  const mapPercent = useMemo(
-    () => Math.round((collected.length / Math.max(1, MAP_MARKERS.length)) * 100),
-    [collected],
-  );
-
-  const [resetTime, setResetTime] = useState(() => getShortResetTimer());
-  useEffect(() => {
-    const id = setInterval(() => setResetTime(getShortResetTimer()), 30000);
-    return () => clearInterval(id);
-  }, []);
+  const customData = readProfileArtwork();
+  const luckSummary = getCachedLuckSummary();
+  const mapPercent = Math.round((collected.length / Math.max(1, MAP_MARKERS.length)) * 100);
+  const reset = dailyResetParts(useNow(30000));
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -154,52 +68,8 @@ export const Sidebar = ({ onOpenSearch, collapsed }: Props) => {
     navigate('/login');
   };
 
-  const fullNavItems = useMemo(() => {
-    const hasBestiary = NAV_ITEMS.some((i) => i.path === '/bestiary' || i.id === 'bestiary');
-    if (hasBestiary) return NAV_ITEMS;
-    const copy = [...NAV_ITEMS];
-    const charIdx = copy.findIndex((i) => i.id === 'characters');
-    copy.splice(charIdx + 1, 0, {
-      id: 'bestiary',
-      label: 'Бестиарий',
-      icon: 'bestiary',
-      path: '/bestiary',
-    });
-    return copy;
-  }, []);
-
-  const getBadgeForItem = (id: string): { text: string; highlight?: boolean } | null => {
-    switch (id) {
-      case 'characters':
-        return { text: String(CHARACTERS.length), highlight: true };
-      case 'pulls':
-        return luckSummary?.luckGrade && luckSummary.luckGrade !== '—'
-          ? { text: luckSummary.luckGrade, highlight: true }
-          : { text: '50/50' };
-      case 'map':
-        return { text: `${mapPercent}%` };
-      case 'meta':
-        return { text: 'T0' };
-      case 'calculator':
-        return { text: 'ECHO' };
-      default:
-        return null;
-    }
-  };
-
-  const groups = useMemo(() => {
-    const db = fullNavItems.filter((i) => (GROUP_MAP[i.id] ?? 'system') === 'db');
-    const tools = fullNavItems.filter((i) => GROUP_MAP[i.id] === 'tools');
-    const sys = fullNavItems.filter((i) => (GROUP_MAP[i.id] ?? 'system') === 'system');
-    return [
-      { key: 'db', title: 'ЭНЦИКЛОПЕДИЯ', items: db },
-      { key: 'tools', title: 'ТЕРМИНАЛЫ', items: tools },
-      { key: 'system', title: 'СИСТЕМА', items: sys },
-    ];
-  }, [fullNavItems]);
-
   const displayName = profile.nickname || user?.nickname || 'Rover';
-  const avatarSrc = customData.avatarUrl || '/images/Camellya_Card.webp';
+  const avatarSrc = customData.avatarUrl || `${import.meta.env.BASE_URL}images/Camellya_Card.webp`;
 
   return (
     <aside
@@ -211,7 +81,7 @@ export const Sidebar = ({ onOpenSearch, collapsed }: Props) => {
     >
       <audio
         ref={audioRef}
-        src="/login-bgm.mp3"
+        src={`${import.meta.env.BASE_URL}login-bgm.mp3`}
         loop
         preload="none"
         onPlay={() => setPlaying(true)}
@@ -227,7 +97,7 @@ export const Sidebar = ({ onOpenSearch, collapsed }: Props) => {
       {/* 1. ШАПКА САЙДБАРА */}
       <Link
         to="/home"
-        className={`relative z-10 pt-5 pb-4 border-b border-white/[0.04] focus-ring flex items-center transition-all ${
+        className={`relative z-10 shrink-0 pt-5 pb-4 border-b border-white/[0.04] focus-ring flex items-center transition-all ${
           collapsed ? 'px-3 justify-center' : 'px-5 gap-3.5 justify-start'
         }`}
       >
@@ -264,7 +134,7 @@ export const Sidebar = ({ onOpenSearch, collapsed }: Props) => {
       {/* 2. КНОПКА ГЛОБАЛЬНОГО ПОИСКА */}
       <button
         onClick={onOpenSearch}
-        className={`relative z-10 mx-3.5 mt-3.5 flex items-center rounded-2xl bg-[#131622]/90 hover:bg-[#191d2d] text-gray-300 hover:text-ivory transition-all focus-ring group ${
+        className={`relative z-10 mx-3.5 mt-3.5 shrink-0 flex items-center rounded-2xl bg-[#131622]/90 hover:bg-[#191d2d] text-gray-300 hover:text-ivory transition-all focus-ring group ${
           collapsed ? 'p-2.5 justify-center' : 'px-3.5 py-2.5 justify-between'
         }`}
         aria-label="Открыть поиск (Ctrl+K)"
@@ -289,139 +159,16 @@ export const Sidebar = ({ onOpenSearch, collapsed }: Props) => {
       </button>
 
       {/* 3. НАВИГАЦИЯ */}
-      <nav className="relative z-10 flex-1 px-3 py-3 space-y-4 overflow-y-auto no-scrollbar overflow-x-hidden">
-        {groups.map((group) => (
-          <div key={group.key} className="space-y-1">
-            {!collapsed ? (
-              <div className="px-3 pb-1 flex items-center gap-2">
-                <span className="text-[9px] font-extrabold tracking-[0.22em] text-gray-500 uppercase">
-                  {group.title}
-                </span>
-                <span className="flex-1 h-[1px] bg-gradient-to-r from-white/[0.05] to-transparent" />
-              </div>
-            ) : (
-              <div className="mx-3 my-1 h-[1px] bg-white/[0.05]" />
-            )}
-
-            {group.items.map((item) => {
-              const Icon = item.id === 'bestiary' ? Skull : ICONS[item.icon] ?? House;
-              const badge = getBadgeForItem(item.id);
-
-              return (
-                <NavLink
-                  key={item.id}
-                  to={item.path}
-                  title={item.label}
-                  className={({ isActive }) =>
-                    `group relative flex items-center rounded-xl transition-all duration-200 focus-ring ${
-                      collapsed ? 'justify-center py-2.5 px-2' : 'justify-between px-3 py-2'
-                    } ${
-                      isActive
-                        ? 'text-ivory'
-                        : 'text-gray-400 hover:text-ivory hover:bg-white/[0.04]'
-                    }`
-                  }
-                >
-                  {({ isActive }) => (
-                    <>
-                      {isActive && (
-                        <motion.span
-                          layoutId="nav-pill"
-                          className="absolute inset-0 rounded-xl bg-gradient-to-r from-accent/25 via-accent/10 to-transparent shadow-[0_0_20px_rgba(202,160,125,0.14)]"
-                          transition={SPRING}
-                        />
-                      )}
-
-                      {isActive && (
-                        <motion.span
-                          layoutId="nav-bar"
-                          className="absolute left-1 top-2 bottom-2 w-1 rounded-full bg-gradient-to-b from-ivory to-accent shadow-[0_0_8px_rgba(247,236,230,0.9)]"
-                          transition={SPRING}
-                        />
-                      )}
-
-                      <div className="relative z-10 flex items-center gap-3 min-w-0">
-                        <span
-                          className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
-                            isActive
-                              ? 'bg-accent/25 text-accent-light'
-                              : 'bg-white/[0.03] text-gray-400 group-hover:text-ivory group-hover:bg-white/[0.07]'
-                          }`}
-                        >
-                          <Icon size={15} />
-                        </span>
-
-                        {!collapsed && (
-                          <span className="text-[13px] font-semibold truncate">{item.label}</span>
-                        )}
-                      </div>
-
-                      {!collapsed && badge && (
-                        <span
-                          className={`relative z-10 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold tracking-wider tabular-nums shrink-0 ${
-                            isActive || badge.highlight
-                              ? 'bg-accent/20 text-accent-light'
-                              : 'bg-white/[0.05] text-gray-400'
-                          }`}
-                        >
-                          {badge.text}
-                        </span>
-                      )}
-                    </>
-                  )}
-                </NavLink>
-              );
-            })}
-          </div>
-        ))}
-
-        {user?.role === 'admin' && (
-          <div className="pt-1">
-            <NavLink
-              to="/admin"
-              title="Админка"
-              className={({ isActive }) =>
-                `group relative flex items-center rounded-xl transition-all duration-200 focus-ring ${
-                  collapsed ? 'justify-center py-2.5 px-2' : 'justify-between px-3 py-2'
-                } ${
-                  isActive
-                    ? 'text-amber-200'
-                    : 'text-amber-300/80 hover:text-amber-200 hover:bg-amber-500/10'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  {isActive && (
-                    <motion.span
-                      layoutId="nav-pill"
-                      className="absolute inset-0 rounded-xl bg-gradient-to-r from-amber-500/25 via-amber-500/10 to-transparent"
-                      transition={SPRING}
-                    />
-                  )}
-                  <div className="relative z-10 flex items-center gap-3 min-w-0">
-                    <span className="w-7 h-7 rounded-lg bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0">
-                      <ShieldCheck size={15} />
-                    </span>
-                    {!collapsed && (
-                      <span className="text-[13px] font-bold truncate">Админка</span>
-                    )}
-                  </div>
-                  {!collapsed && (
-                    <span className="relative z-10 px-1.5 py-0.5 rounded-md bg-amber-500/20 text-[9px] font-black uppercase tracking-wider text-amber-200">
-                      ROOT
-                    </span>
-                  )}
-                </>
-              )}
-            </NavLink>
-          </div>
-        )}
-      </nav>
+      <SidebarNavigation
+        collapsed={collapsed}
+        isAdmin={user?.role === 'admin'}
+        luckSummary={luckSummary}
+        mapPercent={mapPercent}
+      />
 
       {/* 4. МИНИ-РАДИО И ТАЙМЕР */}
       {!collapsed ? (
-        <div className="relative z-10 mx-3.5 mb-2.5 p-2.5 rounded-2xl bg-[#111420]/90 space-y-2">
+        <div className="relative z-10 mx-3.5 mb-2.5 shrink-0 p-2.5 rounded-2xl bg-[#111420]/90 space-y-2">
           <div className="flex items-center justify-between gap-2">
             <button
               type="button"
@@ -477,7 +224,7 @@ export const Sidebar = ({ onOpenSearch, collapsed }: Props) => {
               <Clock size={11} className="text-accent-light" />
               <span>Сброс сервера:</span>
             </span>
-            <span className="font-mono font-bold text-accent-light tabular-nums">{resetTime}</span>
+            <span className="font-mono font-bold text-accent-light tabular-nums">{reset.h}ч {reset.m}м</span>
           </div>
         </div>
       ) : (
@@ -485,7 +232,7 @@ export const Sidebar = ({ onOpenSearch, collapsed }: Props) => {
           type="button"
           onClick={toggleMusic}
           title={playing ? 'Пауза BGM' : 'Включить BGM Соларис-3'}
-          className={`mx-auto mb-2.5 w-10 h-10 rounded-xl flex items-center justify-center transition-colors ${
+          className={`mx-auto mb-2.5 w-10 h-10 shrink-0 rounded-xl flex items-center justify-center transition-colors ${
             playing
               ? 'bg-accent/25 text-accent-light'
               : 'bg-white/[0.04] text-gray-400 hover:text-white'
@@ -497,7 +244,7 @@ export const Sidebar = ({ onOpenSearch, collapsed }: Props) => {
 
       {/* 5. НИЖНЯЯ КАРТОЧКА ПРОФИЛЯ */}
       <div
-        className={`relative z-10 mx-3.5 mb-3.5 rounded-2xl overflow-hidden bg-[#131622] shadow-lg ${
+        className={`relative z-10 mx-3.5 mb-3.5 shrink-0 rounded-2xl overflow-hidden bg-[#131622] shadow-lg ${
           collapsed ? 'flex justify-center' : ''
         }`}
       >
@@ -532,7 +279,7 @@ export const Sidebar = ({ onOpenSearch, collapsed }: Props) => {
               </div>
               <span
                 title="В сети"
-                className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-purple-400 border-2 border-[#0b0d14] shadow-[0_0_8px_#c084fc]"
+                className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-[#a5bd9d] border-2 border-[#0b0d14]"
               />
             </div>
 

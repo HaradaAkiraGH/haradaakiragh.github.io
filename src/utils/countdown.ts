@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 
 export function useNow(intervalMs = 1000) {
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), intervalMs);
     return () => clearInterval(t);
@@ -20,4 +20,10 @@ export function countdownParts(ms: number) {
     s: p(s % 60),
     ended: ms <= 0,
   };
+}
+export function dailyResetParts(now: number) {
+  const target = new Date(now);
+  target.setHours(4, 0, 0, 0);
+  if (now >= target.getTime()) target.setDate(target.getDate() + 1);
+  return countdownParts(target.getTime() - now);
 }

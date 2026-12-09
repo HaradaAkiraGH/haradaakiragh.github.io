@@ -31,7 +31,7 @@ export const BackgroundFX = () => {
       {/* Зацикленное фоновое видео на весь экран */}
       <video
         ref={videoRef}
-        src="/bg-video.mp4"
+        src={`${import.meta.env.BASE_URL}bg-video.mp4`}
         autoPlay
         loop
         muted
