@@ -24,3 +24,8 @@ dist-ssr
 *.sw?
 server/data/
 .env
+
+# Локальные runtime-артефакты авто-чекпоинта (STATE/TASKS/HANDOFF остаются в Git)
+.ai/CRASH_LOG.md
+.ai/last_unfinished.patch
+.ai/.checkpoint_state.json

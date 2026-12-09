@@ -1,0 +1,23 @@
+{
+  "auto-checkpoint": {
+    "PostToolUse": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -X utf8 ./scripts/checkpoint.py",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python -X utf8 ./scripts/checkpoint.py",
+        "timeout": 10
+      }
+    ]
+  }
+}
