@@ -1,3 +1,4 @@
+import { createEditorDraft } from '../utils/editorDraft';
 // Командный центр Администратора Stellar Wiki (Solaris-3 Root Terminal):
 // 1) Вкладка «Главная (Плитки)»: добавление новых горизонтальных панелек на домашнюю страницу,
 //    редактирование заголовка, бейджа, описания, ссылки, загрузка картинки с ПК и живое превью
@@ -38,7 +39,6 @@ import {
   ArrowUpRight,
 } from 'lucide-react';
 import { CHARACTERS } from '../data/characters';
-import { IMAGES } from '../data/images';
 import { ELEMENTS, WEAPON_LABELS } from '../utils/constants';
 import type {
   ElementType,
@@ -68,11 +68,7 @@ import {
   getLocalCharOverrides,
   saveLocalCharOverride,
   removeLocalCharOverride,
-  getCharacterArtUrls,
   saveCharacterArtBundle,
-  CHARACTER_ICONS,
-  CHARACTER_SPLASHES,
-  CHARACTER_ART_TRANSFORMS,
   CharacterArtTransforms,
   DEFAULT_ART_TRANSFORMS,
   ArtPosition,
@@ -591,6 +587,14 @@ const TripleArtUploader = ({
   );
 };
 
+function readCatalog() {
+  return {
+    characters: [...CHARACTERS],
+    custom: getCustomCharacters(),
+    overrides: getLocalCharOverrides(),
+  };
+}
+
 export const AdminPage = () => {
   useDocumentMeta({
     title: 'Root-Терминал Администратора — Stellar Wiki',
@@ -604,7 +608,8 @@ export const AdminPage = () => {
     'home-tiles' | 'edit-char' | 'create-char' | 'bestiary' | 'cms' | 'database'
   >('home-tiles');
 
-  const [refreshTick, setRefreshTick] = useState(0);
+  const [catalog, setCatalog] = useState(readCatalog);
+  const refreshCatalog = () => setCatalog(readCatalog());
   const [statusMsg, setStatusMsg] = useState<{
     type: 'ok' | 'err';
     text: string;
@@ -672,13 +677,13 @@ export const AdminPage = () => {
 
   const [newsList, setNewsList] = useState<AdminNewsItem[]>(() => getAdminNews());
   const [guidesList, setGuidesList] = useState<AdminGuideItem[]>(() => getAdminGuides());
-  const [newNews, setNewNews] = useState<Omit<AdminNewsItem, 'id'>>({
+  const [newNews, setNewNews] = useState<Omit<AdminNewsItem, 'id'>>(() => ({
     title: '',
     category: 'Обновление',
     date: new Date().toLocaleDateString('ru-RU'),
     summary: '',
     image: '',
-  });
+  }));
   const [newGuide, setNewGuide] = useState<Omit<AdminGuideItem, 'id'>>({
     title: '',
     category: 'Эхо и Билды',
@@ -702,57 +707,32 @@ export const AdminPage = () => {
         setServerEdits(map);
         syncAdminContentToRuntime(map);
         setHomeTilesState(getHomeTiles());
-        setRefreshTick((t: number) => t + 1);
+        refreshCatalog();
       })
-      .catch((_: any) => {});
+      .catch(() => {});
 
     apiGetBestiary()
       .then((r: any) => setBestiaryEntries(r.entries ?? []))
-      .catch((_: any) => {});
+      .catch(() => {});
   }, []);
 
-  useEffect(() => {
-    const found = CHARACTERS.find((c) => c.id === selectedCharId);
-    if (!found) return;
-    const cloned = JSON.parse(JSON.stringify(found)) as any;
-    const artBundle = getCharacterArtUrls(found.id);
-    const prydwen = PRYDWEN_CHAR_META[found.id];
-
-    if (!cloned.prydwenMeta) {
-      cloned.prydwenMeta = {
-        toa: prydwen?.toa ?? 'T0.5',
-        wastes: prydwen?.wastes ?? 'T0.5',
-        column: prydwen?.column ?? 'Main DPS',
-        tags: prydwen?.tags ? [...prydwen.tags] : [],
-      };
+  const [draftSource, setDraftSource] = useState<{ catalog: typeof catalog; id: string }>();
+  if (draftSource?.catalog !== catalog || draftSource.id !== selectedCharId) {
+    setDraftSource({ catalog, id: selectedCharId });
+    const found = catalog.characters.find((character) => character.id === selectedCharId);
+    if (found) {
+      const { cloned, artBundle } = createEditorDraft(found);
+      setDraftChar(cloned);
+      setDraftCardUrl(artBundle.card);
+      setDraftIconUrl(artBundle.icon);
+      setDraftSplashUrl(artBundle.splash);
+      setDraftTransforms(artBundle.transforms);
+      setRawJsonText(JSON.stringify(cloned, null, 2));
     }
-    if (!cloned.stats) {
-      cloned.stats = {
-        hp: cloned.rarity === 5 ? 12450 : 10800,
-        atk: cloned.rarity === 5 ? 435 : 375,
-        def: cloned.rarity === 5 ? 1180 : 1040,
-        energyRegen: 120,
-      };
-    }
-    if (!Array.isArray(cloned.targetStats) || cloned.targetStats.length === 0) {
-      cloned.targetStats = [
-        { name: 'Crit Rate', value: '70–80%', note: 'Приоритет' },
-        { name: 'Crit DMG', value: '260–285%', note: 'С учётом базовых 150%' },
-        { name: 'ATK', value: '2150–2450+', note: 'На 90 ур.' },
-        { name: 'Energy Regen', value: '120–130%', note: 'Ульта по КД' },
-      ];
-    }
+  }
 
-    setDraftChar(cloned);
-    setDraftCardUrl(artBundle.card);
-    setDraftIconUrl(artBundle.icon);
-    setDraftSplashUrl(artBundle.splash);
-    setDraftTransforms(artBundle.transforms);
-    setRawJsonText(JSON.stringify(cloned, null, 2));
-  }, [selectedCharId, refreshTick]);
-
-  const customCharsList = useMemo(() => getCustomCharacters(), [refreshTick]);
-  const localOverridesMap = useMemo(() => getLocalCharOverrides(), [refreshTick]);
+  const customCharsList = catalog.custom;
+  const localOverridesMap = catalog.overrides;
   const allBestiaryMerged = useMemo(() => {
     const builtin = getBuiltinMaterialsAsEntries();
     return [...bestiaryEntries, ...builtin];
@@ -842,7 +822,7 @@ export const AdminPage = () => {
     setHomeTilesState(defaults);
     if (token) {
       await apiDeleteCharacterOverride(token, HOME_TILES_CLOUD_ID).catch(
-        (_: any) => {},
+        () => {},
       );
     }
     notify('ok', 'Плитки Главной страницы сброшены к стандартным');
@@ -891,7 +871,7 @@ export const AdminPage = () => {
         });
       }
 
-      setRefreshTick((t) => t + 1);
+      refreshCatalog();
       setSelectedCharId(cleanId);
       notify(
         'ok',
@@ -961,7 +941,7 @@ export const AdminPage = () => {
         }));
       }
 
-      setRefreshTick((t) => t + 1);
+      refreshCatalog();
       notify(
         'ok',
         `Все изменения для «${toSave.name}» успешно сохранены!`,
@@ -985,14 +965,14 @@ export const AdminPage = () => {
     try {
       removeLocalCharOverride(selectedCharId);
       if (token) {
-        await apiDeleteCharacterOverride(token, selectedCharId).catch((_: any) => {});
+        await apiDeleteCharacterOverride(token, selectedCharId).catch(() => {});
       }
       setServerEdits((prev) => {
         const copy = { ...prev };
         delete copy[selectedCharId];
         return copy;
       });
-      setRefreshTick((t) => t + 1);
+      refreshCatalog();
       if (!CHARACTERS.some((c) => c.id === selectedCharId)) {
         setSelectedCharId(CHARACTERS[0]?.id ?? 'camellya');
       }
@@ -1151,26 +1131,16 @@ export const AdminPage = () => {
 
   const filteredSidebarChars = useMemo(() => {
     const q = charSearch.trim().toLowerCase();
-    return CHARACTERS.filter((c) => {
+    return catalog.characters.filter((c) => {
       if (charElFilter !== 'all' && c.element !== charElFilter) return false;
       if (q && !c.name.toLowerCase().includes(q) && !c.id.toLowerCase().includes(q)) {
         return false;
       }
       return true;
     });
-  }, [charSearch, charElFilter, refreshTick]);
+  }, [charSearch, charElFilter, catalog]);
 
-  const previewNewChar = useMemo<any>(() => {
-    const previewId = slugifyName(newChar.id || newChar.name) || 'new-resonator';
-    if (newCardUrl) IMAGES[previewId] = newCardUrl;
-    if (newIconUrl) CHARACTER_ICONS[previewId] = newIconUrl;
-    if (newSplashUrl) CHARACTER_SPLASHES[previewId] = newSplashUrl;
-    CHARACTER_ART_TRANSFORMS[previewId] = newTransforms;
-    return {
-      ...newChar,
-      id: previewId,
-    };
-  }, [newChar, newCardUrl, newIconUrl, newSplashUrl, newTransforms]);
+  const previewNewChar = { ...newChar, id: slugifyName(newChar.id || newChar.name) || 'new-resonator' };
 
   return (
     <div className="space-y-6 pb-12 w-full animate-fade-in">
@@ -1896,7 +1866,9 @@ export const AdminPage = () => {
             </div>
 
             <div className="max-w-[250px] mx-auto">
-              <CharacterCard character={previewNewChar} />
+              <CharacterCard character={previewNewChar} artwork={{
+                card: newCardUrl, icon: newIconUrl, splash: newSplashUrl, transforms: newTransforms,
+              }} />
             </div>
           </div>
         </div>

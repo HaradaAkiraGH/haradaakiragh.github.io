@@ -1,6 +1,6 @@
 // Генератор билд-карточки в PNG (WuWa Flex Card) + шаринг билда по ссылке (/build/:code)
 // Работает на чистом HTML5 Canvas без внешних зависимостей
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Share2, Download, Check, Sparkles, Sliders } from 'lucide-react';
 import type { Character, PlayerProfile } from '../../data/types';
 import { IMAGES } from '../../data/images';
@@ -48,7 +48,7 @@ export const BuildSharer = ({ character }: { character: Character }) => {
   const [profile] = useLocalStorage<PlayerProfile>('ww_profile', DEFAULT_PROFILE);
 
   const defaultWeapon = character.weapons[0]?.name ?? `Сигнатурное (${WEAPON_LABELS[character.weapon]})`;
-  const defaultEcho = character.echoSets[0]?.name ?? 'Глубинный меркатор';
+  const defaultEcho = character.echoSets[0]?.name ?? 'Эхо-сет 4-3-3-1-1';
   const defaultCost4 = character.echoSets[0]?.cost4 ?? 'Главное Эхо Cost 4';
 
   const [level, setLevel] = useState(90);
@@ -64,12 +64,13 @@ export const BuildSharer = ({ character }: { character: Character }) => {
   const [copiedLink, setCopiedLink] = useState(false);
   const [generatingPng, setGeneratingPng] = useState(false);
 
-  // Обновляем дефолты при переключении персонажа
-  useEffect(() => {
-    setWeapon(character.weapons[0]?.name ?? `Сигнатурное (${WEAPON_LABELS[character.weapon]})`);
-    setEchoSet(character.echoSets[0]?.name ?? 'Эхо-сет 4-3-3-1-1');
+  const [previousCharacter, setPreviousCharacter] = useState(character);
+  if (previousCharacter !== character) {
+    setPreviousCharacter(character);
+    setWeapon(defaultWeapon);
+    setEchoSet(defaultEcho);
     setChain(getCharacterResonanceChain(character.id) ?? 0);
-  }, [character]);
+  }
 
   /* Копирование ссылки /build/:code */
   const copyShareLink = () => {
@@ -173,7 +174,7 @@ export const BuildSharer = ({ character }: { character: Character }) => {
       ctx.fillText('★'.repeat(character.rarity), 52, 555);
 
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 42px Manrope, sans-serif';
+      ctx.font = '700 42px Manrope, sans-serif';
       ctx.fillText(character.name, 52, 600);
 
       ctx.fillStyle = '#cbd5e1';
@@ -185,12 +186,12 @@ export const BuildSharer = ({ character }: { character: Character }) => {
       roundRect(ctx, 48, 48, 74, 38, 12);
       ctx.fill();
       ctx.fillStyle = '#090a10';
-      ctx.font = '900 20px Manrope, sans-serif';
+      ctx.font = '700 20px Manrope, sans-serif';
       ctx.fillText(`S${chain}`, 72, 74);
 
       // 5. Правая часть карточки: Шапка игрока + STELLAR WIKI
       ctx.fillStyle = '#f7ece6';
-      ctx.font = '800 22px Manrope, sans-serif';
+      ctx.font = '700 22px Manrope, sans-serif';
       ctx.fillText(`Ровер: ${profile.nickname}`, 495, 64);
 
       ctx.fillStyle = '#94a3b8';
@@ -198,7 +199,7 @@ export const BuildSharer = ({ character }: { character: Character }) => {
       ctx.fillText(`UID: ${profile.uid}  ·  UL ${profile.unionLevel}`, 495, 90);
 
       ctx.fillStyle = '#caa07d';
-      ctx.font = '800 16px Manrope, sans-serif';
+      ctx.font = '700 16px Manrope, sans-serif';
       ctx.textAlign = 'right';
       ctx.fillText('STELLAR WIKI · FLEX CARD', 1165, 64);
       ctx.fillStyle = '#64748b';
@@ -222,7 +223,7 @@ export const BuildSharer = ({ character }: { character: Character }) => {
       ctx.font = '700 13px Manrope, sans-serif';
       ctx.fillText(`ОРУЖИЕ (${WEAPON_LABELS[character.weapon].toUpperCase()})`, 520, 148);
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 24px Manrope, sans-serif';
+      ctx.font = '700 24px Manrope, sans-serif';
       ctx.fillText(weapon, 520, 182);
       ctx.fillStyle = '#94a3b8';
       ctx.font = '500 14px Manrope, sans-serif';
@@ -233,7 +234,7 @@ export const BuildSharer = ({ character }: { character: Character }) => {
       ctx.font = '700 13px Manrope, sans-serif';
       ctx.fillText('ЭХО-НАБОР (4-3-3-1-1)', 520, 270);
       ctx.fillStyle = '#ffffff';
-      ctx.font = '800 24px Manrope, sans-serif';
+      ctx.font = '700 24px Manrope, sans-serif';
       ctx.fillText(echoSet, 520, 304);
       ctx.fillStyle = '#94a3b8';
       ctx.font = '500 14px Manrope, sans-serif';
@@ -258,7 +259,7 @@ export const BuildSharer = ({ character }: { character: Character }) => {
         ctx.fillText(st.label, sx + 22, sy + 32);
 
         ctx.fillStyle = '#f7ece6';
-        ctx.font = '800 28px Manrope, sans-serif';
+        ctx.font = '700 28px Manrope, sans-serif';
         ctx.fillText(st.val, sx + 22, sy + 68);
       });
 

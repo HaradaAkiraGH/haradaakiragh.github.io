@@ -72,8 +72,8 @@ export const Layout = () => {
         </div>
       </main>
 
-      <MobileNav />
-      <SearchModal isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+      <MobileNav onOpenSearch={() => setIsSearchOpen(true)} />
+      {isSearchOpen && <SearchModal onClose={() => setIsSearchOpen(false)} />}
     </div>
   );
 };

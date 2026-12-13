@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/ui/PageHeader';
 // Настройки: палитра, внешний вид, данные и аккаунт (выход через auth-контекст)
 import { useNavigate } from 'react-router-dom';
 import { Palette, Database, LogOut, Download, RotateCcw, Trash2, Brush } from 'lucide-react';
@@ -80,10 +81,7 @@ export const SettingsPage = () => {
 
   return (
     <div className="space-y-6 max-w-3xl">
-      <div>
-        <h2 className="text-3xl font-bold text-ivory">Настройки</h2>
-        <p className="text-gray-400 mt-1">Всё хранится локально в твоём браузере</p>
-      </div>
+      <PageHeader title="Настройки" description="Всё хранится локально в твоём браузере" />
 
       <section className="space-y-3">
         <h3 className="flex items-center gap-2 text-sm font-semibold text-gray-300 uppercase tracking-wide">

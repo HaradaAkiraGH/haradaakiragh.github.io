@@ -20,9 +20,11 @@ export default {
           hover: 'rgba(247, 236, 230, 0.09)',
         },
       },
+      fontWeight: { extrabold: '700', black: '700' },
       fontFamily: {
-        sans: ['Manrope', 'Inter', 'sans-serif'],
-        display: ['Manrope', 'Inter', 'sans-serif'],
+        sans: ['var(--font-body)'],
+        display: ['var(--font-heading)'],
+        mono: ['var(--font-code)'],
       },
       boxShadow: {
         glow: '0 0 28px rgb(var(--accent) / 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.15)',

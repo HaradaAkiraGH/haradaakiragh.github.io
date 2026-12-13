@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/ui/PageHeader';
 // Новости и баннеры: живой обратный отсчёт до конца баннеров
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -8,7 +9,7 @@ import { ImagePlaceholder } from '../components/ui/ImagePlaceholder';
 
 // Тикающее «сейчас» раз в секунду
 const useNow = () => {
-  const [now, setNow] = useState(Date.now());
+  const [now, setNow] = useState(Date.now);
   useEffect(() => {
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
@@ -34,10 +35,7 @@ export const NewsPage = () => {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h2 className="text-3xl font-bold text-ivory">Новости и баннеры</h2>
-        <p className="text-gray-400 mt-1">Что происходит в Соларис-3 прямо сейчас</p>
-      </div>
+      <PageHeader title="Новости и баннеры" description="Что происходит в Соларис-3 прямо сейчас" />
 
       {/* Баннеры с таймером */}
       <section className="space-y-4">

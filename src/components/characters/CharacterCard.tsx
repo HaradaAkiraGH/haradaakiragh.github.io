@@ -1,3 +1,4 @@
+import type { CharacterArtBundle } from '../../utils/adminStorage';
 // Карточка персонажа в каталоге:
 // Выводит актуальный тир T0 / T0.5 / T1... и применяет сохранённое позиционирование картинки
 import { Link } from 'react-router-dom';
@@ -10,18 +11,13 @@ import {
   ELEMENT_THEME,
 } from '../../utils/constants';
 import { getCharacterResonanceChain } from '../../utils/pullMatch';
-import { PRYDWEN_CHAR_META } from '../../data/prydwenMeta';
+import { getTowerTier } from '../../utils/characterTier';
 
-export const CharacterCard = ({ character }: { character: Character }) => {
+export const CharacterCard = ({ character, artwork }: { character: Character; artwork?: CharacterArtBundle }) => {
   const el = ELEMENTS[character.element];
   const theme = ELEMENT_THEME[character.element];
   const chain = getCharacterResonanceChain(character.id);
-  const prydwen = PRYDWEN_CHAR_META[character.id];
-  const charAny = character as any;
-  const displayTier =
-    charAny.prydwenMeta?.toa ||
-    prydwen?.toa ||
-    (character.metaRating?.tower !== '-' ? character.metaRating?.tower : null);
+  const displayTier = getTowerTier(character);
 
   return (
     <Link
@@ -35,6 +31,7 @@ export const CharacterCard = ({ character }: { character: Character }) => {
           initials={character.name.slice(0, 2)}
           element={character.element}
           variant="card"
+          artwork={artwork}
           className="w-full h-full object-cover transition-transform duration-500 ease-out will-change-transform group-hover:scale-[1.03]"
         />
 
@@ -42,7 +39,7 @@ export const CharacterCard = ({ character }: { character: Character }) => {
           <div className="flex items-center gap-1.5">
             <span
               title={el.label}
-              className="w-8 h-8 rounded-xl bg-black/70 backdrop-blur-md flex items-center justify-center shadow-md"
+              className="w-8 h-8 rounded-xl bg-black/70 flex items-center justify-center shadow-md"
             >
               <img
                 src={el.icon}
@@ -55,7 +52,7 @@ export const CharacterCard = ({ character }: { character: Character }) => {
             {typeof chain === 'number' && (
               <span
                 title={`Выбито в крутках: S${chain}`}
-                className="px-2 py-1 rounded-lg bg-amber-400 text-[#09090b] text-[10px] font-black shadow"
+                className="px-2 py-1 rounded-lg bg-amber-400 text-[#09090b] text-[10px] font-semibold shadow"
               >
                 S{chain}
               </span>
@@ -64,7 +61,7 @@ export const CharacterCard = ({ character }: { character: Character }) => {
 
           <div className="flex flex-col items-end gap-1">
             <span
-              className={`px-2 py-0.5 rounded-lg backdrop-blur-md text-[11px] font-black ${
+              className={`px-2 py-0.5 rounded-lg text-[11px] font-semibold ${
                 character.rarity === 5
                   ? 'bg-black/70 text-amber-300'
                   : 'bg-black/70 text-purple-300'
@@ -74,7 +71,7 @@ export const CharacterCard = ({ character }: { character: Character }) => {
             </span>
 
             {displayTier && (
-              <span className="px-2 py-0.5 rounded-md bg-black/75 border border-amber-400/35 text-amber-200 text-[10px] font-black backdrop-blur-md">
+              <span className="px-2 py-0.5 rounded-md bg-black/75 border border-amber-400/35 text-amber-200 text-[10px] font-semibold">
                 {displayTier}
               </span>
             )}

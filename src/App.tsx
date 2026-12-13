@@ -1,7 +1,8 @@
 // Роутинг: AuthProvider вокруг всего, Guard смотрит на контекст, ленивые страницы
 import { Suspense, lazy } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { AuthProvider, useAuth } from './hooks/useAuth';
+import { AuthProvider } from './components/AuthProvider';
+import { useAuth } from './hooks/useAuth';
 
 const Layout = lazy(() => import('./components/layout/Layout').then((m) => ({ default: m.Layout })));
 const LoginPage = lazy(() => import('./pages/LoginPage').then((m) => ({ default: m.LoginPage })));

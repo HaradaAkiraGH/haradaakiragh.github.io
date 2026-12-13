@@ -19,8 +19,8 @@ export const NAV_ITEMS = [
 
 // Мобильный таб-бар: 4 вкладки + «Ещё»
 export const MOBILE_NAV_ITEMS = [
-  { id: 'home', label: 'Дом', icon: 'home', path: '/home' },
-  { id: 'characters', label: 'Персы', icon: 'users', path: '/characters' },
+  { id: 'home', label: 'Главная', icon: 'home', path: '/home' },
+  { id: 'characters', label: 'Герои', icon: 'users', path: '/characters' },
   { id: 'map', label: 'Карта', icon: 'map', path: '/map' },
   { id: 'meta', label: 'Мета', icon: 'trophy', path: '/meta' },
   { id: 'more', label: 'Ещё', icon: 'more', path: '#more' },

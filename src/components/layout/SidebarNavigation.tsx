@@ -38,19 +38,13 @@ const GROUP_MAP: Record<string, 'db' | 'tools' | 'system'> = {
 
 const SPRING = { type: 'spring' as const, bounce: 0.2, duration: 0.5 };
 
-type NavItem = (typeof NAV_ITEMS)[number];
-const navItems: NavItem[] = NAV_ITEMS.some((item) => item.path === '/bestiary') ? NAV_ITEMS : [
-  ...NAV_ITEMS.slice(0, 2),
-  { id: 'bestiary', label: 'Бестиарий', icon: 'bestiary', path: '/bestiary' },
-  ...NAV_ITEMS.slice(2),
-];
 const groups = [
   { key: 'db', title: 'ЭНЦИКЛОПЕДИЯ' },
   { key: 'tools', title: 'ТЕРМИНАЛЫ' },
   { key: 'system', title: 'СИСТЕМА' },
 ].map((group) => ({
   ...group,
-  items: navItems.filter((item) => (GROUP_MAP[item.id] ?? 'system') === group.key),
+  items: NAV_ITEMS.filter((item) => (GROUP_MAP[item.id] ?? 'system') === group.key),
 }));
 
 interface Props {
@@ -71,10 +65,6 @@ export function SidebarNavigation({ collapsed, isAdmin, luckSummary, mapPercent 
           : { text: '50/50' };
       case 'map':
         return { text: `${mapPercent}%` };
-      case 'meta':
-        return { text: 'T0' };
-      case 'calculator':
-        return { text: 'ECHO' };
       default:
         return null;
     }
@@ -86,7 +76,7 @@ export function SidebarNavigation({ collapsed, isAdmin, luckSummary, mapPercent 
         <div key={group.key} className="space-y-1">
           {!collapsed ? (
             <div className="px-3 pb-1 flex items-center gap-2">
-              <span className="text-[9px] font-extrabold tracking-[0.22em] text-gray-500 uppercase">
+              <span className="ui-label">
                 {group.title}
               </span>
               <span className="flex-1 h-[1px] bg-gradient-to-r from-white/[0.05] to-transparent" />
@@ -119,7 +109,7 @@ export function SidebarNavigation({ collapsed, isAdmin, luckSummary, mapPercent 
                     {isActive && (
                       <motion.span
                         layoutId="nav-pill"
-                        className="absolute inset-0 rounded-xl bg-gradient-to-r from-accent/25 via-accent/10 to-transparent shadow-[0_0_20px_rgba(202,160,125,0.14)]"
+                        className="absolute inset-0 rounded-xl bg-accent/10"
                         transition={SPRING}
                       />
                     )}
@@ -127,7 +117,7 @@ export function SidebarNavigation({ collapsed, isAdmin, luckSummary, mapPercent 
                     {isActive && (
                       <motion.span
                         layoutId="nav-bar"
-                        className="absolute left-1 top-2 bottom-2 w-1 rounded-full bg-gradient-to-b from-ivory to-accent shadow-[0_0_8px_rgba(247,236,230,0.9)]"
+                        className="absolute left-1 top-2 bottom-2 w-0.5 rounded-full bg-accent-light"
                         transition={SPRING}
                       />
                     )}
@@ -150,7 +140,7 @@ export function SidebarNavigation({ collapsed, isAdmin, luckSummary, mapPercent 
 
                     {!collapsed && badge && (
                       <span
-                        className={`relative z-10 px-1.5 py-0.5 rounded-md text-[10px] font-extrabold tracking-wider tabular-nums shrink-0 ${
+                        className={`relative z-10 px-1.5 py-0.5 rounded-md text-[11px] font-semibold tabular-nums shrink-0 ${
                           isActive || badge.highlight
                             ? 'bg-accent/20 text-accent-light'
                             : 'bg-white/[0.05] text-gray-400'
@@ -200,7 +190,7 @@ export function SidebarNavigation({ collapsed, isAdmin, luckSummary, mapPercent 
                   )}
                 </div>
                 {!collapsed && (
-                  <span className="relative z-10 px-1.5 py-0.5 rounded-md bg-amber-500/20 text-[9px] font-black uppercase tracking-wider text-amber-200">
+                  <span className="relative z-10 px-1.5 py-0.5 rounded-md bg-amber-500/20 text-[11px] font-semibold text-amber-200">
                     ROOT
                   </span>
                 )}

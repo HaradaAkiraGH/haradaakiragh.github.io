@@ -1,3 +1,4 @@
+import { PageHeader } from '../components/ui/PageHeader';
 // Гайды: список статей + чтение. Всё из data/guides.ts
 import { useState } from 'react';
 import { ArrowLeft, BookOpen, Lightbulb } from 'lucide-react';
@@ -52,10 +53,7 @@ export const GuidesPage = () => {
   // Список статей
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-3xl font-bold text-ivory">Гайды</h2>
-        <p className="text-gray-400 mt-1">Короткие статьи, после которых игра становится понятнее</p>
-      </div>
+      <PageHeader title="Гайды" description="Короткие статьи, после которых игра становится понятнее" />
 
       <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
         {GUIDES.map((g) => (

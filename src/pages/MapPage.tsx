@@ -10,7 +10,8 @@ import { MAP_MARKERS } from '../data/map';
 import { MARKER_TYPES } from '../utils/constants';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { MapMarkerType } from '../data/types';
-import { TilesLayer, huanglongBounds, GameCRS } from '../components/map/TilesLayer';
+import { huanglongBounds, GameCRS } from '../utils/mapCoordinates';
+import { TilesLayer } from '../components/map/TilesLayer';
 
 const ALL_TYPES = Object.keys(MARKER_TYPES) as MapMarkerType[];
 

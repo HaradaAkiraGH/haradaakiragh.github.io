@@ -1,8 +1,9 @@
+import { SegmentedTabs } from '../components/ui/SegmentedTabs';
 // Страница Меты (Prydwen Tier List + Team Tier List + English Echo Sets):
 // Квадратные иконки персонажей (variant="icon", Скрин 2) с плашкой S0 и подписями механик (CHAFE, BANE и др.)
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Trophy, Users, Sparkles, Layers } from 'lucide-react';
+import { Trophy, Sparkles, Layers } from 'lucide-react';
 import { CHARACTERS, getCharacterById } from '../data/characters';
 import { ImagePlaceholder } from '../components/ui/ImagePlaceholder';
 import { ELEMENTS, TIER_STYLES } from '../utils/constants';
@@ -65,57 +66,10 @@ export const MetaPage = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex p-1 rounded-2xl bg-black/50 border border-white/10">
-            <button
-              type="button"
-              onClick={() => setViewTab('characters')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition-all ${
-                viewTab === 'characters'
-                  ? 'bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b]'
-                  : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              <Trophy size={14} />
-              <span>Тир-лист героев</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewTab('teams')}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition-all ${
-                viewTab === 'teams'
-                  ? 'bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b]'
-                  : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              <Users size={14} />
-              <span>Командный тир-лист</span>
-            </button>
-          </div>
-
-          <div className="flex p-1 rounded-2xl bg-black/50 border border-white/10">
-            <button
-              type="button"
-              onClick={() => setMode('toa')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all ${
-                mode === 'toa'
-                  ? 'bg-accent/25 text-accent-light border border-accent/40'
-                  : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              Tower of Adversity
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode('wastes')}
-              className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all ${
-                mode === 'wastes'
-                  ? 'bg-accent/25 text-accent-light border border-accent/40'
-                  : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              Whimpering Wastes
-            </button>
-          </div>
+          <SegmentedTabs label="Вид тир-листа" value={viewTab} onChange={setViewTab}
+            options={[{ value: 'characters', label: 'Тир-лист героев' }, { value: 'teams', label: 'Командный тир-лист' }]} />
+          <SegmentedTabs label="Игровой режим" value={mode} onChange={setMode}
+            options={[{ value: 'toa', label: 'Башня невзгод' }, { value: 'wastes', label: 'Свистящие пустоши' }]} />
         </div>
       </div>
 

@@ -97,14 +97,15 @@ export const Sidebar = ({ onOpenSearch, collapsed }: Props) => {
       {/* 1. ШАПКА САЙДБАРА */}
       <Link
         to="/home"
+        aria-label="Stellar Wiki — Главная"
         className={`relative z-10 shrink-0 pt-5 pb-4 border-b border-white/[0.04] focus-ring flex items-center transition-all ${
           collapsed ? 'px-3 justify-center' : 'px-5 gap-3.5 justify-start'
         }`}
       >
-        <div className="relative w-10 h-10 rounded-2xl bg-gradient-to-br from-[#261f18] to-[#12100e] flex items-center justify-center shrink-0 shadow-[0_0_20px_rgba(202,160,125,0.2)]">
+        <div className="relative w-10 h-10 rounded-2xl bg-gradient-to-br from-[#261f18] to-[#12100e] flex items-center justify-center shrink-0 border border-glass-border">
           <svg
             viewBox="0 0 44 44"
-            className="absolute inset-0 w-full h-full animate-[spin_26s_linear_infinite] opacity-65 pointer-events-none"
+            className="absolute inset-0 w-full h-full opacity-65 pointer-events-none"
           >
             <circle
               cx="22"
@@ -121,11 +122,11 @@ export const Sidebar = ({ onOpenSearch, collapsed }: Props) => {
 
         {!collapsed && (
           <div className="min-w-0 overflow-hidden">
-            <span className="block text-lg font-extrabold text-gradient tracking-tight leading-none truncate">
+            <span className="block font-display text-lg font-bold text-ivory tracking-tight leading-none truncate">
               Stellar Wiki
             </span>
-            <span className="block text-[9px] font-bold tracking-[0.24em] text-gray-400 uppercase mt-1.5 truncate">
-              SOLARIS-3 ARCHIVE
+            <span className="block ui-label mt-1.5 truncate">
+              Архив Соларис-3
             </span>
           </div>
         )}
@@ -147,7 +148,7 @@ export const Sidebar = ({ onOpenSearch, collapsed }: Props) => {
           />
           {!collapsed && (
             <span className="text-xs font-medium text-gray-400 group-hover:text-gray-200 truncate">
-              Поиск по базе...
+              Поиск по базе
             </span>
           )}
         </div>

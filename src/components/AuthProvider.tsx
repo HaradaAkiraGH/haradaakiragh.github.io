@@ -1,21 +1,10 @@
 // Контекст аутентификации: пользователь, токен, login/register/logout.
 // В демо-режиме (прод без API) прозрачно использует локальный мок-логин и регистрацию.
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { AuthContext } from '../hooks/useAuth';
 import type { ReactNode } from 'react';
 import { apiLogin, apiMe, apiRegister, API_ENABLED } from '../utils/api';
 import type { ApiUser } from '../utils/api';
-
-interface AuthState {
-  user: ApiUser | null;
-  token: string | null;
-  ready: boolean;
-  demo: boolean;
-  login: (email: string, password: string) => Promise<void>;
-  register: (email: string, password: string, nickname: string) => Promise<void>;
-  logout: () => void;
-}
-
-const AuthContext = createContext<AuthState | null>(null);
 
 const TOKEN_KEY = 'ww_token';
 const LEGACY_KEY = 'ww_auth';
@@ -128,9 +117,3 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
-
-export function useAuth() {
-  const ctx = useContext(AuthContext);
-  if (!ctx) throw new Error('useAuth вызван вне AuthProvider');
-  return ctx;
-}

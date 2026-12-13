@@ -1,29 +1,25 @@
+import { Modal } from '../ui/Modal';
+import { getTowerTier } from '../../utils/characterTier';
 // Глобальная командная палитра поиска (Ctrl+K): персонажи с портретами, элементами и быстрыми переходами
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Search, Compass, ArrowUpRight } from 'lucide-react';
+import { Search, Compass, ArrowUpRight, X } from 'lucide-react';
 import { CHARACTERS } from '../../data/characters';
-import { ELEMENTS, WEAPON_ICONS, WEAPON_LABELS, TIER_STYLES } from '../../utils/constants';
+import { ELEMENTS, WEAPON_ICONS, WEAPON_LABELS } from '../../utils/constants';
 import { ImagePlaceholder } from '../ui/ImagePlaceholder';
 
 const QUICK_ROUTES = [
-  { label: 'Каталог персонажей', path: '/characters', hint: '61 резонатор' },
+  { label: 'Каталог персонажей', path: '/characters', hint: 'Резонаторы и сборки' },
   { label: 'Бестиарий Соларис-3', path: '/bestiary', hint: 'оружие, эхо, враги' },
-  { label: 'Pull Tracker', path: '/pulls', hint: 'история круток и pity' },
+  { label: 'Трекер круток', path: '/pulls', hint: 'История и гарант' },
   { label: 'Интерактивная карта', path: '/map', hint: 'Хуанлон и Рината' },
   { label: 'Мета и тир-лист', path: '/meta', hint: 'Башня и Wastes' },
   { label: 'Калькулятор урона', path: '/calculator', hint: 'расчёт DPS цикла' },
 ];
 
-export const SearchModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
+export const SearchModal = ({ onClose }: { onClose: () => void }) => {
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -37,25 +33,19 @@ export const SearchModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () 
     ).slice(0, 12);
   }, [query]);
 
-  if (!isOpen) return null;
-
   const go = (path: string) => {
     navigate(path);
     onClose();
-    setQuery('');
   };
 
   return (
-    <div
-      className="fixed inset-0 bg-black/80 backdrop-blur-md z-[100] flex items-start justify-center pt-16 sm:pt-24 p-3 sm:p-4"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Поиск по базе Stellar Wiki"
+    <Modal
+      className="bg-black/80 backdrop-blur-md z-[100] flex items-start justify-center pt-16 sm:pt-24 px-3 sm:px-4 pb-4 overflow-y-auto"
+      onClose={onClose}
+      label="Поиск по базе Stellar Wiki"
     >
       <div
         className="glass-panel solaris-crest w-full max-w-2xl p-4 sm:p-5 animate-slide-up overflow-hidden"
-        onClick={(e) => e.stopPropagation()}
       >
         {/* Поле ввода */}
         <div className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-bg/80 border border-glass-border focus-within:border-accent/50 transition-colors">
@@ -65,18 +55,19 @@ export const SearchModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () 
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Поиск персонажа по имени, стихии или роли..."
-            className="flex-1 bg-transparent outline-none text-sm sm:text-base text-ivory placeholder-gray-500"
+            className="min-w-0 flex-1 bg-transparent outline-none text-sm sm:text-base text-ivory placeholder-gray-500"
+            aria-label="Поиск по имени, стихии или роли"
             autoFocus
           />
-          <kbd className="px-2 py-0.5 text-[11px] font-mono bg-bg-secondary border border-glass-border rounded text-gray-400">
-            Esc
-          </kbd>
+          <button type="button" onClick={onClose} aria-label="Закрыть поиск" className="focus-ring grid size-9 shrink-0 place-items-center rounded-lg text-gray-400 hover:text-ivory">
+            <X size={18} />
+          </button>
         </div>
 
         {/* Быстрые разделы, когда строка пустая */}
         {!query.trim() && (
           <div className="mt-4">
-            <p className="px-1 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500 mb-2 flex items-center gap-1.5">
+            <p className="px-1 ui-label mb-2 flex items-center gap-1.5">
               <Compass size={12} className="text-accent-light" /> Быстрый переход
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -87,10 +78,10 @@ export const SearchModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () 
                   className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-glass border border-glass-border hover:border-accent/40 hover:bg-glass-hover text-left transition-all focus-ring group"
                 >
                   <div className="min-w-0">
-                    <p className="text-xs font-semibold text-ivory truncate group-hover:text-accent-light transition-colors">
+                    <p className="text-xs font-semibold text-ivory group-hover:text-accent-light transition-colors">
                       {r.label}
                     </p>
-                    <p className="text-[10px] text-gray-500 truncate">{r.hint}</p>
+                    <p className="text-[11px] leading-snug text-gray-400">{r.hint}</p>
                   </div>
                   <ArrowUpRight size={14} className="text-gray-500 group-hover:text-accent-light shrink-0" />
                 </button>
@@ -101,12 +92,13 @@ export const SearchModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () 
 
         {/* Список найденных резонаторов */}
         <div className="mt-4">
-          <p className="px-1 text-[10px] font-bold uppercase tracking-[0.2em] text-gray-500 mb-2">
-            {query.trim() ? `Найдено резонаторов: ${results.length}` : 'Популярные резонаторы'}
+          <p className="px-1 ui-label mb-2">
+            {query.trim() ? `Показано резонаторов: ${results.length}` : 'Резонаторы'}
           </p>
           <div className="max-h-72 overflow-y-auto space-y-1.5 pr-1">
             {results.map((c) => {
               const el = ELEMENTS[c.element];
+              const tier = getTowerTier(c);
               return (
                 <button
                   key={c.id}
@@ -141,13 +133,9 @@ export const SearchModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () 
                       <span className="hidden sm:inline">· {c.role}</span>
                     </div>
                   </div>
-                  {c.metaRating.tower !== '-' && (
-                    <span
-                      className={`px-2 py-0.5 rounded-md border text-xs font-bold shrink-0 ${
-                        TIER_STYLES[c.metaRating.tower]
-                      }`}
-                    >
-                      {c.metaRating.tower}
+                  {tier && (
+                    <span className="rounded-md border border-glass-border px-2 py-0.5 text-xs font-semibold text-accent-light">
+                      {tier}
                     </span>
                   )}
                 </button>
@@ -161,6 +149,6 @@ export const SearchModal = ({ isOpen, onClose }: { isOpen: boolean; onClose: () 
           </div>
         </div>
       </div>
-    </div>
+    </Modal>
   );
 };

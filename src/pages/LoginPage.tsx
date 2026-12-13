@@ -250,7 +250,6 @@ export const LoginPage = () => {
 
   return (
     <div
-      style={{ fontFamily: "'Manrope', 'Inter', sans-serif" }}
       className="relative min-h-screen w-full overflow-hidden bg-[#07080c] flex items-center justify-center p-4 select-none"
     >
       {/* Фоновое аудио */}

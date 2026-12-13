@@ -746,8 +746,7 @@ const FramedAvatar = ({
   frame: AvatarFrameDef;
   size?: 'lg' | 'md';
 }) => {
-  const [imgErr, setImgErr] = useState(false);
-  useEffect(() => setImgErr(false), [src]);
+  const [failedSrc, setFailedSrc] = useState<string>();
 
   const boxSize = size === 'lg' ? 'w-32 h-32 sm:w-36 sm:h-36' : 'w-20 h-20';
 
@@ -766,11 +765,11 @@ const FramedAvatar = ({
       <div
         className={`relative w-full h-full rounded-full overflow-hidden bg-[#12131c] flex items-center justify-center z-10 ${frame.ringClass}`}
       >
-        {src && !imgErr ? (
+        {src && src !== failedSrc ? (
           <img
             src={src}
             alt="Аватар"
-            onError={() => setImgErr(true)}
+            onError={() => setFailedSrc(src)}
             className="w-full h-full object-cover object-top"
             draggable={false}
           />

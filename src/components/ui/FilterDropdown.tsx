@@ -49,7 +49,7 @@ export const FilterDropdown = ({ value, options, onChange, ariaLabel }: Props) =
         aria-label={ariaLabel}
         className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border text-sm transition-all focus-ring ${
           isActive
-            ? 'bg-accent/15 border-accent/50 text-accent-light shadow-glow-sm'
+            ? 'bg-accent/15 border-accent/50 text-accent-light'
             : open
               ? 'bg-glass-hover border-accent/40 text-ivory'
               : 'bg-glass border-glass-border text-gray-300 hover:text-ivory hover:border-accent/30'

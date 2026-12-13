@@ -2,7 +2,7 @@
 // и точным позиционированием (X%, Y%, Scale%), настроенным в Админке
 import { useState } from 'react';
 import { IMAGES } from '../../data/images';
-import { getCharacterArtUrls } from '../../utils/adminStorage';
+import { getCharacterArtUrls, type CharacterArtBundle } from '../../utils/adminStorage';
 
 const GRADIENTS: Record<string, string> = {
   Spectro: 'from-yellow-600/50 to-yellow-950/60',
@@ -21,6 +21,7 @@ interface Props {
   initials: string;
   element: string;
   className?: string;
+  artwork?: CharacterArtBundle;
   variant?: 'card' | 'icon' | 'splash';
 }
 
@@ -30,8 +31,9 @@ export const ImagePlaceholder = ({
   element,
   className = '',
   variant,
+  artwork,
 }: Props) => {
-  const arts = getCharacterArtUrls(id);
+  const arts = artwork ?? getCharacterArtUrls(id);
 
   let resolvedVariant: 'card' | 'icon' | 'splash' = variant ?? 'card';
   if (!variant) {

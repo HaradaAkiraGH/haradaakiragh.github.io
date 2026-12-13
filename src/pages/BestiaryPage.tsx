@@ -1,8 +1,9 @@
+import { useBestiaryEntries } from '../hooks/useBestiaryEntries';
 // Бестиарий Соларис-3:
 // 1) Модалки через createPortal(..., document.body) — 100% затемнение экрана сверху донизу (Скрин 2 исправлен)
 // 2) Увеличенные иконки оружия и предметов во весь слот рамки (Скрины 3 и 4 исправлены)
 // 3) Все 163 материала Wuthering Waves в категории «Материалы»
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -26,7 +27,6 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import {
-  apiGetBestiary,
   apiCreateBestiary,
   apiUpdateBestiary,
   apiDeleteBestiary,
@@ -165,8 +165,7 @@ const BestiaryItemIcon = ({
   entry: BestiaryEntry;
   size?: 'sm' | 'md' | 'lg';
 }) => {
-  const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [entry.image]);
+  const [failedImage, setFailedImage] = useState<string | null>(null);
 
   const rStyle = RARITY_SLOT_STYLE[entry.rarity ?? 4] ?? RARITY_SLOT_STYLE[4];
   const dims =
@@ -180,11 +179,11 @@ const BestiaryItemIcon = ({
     <div
       className={`relative ${dims} bg-gradient-to-br ${rStyle.bg} border ${rStyle.border} flex items-center justify-center shrink-0 overflow-hidden shadow-inner transition-colors`}
     >
-      {entry.image && !failed ? (
+      {entry.image && entry.image !== failedImage ? (
         <img
           src={entry.image}
           alt={entry.name}
-          onError={() => setFailed(true)}
+          onError={() => setFailedImage(entry.image)}
           className="w-full h-full object-cover scale-[1.18] group-hover:scale-[1.28] drop-shadow-[0_4px_10px_rgba(0,0,0,0.85)] transition-transform duration-300"
           draggable={false}
         />
@@ -221,9 +220,7 @@ export const BestiaryPage = () => {
   const { user, token } = useAuth();
   const isAdmin = user?.role === 'admin';
 
-  const [serverEntries, setServerEntries] = useState<BestiaryEntry[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const { entries: serverEntries, loading, error, reload } = useBestiaryEntries();
 
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [subFilter, setSubFilter] = useState<string>('all');
@@ -235,23 +232,6 @@ export const BestiaryPage = () => {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [syncStatus, setSyncStatus] = useState<string | null>(null);
-
-  const load = async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const r = await apiGetBestiary();
-      setServerEntries(r.entries ?? []);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Не удалось загрузить серверный бестиарий');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    load();
-  }, []);
 
   const allEntries = useMemo(() => {
     const builtin = getBuiltinMaterialsAsEntries();
@@ -342,7 +322,7 @@ export const BestiaryPage = () => {
         });
         uploaded++;
       }
-      await load();
+      await reload();
       setSyncStatus(
         uploaded > 0
           ? `Успешно записано в БД Supabase: ${uploaded} материалов!`
@@ -384,7 +364,7 @@ export const BestiaryPage = () => {
         await apiUpdateBestiary(token, form.id, payload);
       }
       setForm(null);
-      await load();
+      await reload();
     } catch (e) {
       setMsg(e instanceof Error ? e.message : 'Не удалось сохранить');
     } finally {
@@ -405,7 +385,7 @@ export const BestiaryPage = () => {
     try {
       await apiDeleteBestiary(token, id);
       setDetail(null);
-      await load();
+      await reload();
     } catch (e) {
       setMsg(e instanceof Error ? e.message : 'Не удалось удалить');
     } finally {
@@ -508,7 +488,7 @@ export const BestiaryPage = () => {
             Сервер временно недоступен ({error}) — отображается встроенный архив Соларис-3.
           </p>
           <button
-            onClick={load}
+            onClick={reload}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-glass border border-glass-border text-xs hover:border-accent/40"
           >
             <RefreshCw size={13} /> Обновить
@@ -733,7 +713,7 @@ export const BestiaryPage = () => {
                 key={`${e.category}-${e.id}`}
                 type="button"
                 onClick={() => setDetail(e)}
-                className="group glass-panel-hover p-4 text-left flex items-start gap-3.5 focus-ring"
+                className="group catalog-item p-4 text-left flex items-start gap-3.5 focus-ring"
               >
                 <BestiaryItemIcon entry={e} size="md" />
 
