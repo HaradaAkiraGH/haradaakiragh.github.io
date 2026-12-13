@@ -1,12 +1,12 @@
 import { PageHeader } from '../components/ui/PageHeader';
-// Гайды: список статей + чтение. Всё из data/guides.ts
 import { useState } from 'react';
 import { ArrowLeft, BookOpen, Lightbulb } from 'lucide-react';
-import { GUIDES } from '../data/guides';
+import { readGuides } from '../utils/publications';
 
 export const GuidesPage = () => {
+  const [guides] = useState(readGuides);
   const [openId, setOpenId] = useState<string | null>(null);
-  const guide = GUIDES.find((g) => g.id === openId);
+  const guide = guides.find((g) => g.id === openId);
 
   // Режим чтения статьи
   if (guide) {
@@ -30,11 +30,11 @@ export const GuidesPage = () => {
         {guide.sections.map((s, i) => (
           <section key={i} className="glass-panel p-5">
             <h3 className="font-semibold text-ivory mb-2">{s.heading}</h3>
-            <p className="text-sm text-gray-300 leading-relaxed">{s.body}</p>
+            <p className="text-sm text-gray-300 leading-relaxed whitespace-pre-wrap break-words">{s.body}</p>
           </section>
         ))}
 
-        <section className="p-5 rounded-2xl bg-accent/10 border border-accent/25">
+        {guide.tips.length > 0 && <section className="p-5 rounded-2xl bg-accent/10 border border-accent/25">
           <h3 className="flex items-center gap-2 font-semibold text-accent-light mb-3">
             <Lightbulb size={18} /> Советы
           </h3>
@@ -45,7 +45,7 @@ export const GuidesPage = () => {
               </li>
             ))}
           </ul>
-        </section>
+        </section>}
       </div>
     );
   }
@@ -56,11 +56,11 @@ export const GuidesPage = () => {
       <PageHeader title="Гайды" description="Короткие статьи, после которых игра становится понятнее" />
 
       <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
-        {GUIDES.map((g) => (
+        {guides.map((g) => (
           <button
             key={g.id}
             onClick={() => setOpenId(g.id)}
-            className="glass-panel-hover p-5 text-left focus-ring flex flex-col gap-3"
+            className="glass-panel-hover p-5 text-left min-w-0 [overflow-wrap:anywhere] focus-ring flex flex-col gap-3"
           >
             <span className="flex items-center gap-2 text-[10px] font-bold tracking-widest uppercase text-accent-light">
               <BookOpen size={14} /> {g.tag}

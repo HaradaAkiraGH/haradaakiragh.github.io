@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { dailyResetParts, useNow } from '../../utils/countdown';
 import type { LuckSummaryCache } from '../../utils/pullMatch';
-import { DEFAULT_PLAYER_PROFILE, readProfileArtwork } from '../../utils/profileOverview';
+import { DEFAULT_PLAYER_PROFILE, readCustomization, profileIdentity } from '../../utils/profileOverview';
 
 interface Props {
   characterCount: number;
@@ -18,9 +18,8 @@ const secondaryLink = 'home-glass-control focus-ring inline-flex min-h-11 items-
 
 export function ProfileOverviewCard({ characterCount, luck, mapPercent, isAdmin, nickname }: Props) {
   const [profile] = useLocalStorage('ww_profile', DEFAULT_PLAYER_PROFILE);
-  const [{ avatarUrl, bannerUrl }] = useState(readProfileArtwork);
-  const avatar = avatarUrl || `${import.meta.env.BASE_URL}images/Camellya_Card.webp`;
-  const displayName = profile.nickname || nickname || 'Ровер';
+  const [{ avatarUrl, bannerUrl }] = useState(readCustomization);
+  const { displayName, details } = profileIdentity(profile, nickname);
   const reset = dailyResetParts(useNow());
   const luckValue = luck?.winRate5050 != null ? `${luck.winRate5050}%` : luck?.luckGrade || '—';
   const stats = [
@@ -42,12 +41,12 @@ export function ProfileOverviewCard({ characterCount, luck, mapPercent, isAdmin,
       </h2>
       <Link to="/profile" className="focus-ring group mt-4 flex min-w-0 items-center gap-3 rounded-xl">
         <div className="relative shrink-0">
-          <img src={avatar} alt="" className="h-14 w-14 rounded-xl border border-[#caa07d]/55 object-cover object-top" />
+          {avatarUrl ? <img src={avatarUrl} alt="" className="h-14 w-14 rounded-xl border border-[#caa07d]/55 object-cover object-top" /> : <span className="grid h-14 w-14 place-items-center rounded-xl bg-accent/15 text-2xl">{displayName[0]}</span>}
           <span title="В сети" className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-[#101117] bg-[#a5bd9d]" />
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate text-lg font-bold leading-tight text-[#fcf4ec] group-hover:text-[#e8bd98]">{displayName}</p>
-          <p className="mt-1 text-xs tabular-nums text-gray-300">UID {profile.uid} · UL {profile.unionLevel}</p>
+          <p className="mt-1 text-xs tabular-nums text-gray-300">{details}</p>
           <p className="mt-1 text-xs font-medium text-[#d9ae8e]">Доставщик солнца</p>
         </div>
         <ArrowUpRight size={16} aria-hidden="true" className="home-glass-arrow shrink-0 text-[#ecd2ba]" />

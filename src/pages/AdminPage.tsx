@@ -677,6 +677,7 @@ export const AdminPage = () => {
 
   const [newsList, setNewsList] = useState<AdminNewsItem[]>(() => getAdminNews());
   const [guidesList, setGuidesList] = useState<AdminGuideItem[]>(() => getAdminGuides());
+  const [editingNews, setEditingNews] = useState<string | null>(null);
   const [newNews, setNewNews] = useState<Omit<AdminNewsItem, 'id'>>(() => ({
     title: '',
     category: 'Обновление',
@@ -684,11 +685,12 @@ export const AdminPage = () => {
     summary: '',
     image: '',
   }));
+  const [editingGuide, setEditingGuide] = useState<string | null>(null);
   const [newGuide, setNewGuide] = useState<Omit<AdminGuideItem, 'id'>>({
     title: '',
     category: 'Эхо и Билды',
     readTime: '5 мин',
-    author: user?.nickname || 'HaradaAkira',
+    author: user?.nickname || 'Ровер',
     content: '',
   });
 
@@ -1074,9 +1076,12 @@ export const AdminPage = () => {
     if (!newNews.title.trim()) return;
     const item: AdminNewsItem = {
       ...newNews,
-      id: `news-${Date.now()}`,
+      id: editingNews ?? `news-${Date.now()}`,
     };
-    const next = [item, ...newsList];
+    const next = editingNews
+      ? newsList.map((entry) => entry.id === editingNews ? item : entry)
+      : [item, ...newsList];
+    setEditingNews(null);
     setNewsList(next);
     saveAdminNews(next);
     setNewNews({ ...newNews, title: '', summary: '', image: '' });
@@ -1093,9 +1098,12 @@ export const AdminPage = () => {
     if (!newGuide.title.trim()) return;
     const item: AdminGuideItem = {
       ...newGuide,
-      id: `guide-${Date.now()}`,
+      id: editingGuide ?? `guide-${Date.now()}`,
     };
-    const next = [item, ...guidesList];
+    const next = editingGuide
+      ? guidesList.map((entry) => entry.id === editingGuide ? item : entry)
+      : [item, ...guidesList];
+    setEditingGuide(null);
     setGuidesList(next);
     saveAdminGuides(next);
     setNewGuide({ ...newGuide, title: '', content: '' });
@@ -3578,8 +3586,12 @@ export const AdminPage = () => {
               onClick={handleAddNews}
               className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b] text-xs font-black cursor-pointer hover:brightness-105"
             >
-              Опубликовать новость
+              {editingNews ? 'Сохранить изменения' : 'Опубликовать новость'}
             </button>
+            {editingNews && <button type="button" className="text-sm text-gray-200" onClick={() => {
+              setEditingNews(null);
+              setNewNews({ ...newNews, title: '', summary: '' });
+            }}>Отменить</button>}
 
             <div className="space-y-2 pt-3 border-t border-white/[0.08]">
               {newsList.map((n) => (
@@ -3593,8 +3605,17 @@ export const AdminPage = () => {
                       {n.category} · {n.date}
                     </p>
                   </div>
+                  <button type="button" className="text-xs text-accent-light"
+                    onClick={() => {
+                      setEditingNews(n.id);
+                      setNewNews(n);
+                    }}>
+                    Изменить
+                  </button>
                   <button
                     type="button"
+                    aria-label="Удалить новость"
+                    disabled={editingNews === n.id}
                     onClick={() => handleDeleteNews(n.id)}
                     className="p-1.5 text-gray-500 hover:text-rose-400 cursor-pointer"
                   >
@@ -3645,8 +3666,12 @@ export const AdminPage = () => {
               onClick={handleAddGuide}
               className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b] text-xs font-black cursor-pointer hover:brightness-105"
             >
-              Опубликовать гайд
+              {editingGuide ? 'Сохранить изменения' : 'Опубликовать гайд'}
             </button>
+            {editingGuide && <button type="button" className="text-sm text-gray-200" onClick={() => {
+              setEditingGuide(null);
+              setNewGuide({ ...newGuide, title: '', content: '' });
+            }}>Отменить</button>}
 
             <div className="space-y-2 pt-3 border-t border-white/[0.08]">
               {guidesList.map((g) => (
@@ -3660,8 +3685,17 @@ export const AdminPage = () => {
                       {g.category} · Автор: {g.author}
                     </p>
                   </div>
+                  <button type="button" className="text-xs text-accent-light"
+                    onClick={() => {
+                      setEditingGuide(g.id);
+                      setNewGuide(g);
+                    }}>
+                    Изменить
+                  </button>
                   <button
                     type="button"
+                    aria-label="Удалить гайд"
+                    disabled={editingGuide === g.id}
                     onClick={() => handleDeleteGuide(g.id)}
                     className="p-1.5 text-gray-500 hover:text-rose-400 cursor-pointer"
                   >

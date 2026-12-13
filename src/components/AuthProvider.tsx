@@ -9,11 +9,35 @@ import type { ApiUser } from '../utils/api';
 const TOKEN_KEY = 'ww_token';
 const LEGACY_KEY = 'ww_auth';
 
+function readSession(key: string) {
+  return sessionStorage.getItem(key) ?? localStorage.getItem(key);
+}
+
+function clearSession() {
+  for (const store of ['sessionStorage', 'localStorage'] as const) {
+    try {
+      window[store].removeItem(TOKEN_KEY);
+      window[store].removeItem(LEGACY_KEY);
+    } catch {
+      // Хранилище может быть отключено в браузере.
+    }
+  }
+}
+
+function persistSession(key: string, value: string, remember: boolean) {
+  clearSession();
+  try {
+    (remember ? localStorage : sessionStorage).setItem(key, value);
+  } catch {
+    // Сессия остаётся доступна в памяти.
+  }
+}
+
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<ApiUser | null>(null);
   const [token, setToken] = useState<string | null>(() => {
     try {
-      return localStorage.getItem(TOKEN_KEY);
+      return readSession(TOKEN_KEY);
     } catch {
       return null;
     }
@@ -28,16 +52,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           const { user: me } = await apiMe(token);
           setUser(me);
         } catch {
-          try {
-            localStorage.removeItem(TOKEN_KEY);
-          } catch {
-            /* ignore */
-          }
+          clearSession();
           setToken(null);
         }
       } else if (!API_ENABLED) {
         try {
-          const legacy = localStorage.getItem(LEGACY_KEY);
+          const legacy = readSession(LEGACY_KEY);
           if (legacy) {
             const parsed = JSON.parse(legacy) as { email?: string; nickname?: string };
             setUser({
@@ -57,55 +77,34 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const login = async (email: string, password: string) => {
+  const login = async (email: string, password: string, remember = true) => {
     if (API_ENABLED) {
       const payload = await apiLogin(email, password);
-      try {
-        localStorage.setItem(TOKEN_KEY, payload.token);
-      } catch {
-        /* ignore */
-      }
+      persistSession(TOKEN_KEY, payload.token, remember);
       setToken(payload.token);
       setUser(payload.user);
     } else {
       const fallbackNick = email.includes('@') ? email.split('@')[0] : 'Rover';
-      try {
-        localStorage.setItem(LEGACY_KEY, JSON.stringify({ email, nickname: fallbackNick || 'Rover' }));
-      } catch {
-        /* ignore */
-      }
+      persistSession(LEGACY_KEY, JSON.stringify({ email, nickname: fallbackNick || 'Rover' }), remember);
       setUser({ id: 0, email, nickname: fallbackNick || 'Rover', role: 'user' });
     }
   };
 
-  const register = async (email: string, password: string, nickname: string) => {
+  const register = async (email: string, password: string, nickname: string, remember = true) => {
     if (API_ENABLED) {
       const payload = await apiRegister(email, password, nickname);
-      try {
-        localStorage.setItem(TOKEN_KEY, payload.token);
-      } catch {
-        /* ignore */
-      }
+      persistSession(TOKEN_KEY, payload.token, remember);
       setToken(payload.token);
       setUser(payload.user);
     } else {
       const cleanNick = nickname.trim() || 'Rover';
-      try {
-        localStorage.setItem(LEGACY_KEY, JSON.stringify({ email, nickname: cleanNick }));
-      } catch {
-        /* ignore */
-      }
+      persistSession(LEGACY_KEY, JSON.stringify({ email, nickname: cleanNick }), remember);
       setUser({ id: 0, email, nickname: cleanNick, role: 'user' });
     }
   };
 
   const logout = () => {
-    try {
-      localStorage.removeItem(TOKEN_KEY);
-      localStorage.removeItem(LEGACY_KEY);
-    } catch {
-      /* ignore */
-    }
+    clearSession();
     setToken(null);
     setUser(null);
   };

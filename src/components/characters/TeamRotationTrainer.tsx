@@ -114,7 +114,7 @@ export const TeamRotationTrainer = ({ team }: { team: TeamRotation }) => {
           <h4 className="font-semibold text-ivory flex items-center gap-2">
             <Target size={16} className="text-accent-light shrink-0" /> Тренажёр ротации команды
           </h4>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-gray-200 [text-shadow:0_1px_3px_#000] mt-0.5">
             Жми кнопки персонажей в порядке и в тайминги (клавиши 1–{team.members.length}). Окна баффов важнее скорости!
           </p>
         </div>
@@ -167,9 +167,9 @@ export const TeamRotationTrainer = ({ team }: { team: TeamRotation }) => {
           <span className="font-mono text-accent-light tabular-nums text-lg">{elapsed.toFixed(1)}с</span>
           <span className="text-gray-400">Шаг {Math.min(run.idx + 1, steps.length)} / {steps.length}</span>
           <span className="text-gray-400">Комбо: <span className="text-ivory font-semibold">{run.combo}</span></span>
-          <span className={`ml-auto ${run.errors ? 'text-red-400' : 'text-gray-500'}`}>Промахов: {run.errors}</span>
+          <span className={`ml-auto ${run.errors ? 'text-red-400' : 'text-gray-200 [text-shadow:0_1px_3px_#000]'}`}>Промахов: {run.errors}</span>
           <div className="w-full flex items-center gap-2">
-            <span className="text-xs text-gray-500 shrink-0">Сейчас:</span>
+            <span className="text-xs text-gray-200 [text-shadow:0_1px_3px_#000] shrink-0">Сейчас:</span>
             {current && (
               <span className="px-2.5 py-1 rounded-lg bg-accent/15 border border-accent/30 text-accent-light text-xs font-semibold min-w-0 break-words">
                 {getCharacterById(current.char)?.name}
@@ -228,16 +228,16 @@ export const TeamRotationTrainer = ({ team }: { team: TeamRotation }) => {
           <div className="flex flex-wrap items-center gap-4 p-4 rounded-xl bg-glass border border-glass-border">
             <span className={`w-14 h-14 rounded-xl border flex items-center justify-center text-2xl font-extrabold ${TIER_STYLES[rating]}`}>{rating}</span>
             <div className="flex-1 min-w-[140px] grid grid-cols-2 sm:grid-cols-4 gap-3 text-center">
-              <div><p className="text-lg font-bold text-ivory">{score}</p><p className="text-[10px] text-gray-500">очки</p></div>
-              <div><p className="text-lg font-bold text-ivory">{accuracy}%</p><p className="text-[10px] text-gray-500">точность</p></div>
-              <div><p className="text-lg font-bold text-ivory">x{run.maxCombo}</p><p className="text-[10px] text-gray-500">макс. комбо</p></div>
-              <div><p className="text-lg font-bold text-ivory">{elapsedRef.current.toFixed(1)}с</p><p className="text-[10px] text-gray-500">время</p></div>
+              <div><p className="text-lg font-bold text-ivory">{score}</p><p className="text-[10px] text-gray-200 [text-shadow:0_1px_3px_#000]">очки</p></div>
+              <div><p className="text-lg font-bold text-ivory">{accuracy}%</p><p className="text-[10px] text-gray-200 [text-shadow:0_1px_3px_#000]">точность</p></div>
+              <div><p className="text-lg font-bold text-ivory">x{run.maxCombo}</p><p className="text-[10px] text-gray-200 [text-shadow:0_1px_3px_#000]">макс. комбо</p></div>
+              <div><p className="text-lg font-bold text-ivory">{elapsedRef.current.toFixed(1)}с</p><p className="text-[10px] text-gray-200 [text-shadow:0_1px_3px_#000]">время</p></div>
             </div>
           </div>
           <div className="grid sm:grid-cols-2 gap-1.5 max-h-56 overflow-y-auto pr-1">
             {steps.map((s, i) => (
               <div key={i} className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-bg-secondary/60 border border-glass-border text-xs">
-                <span className="font-mono text-gray-500 w-12 shrink-0">{s.t.toFixed(1)}с</span>
+                <span className="font-mono text-gray-200 [text-shadow:0_1px_3px_#000] w-12 shrink-0">{s.t.toFixed(1)}с</span>
                 <span className="text-ivory min-w-0 break-words flex-1">{getCharacterById(s.char)?.name} · {s.skill}</span>
                 <span className={`font-bold shrink-0 ${GRADE_COLOR[run.grades[i]]}`}>{run.grades[i]}</span>
               </div>

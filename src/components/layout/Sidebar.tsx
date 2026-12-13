@@ -16,7 +16,7 @@ import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { useAuth } from '../../hooks/useAuth';
 import { getCachedLuckSummary } from '../../utils/pullMatch';
 import { dailyResetParts, useNow } from '../../utils/countdown';
-import { DEFAULT_PLAYER_PROFILE, readProfileArtwork } from '../../utils/profileOverview';
+import { DEFAULT_PLAYER_PROFILE, profileIdentity, readCustomization } from '../../utils/profileOverview';
 import { SidebarNavigation } from './SidebarNavigation';
 
 interface Props {
@@ -31,7 +31,7 @@ export const Sidebar = ({ onOpenSearch, collapsed }: Props) => {
   const [profile] = useLocalStorage('ww_profile', DEFAULT_PLAYER_PROFILE);
   const [collected] = useLocalStorage<string[]>('ww_map_collected', []);
 
-  const customData = readProfileArtwork();
+  const customData = readCustomization();
   const luckSummary = getCachedLuckSummary();
   const mapPercent = Math.round((collected.length / Math.max(1, MAP_MARKERS.length)) * 100);
   const reset = dailyResetParts(useNow(30000));
@@ -68,8 +68,8 @@ export const Sidebar = ({ onOpenSearch, collapsed }: Props) => {
     navigate('/login');
   };
 
-  const displayName = profile.nickname || user?.nickname || 'Rover';
-  const avatarSrc = customData.avatarUrl || `${import.meta.env.BASE_URL}images/Camellya_Card.webp`;
+  const { displayName } = profileIdentity(profile, user?.nickname);
+  const avatarSrc = customData.avatarUrl;
 
   return (
     <aside
@@ -272,11 +272,11 @@ export const Sidebar = ({ onOpenSearch, collapsed }: Props) => {
           >
             <div className="relative shrink-0">
               <div className="w-10 h-10 rounded-xl overflow-hidden bg-gradient-to-br from-accent-light to-accent flex items-center justify-center shadow-glow-sm">
-                <img
+                {avatarSrc ? <img
                   src={avatarSrc}
                   alt={displayName}
                   className="w-full h-full object-cover object-top"
-                />
+                /> : <span className="font-bold text-bg">{displayName[0]}</span>}
               </div>
               <span
                 title="В сети"
@@ -290,7 +290,7 @@ export const Sidebar = ({ onOpenSearch, collapsed }: Props) => {
                   {displayName}
                 </span>
                 <span className="block text-[10px] font-bold tracking-wider uppercase text-accent-light truncate">
-                  UL {profile.unionLevel} · РЕЗОНАТОР
+                  UL {profile.unionLevel || '—'} · РЕЗОНАТОР
                 </span>
               </div>
             )}

@@ -15,7 +15,7 @@ const Toggle = ({ on, onChange, label, hint }: { on: boolean; onChange: (v: bool
   >
     <span className="min-w-0">
       <span className="block text-sm font-medium text-ivory">{label}</span>
-      <span className="block text-xs text-gray-500 mt-0.5">{hint}</span>
+      <span className="block text-xs text-gray-200 [text-shadow:0_1px_3px_#000] mt-0.5">{hint}</span>
     </span>
     <span className={`relative w-11 h-6 shrink-0 rounded-full border transition-colors ${on ? 'bg-accent/30 border-accent/50' : 'bg-bg-secondary border-glass-border'}`}>
       <span className={`absolute top-[2px] left-0 w-5 h-5 rounded-full bg-ivory shadow transition-transform duration-200 ${on ? 'translate-x-[22px]' : 'translate-x-[2px]'}`} />

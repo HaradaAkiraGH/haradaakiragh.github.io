@@ -35,6 +35,11 @@ const Guard = () => {
   return user ? <Layout /> : <Navigate to="/login" replace />;
 };
 
+function AdminRoute() {
+  const { user } = useAuth();
+  return user?.role === 'admin' ? <AdminPage /> : <Navigate to="/home" replace />;
+}
+
 export function App() {
   return (
     <BrowserRouter>
@@ -52,7 +57,7 @@ export function App() {
               <Route path="pulls" element={<PullsPage />} />
               <Route path="bestiary" element={<BestiaryPage />} />
               <Route path="bestiary/:catId" element={<BestiaryPage />} />
-              <Route path="admin" element={<AdminPage />} />
+              <Route path="admin" element={<AdminRoute />} />
               <Route path="calculator" element={<CalculatorPage />} />
               <Route path="map" element={<MapPage />} />
               <Route path="meta" element={<MetaPage />} />

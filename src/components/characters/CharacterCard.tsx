@@ -1,3 +1,4 @@
+import { useSettings } from '../../hooks/useSettings';
 import { characterTitle } from '../../utils/characterTitle';
 import type { CharacterArtBundle } from '../../utils/adminStorage';
 // Карточка персонажа в каталоге:
@@ -19,7 +20,8 @@ export const CharacterCard = ({ character, artwork }: { character: Character; ar
   const theme = ELEMENT_THEME[character.element];
   const title = characterTitle(character.title);
   const chain = getCharacterResonanceChain(character.id);
-  const displayTier = getTowerTier(character);
+  const [{ showMetaBadge }] = useSettings();
+  const displayTier = showMetaBadge !== false && getTowerTier(character);
 
   return (
     <Link

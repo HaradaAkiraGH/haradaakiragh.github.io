@@ -233,9 +233,9 @@ export const LoginPage = () => {
     setBusy(true);
     try {
       if (mode === 'login') {
-        await login(email.trim(), password);
+        await login(email.trim(), password, remember);
       } else {
-        await register(email.trim(), password, nickname.trim());
+        await register(email.trim(), password, nickname.trim(), remember);
       }
       navigate('/home', { replace: true });
     } catch (err) {

@@ -1,13 +1,11 @@
 # HANDOFF.md — Stellar Wiki
 
-- 14 декабря 2026 года · Codex · Волна 2.3 и холодный старт Бестиария завершены. Следующая по очереди — 2.4 из TASKS.md.
-- Layout и useBestiaryEntries делят один запрос и минутный кеш в памяти. После редактирования reload обходит кеш. useBestiaryCatalog удерживает четыре полки до ответа, BestiaryGrid показывает многоточие вместо пустого счётчика.
-- MapPage импортирует CSS Leaflet. TilesLayer загружает Хуанлон и Ринату напрямую с game-cdn.appsample.com. Зависимость от /wwtiles в vite.config.ts и отсутствующего PNG устранена. Масштаб 8–16, исходные тайлы 10–12. При сбое есть «Повторить».
-- PullsPage сокращён до 377 строк. Аналитика и 50/50 вынесены в utils/pullAnalytics.ts, представление в components/pulls. Только баннер 1 влияет на гарант. Неизвестный 5★ без гаранта исключён из винрейта. В pullMatch добавлены русские имена.
-- CalculatorPage сокращён до 332 строк. В utils/echoScore.ts вынесен подсчёт CV и очков, в components/calculator — расчёт урона. Слоты исключают повторы. TeamRotationTrainer принимает первый шаг с 0,0 с, названия навыков переносятся и в шпаргалке TrainerPage.
-- В CharacterTabs подключён BuildSharer. utils/buildShare.ts и BuildPage поддерживают индексы, названия, нули, обычный Base64 и Base64URL. В старых ссылках ATK задаётся бонусом в процентах. Генератор передаёт абсолютную атаку без UID и ника. PNG рисует utils/buildCard.ts.
-- npm run build прошёл. npx oxlint src завершился без ошибок и предупреждений.
-- Playwright в Chrome на 1440×900 и 375×812 проверил dist. Сессия, крутки и данные Бестиария тестовые. До ответа видны четыре полки, после загрузки 248 материалов. Проверены реальные тайлы обоих регионов, зум, повтор после сетевой ошибки, сохранение отметок после F5.
-- Проверены Verina, «Верина», неизвестное имя, гарант, фильтры журнала, замена Crit Rate на Flat ATK (CV 34,8 → 17,4, оценка 48,2 → 34,3), мгновенное нажатие, перенос навыков, копирование и открытие билда, PNG, старые и повреждённые ссылки.
-- Горизонтального переполнения и неожиданных ошибок консоли не выявлено. Видеофон, его слои и волна 2.4 не изменялись. Записей в облако и деплоя Supabase не было.
-- Публикация через .github/workflows/deploy.yml по SHA коммита main.
+- 14 декабря 2026 года · Codex + Antigravity · Волна 2.4 «Профиль, контент и админка» завершена (закрыты все этапы 2.1–2.4).
+- ProfileOverview и ProfilePage объединены на нейтральных дефолтах в `utils/profileOverview.ts` (убраны чужой UID/ник/часы/предустановленная витрина при чистой сессии). `ProfilePage.tsx` сокращён до 23 строк, модули вынесены в `components/profile/*` и `utils/profileImage.ts`.
+- `CharacterCard` учитывает `showMetaBadge` из `useSettings`. В `AuthProvider` и `LoginPage` флажок «Запомнить меня» переключает хранение между `localStorage` и `sessionStorage`.
+- Маршрут `/admin` защищён компонентом `AdminRoute` в `App.tsx` (проверка `user?.role === 'admin'` до отрисовки редактора).
+- Локальные публикации `adminCmsStorage` подключены к `NewsPage`, `GuidesPage` и `AdminPage` через `utils/publications.ts`. Завершённые баннеры перенесены в «Архив баннеров» с пустым состоянием для «Активные баннеры».
+- Повышен контраст мелких подписей и страницы 404 (`SettingsPage`, `NewsPage`, `TeamRotationTrainer`, `NotFoundPage`). Видеофон и его слои не изменялись.
+- Проверено Antigravity перед коммитом: `npm run build` (`vite v8.3.3`) — 0 ошибок, `npx oxlint src` по 97 файлам — 0 ошибок и 0 предупреждений, `git diff --check` без замечаний. Playwright-проверка Codex (1440×900 и 375×812) пройдена на тестовых ответах API без ошибок консоли и переполнения.
+- При желании следующим этапом можно вынести декомпозицию `pages/AdminPage.tsx`, `pages/LoginPage.tsx` и `components/characters/CharacterTabs.tsx`.
+- Публикация через `.github/workflows/deploy.yml` по SHA коммита `main`.

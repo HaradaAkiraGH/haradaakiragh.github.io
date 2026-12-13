@@ -22,7 +22,8 @@ export interface AdminGuideItem {
 export const getAdminNews = (): AdminNewsItem[] => {
   try {
     const raw = localStorage.getItem(CUSTOM_NEWS_KEY);
-    return raw ? (JSON.parse(raw) as AdminNewsItem[]) : [];
+    const items = raw ? JSON.parse(raw) : [];
+    return Array.isArray(items) ? items.filter((item) => typeof item?.title === 'string') : [];
   } catch {
     return [];
   }
@@ -39,7 +40,8 @@ export const saveAdminNews = (items: AdminNewsItem[]): void => {
 export const getAdminGuides = (): AdminGuideItem[] => {
   try {
     const raw = localStorage.getItem(CUSTOM_GUIDES_KEY);
-    return raw ? (JSON.parse(raw) as AdminGuideItem[]) : [];
+    const items = raw ? JSON.parse(raw) : [];
+    return Array.isArray(items) ? items.filter((item) => typeof item?.title === 'string') : [];
   } catch {
     return [];
   }

@@ -1,23 +1,37 @@
 import type { PlayerProfile } from '../data/types';
 
 export const DEFAULT_PLAYER_PROFILE: PlayerProfile = {
-  uid: '700134928',
-  nickname: 'HaradaAkira',
-  unionLevel: 80,
-  signature: '',
-  roster: [],
+  uid: '', nickname: '', unionLevel: 0, signature: '', roster: [],
 };
 
-interface ProfileArtwork {
-  avatarUrl?: string;
-  bannerUrl?: string;
+export function profileIdentity(profile: PlayerProfile, nickname?: string) {
+  return {
+    displayName: profile.nickname || nickname || 'Ровер',
+    details: `UID ${profile.uid || '—'} · UL ${profile.unionLevel || '—'}`,
+  };
 }
 
-export function readProfileArtwork(): ProfileArtwork {
+export interface ProfileCustomization {
+  username: string;
+  avatarUrl: string;
+  bannerUrl: string;
+  frameId: string;
+  titleId: string;
+  bio: string;
+  hoursSpent: number;
+  favoriteCharIds: string[];
+}
+
+export const DEFAULT_CUSTOM: ProfileCustomization = {
+  username: '', avatarUrl: '', bannerUrl: '', frameId: 'none',
+  titleId: '', bio: '', hoursSpent: 0, favoriteCharIds: [],
+};
+
+export function readCustomization(): ProfileCustomization {
   try {
     const raw = localStorage.getItem('ww_profile_custom_v2') || localStorage.getItem('ww_profile_custom_v1');
-    return (raw && JSON.parse(raw)) || {};
+    return { ...DEFAULT_CUSTOM, ...(raw && JSON.parse(raw)) };
   } catch {
-    return {};
+    return DEFAULT_CUSTOM;
   }
 }
