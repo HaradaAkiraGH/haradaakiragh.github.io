@@ -71,8 +71,8 @@ export const TrainerPage = () => {
               <div key={i} className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-bg-secondary/60 border border-glass-border text-xs">
                 <span className="font-mono text-accent-light w-12 shrink-0">{s.t.toFixed(1)}с</span>
                 <span className="text-ivory font-semibold shrink-0">{getCharacterById(s.char)?.name}</span>
-                <span className="text-gray-300 truncate">{s.skill}</span>
-                {s.note && <span className="text-gray-500 truncate hidden md:inline">— {s.note}</span>}
+                <span className="text-gray-300 min-w-0 break-words">{s.skill}</span>
+                {s.note && <span className="text-gray-400 min-w-0 break-words hidden md:inline">— {s.note}</span>}
               </div>
             ))}
           </div>

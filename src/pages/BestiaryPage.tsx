@@ -297,7 +297,7 @@ export const BestiaryPage = () => {
                     : 'bg-white/[0.04] border-white/10 text-gray-300 hover:text-white'
                 }`}
               >
-                {sh.category} · {sh.count}
+                {sh.category} · {sh.count || '…'}
               </button>
             ))}
           </div>
@@ -349,7 +349,7 @@ export const BestiaryPage = () => {
         )}
       </div>
 
-      {unavailable && loading ? (
+      {loading && (unavailable || (activeCategory && !filteredEntries.length)) ? (
         <p role="status">Загрузка категории…</p>
       ) : (
         <BestiaryGrid

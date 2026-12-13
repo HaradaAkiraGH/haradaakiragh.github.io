@@ -38,14 +38,14 @@ export const TeamRotationTrainer = ({ team }: { team: TeamRotation }) => {
     startRef.current = performance.now();
     elapsedRef.current = 0;
     setFlash({});
+    phaseRef.current = 'running';
     setPhase('running');
   };
   const press = (charId: string) => {
     if (phaseRef.current !== 'running') return;
     const run = runRef.current;
     if (run.idx >= steps.length) return;
-    const elapsed = elapsedRef.current;
-    if (elapsed < 0.15) return;
+    const elapsed = (performance.now() - startRef.current) / 1000;
     const step = steps[run.idx];
     if (charId !== step.char) {
       run.errors++;
@@ -171,7 +171,7 @@ export const TeamRotationTrainer = ({ team }: { team: TeamRotation }) => {
           <div className="w-full flex items-center gap-2">
             <span className="text-xs text-gray-500 shrink-0">Сейчас:</span>
             {current && (
-              <span className="px-2.5 py-1 rounded-lg bg-accent/15 border border-accent/30 text-accent-light text-xs font-semibold truncate">
+              <span className="px-2.5 py-1 rounded-lg bg-accent/15 border border-accent/30 text-accent-light text-xs font-semibold min-w-0 break-words">
                 {getCharacterById(current.char)?.name}
                 {hints ? ` — ${current.skill}` : ''} <span className="text-gray-400 font-mono">({current.t.toFixed(1)}с)</span>
               </span>
@@ -186,7 +186,7 @@ export const TeamRotationTrainer = ({ team }: { team: TeamRotation }) => {
             <span key={`${s.t}-${i}`} className={`flex items-center gap-1.5 sm:gap-2 px-2 sm:px-2.5 py-1 sm:py-1.5 rounded-lg border text-[10px] sm:text-xs shrink-0 ${i === 0 ? 'bg-accent/15 border-accent/40 text-ivory' : 'bg-glass border-glass-border text-gray-400'}`}>
               <span className="font-mono">{s.t.toFixed(1)}с</span>
               <span className="font-semibold">{getCharacterById(s.char)?.name}</span>
-              {hints && <span className="text-gray-500 hidden sm:inline">{s.skill}</span>}
+              {hints && <span className="text-gray-300 max-w-36 break-words">{s.skill}</span>}
             </span>
           ))}
         </div>
@@ -238,7 +238,7 @@ export const TeamRotationTrainer = ({ team }: { team: TeamRotation }) => {
             {steps.map((s, i) => (
               <div key={i} className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-bg-secondary/60 border border-glass-border text-xs">
                 <span className="font-mono text-gray-500 w-12 shrink-0">{s.t.toFixed(1)}с</span>
-                <span className="text-ivory truncate flex-1">{getCharacterById(s.char)?.name} · {s.skill}</span>
+                <span className="text-ivory min-w-0 break-words flex-1">{getCharacterById(s.char)?.name} · {s.skill}</span>
                 <span className={`font-bold shrink-0 ${GRADE_COLOR[run.grades[i]]}`}>{run.grades[i]}</span>
               </div>
             ))}

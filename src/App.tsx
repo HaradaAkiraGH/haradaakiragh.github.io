@@ -42,7 +42,7 @@ export function App() {
         <Suspense fallback={<PageLoader />}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
-            <Route path="/build/:code" element={<BuildPage />} />
+            <Route path="/build/*" element={<BuildPage />} />
             <Route path="/" element={<Guard />}>
               <Route index element={<Navigate to="/home" replace />} />
               <Route path="home" element={<HomePage />} />

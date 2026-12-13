@@ -1,3 +1,4 @@
+import { BuildSharer } from './BuildSharer';
 import { characterTitle } from '../../utils/characterTitle';
 // Вкладки детальной страницы персонажа (/characters/:id):
 // 1) Статы с ползунком уровней (10–90 ур., шаг 10) + Целевые показатели статов 90 ур.
@@ -459,6 +460,8 @@ export const CharacterTabs = ({ character }: { character: Character }) => {
               })}
             </div>
           </div>
+
+          <BuildSharer key={character.id} character={character} />
 
           {/* БЛОК 4: СИЛЬНЫЕ И СЛАБЫЕ СТОРОНЫ */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

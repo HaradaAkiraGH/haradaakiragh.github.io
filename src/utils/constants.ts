@@ -128,12 +128,12 @@ export const WEAPON_LABELS: Record<WeaponType, string> = {
 };
 
 export const MARKER_TYPES: Record<MapMarkerType, { label: string; color: string; icon: string }> = {
-  chest:     { label: 'Сундуки',       color: '#fbbf24', icon: '/icons/z3.png'  },
-  puzzle:    { label: 'Головоломки',   color: '#a855f7', icon: '/icons/z12.png' },
-  resource:  { label: 'Ресурсы',       color: '#22c55e', icon: '/icons/z6.png'  },
-  echo:      { label: 'Эхо и элиты',   color: '#3b82f6', icon: '/icons/z8.png'  },
-  boss:      { label: 'Боссы',         color: '#ef4444', icon: '/icons/z9.png'  },
-  viewpoint: { label: 'Точки обзора',  color: '#06b6d4', icon: '/icons/z4.png'  },
+  chest:     { label: 'Сундуки',       color: '#fbbf24', icon: `${import.meta.env.BASE_URL}icons/z3.png`  },
+  puzzle:    { label: 'Головоломки',   color: '#a855f7', icon: `${import.meta.env.BASE_URL}icons/z12.png` },
+  resource:  { label: 'Ресурсы',       color: '#22c55e', icon: `${import.meta.env.BASE_URL}icons/z6.png`  },
+  echo:      { label: 'Эхо и элиты',   color: '#3b82f6', icon: `${import.meta.env.BASE_URL}icons/z8.png`  },
+  boss:      { label: 'Боссы',         color: '#ef4444', icon: `${import.meta.env.BASE_URL}icons/z9.png`  },
+  viewpoint: { label: 'Точки обзора',  color: '#06b6d4', icon: `${import.meta.env.BASE_URL}icons/z4.png`  },
 };
 
 export const TIER_STYLES: Record<Tier | PrydwenTier, string> = {

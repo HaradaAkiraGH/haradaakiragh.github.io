@@ -48,7 +48,7 @@ export function useBestiaryCatalog() {
     }
     const order = categoryIds.keys();
     const keys = [...new Set([...order, ...map.keys()])].filter(
-      (k) => (map.get(k)?.length ?? 0) > 0,
+      (k) => loading || map.has(k),
     );
     return keys.map((cat) => {
       const items = map.get(cat) ?? [];
@@ -62,7 +62,7 @@ export function useBestiaryCatalog() {
         samples: items.slice(0, 4),
       };
     });
-  }, [allEntries]);
+  }, [allEntries, loading]);
 
   const activeCategory = shelves.find(({ category }) => categoryId(category) === catId)?.category ?? null;
   const materialCount = shelves.find(({ category }) => category === 'Материалы')?.count ?? 0;

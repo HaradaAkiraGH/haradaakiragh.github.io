@@ -1,8 +1,9 @@
-// Интерактивная карта: тайлы Хуанлуна с CDN, маркеры-иконки, плавающий HUD.
+// Интерактивная карта: тайлы двух регионов с CDN, маркеры-иконки, плавающий HUD.
 // Мобильный вид: HUD — нижняя шторка до 45% экрана, панель координат сверху,
 // высота карты учитывает safe-area таб-бара.
+import 'leaflet/dist/leaflet.css';
 import { useEffect, useState } from 'react';
-import { MapContainer, Marker, Popup, Tooltip, ImageOverlay, useMap, useMapEvents } from 'react-leaflet';
+import { MapContainer, Marker, Popup, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import * as L from 'leaflet';
 import type { LatLngBoundsExpression } from 'leaflet';
 import { Plus, Minus, Maximize, Crosshair, Copy, Check, SlidersHorizontal, X, Clock } from 'lucide-react';
@@ -19,11 +20,10 @@ interface RegionConfig {
   label: string;
   bounds: LatLngBoundsExpression;
   center: [number, number];
-  image?: string;
 }
 const REGIONS: Record<'Huanglong' | 'Rinata', RegionConfig> = {
   Huanglong: { label: 'Хуанлон', bounds: huanglongBounds, center: [-0.5, -0.5] },
-  Rinata: { label: 'Рината', bounds: [[-6, -6], [6, 6]], center: [-0.5, -0.5], image: '/maps/rinata.png' },
+  Rinata: { label: 'Рината', bounds: [[-6, -6], [6, 6]], center: [-0.5, -0.5] },
 };
 type RegionId = keyof typeof REGIONS;
 
@@ -84,14 +84,8 @@ export const MapPage = () => {
   const [copied, setCopied] = useState(false);
   const [map, setMap] = useState<L.Map | null>(null);
   const [hudOpen, setHudOpen] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 1024);
-  const [hasImage, setHasImage] = useState<Record<string, boolean>>({});
-  useEffect(() => {
-    (Object.keys(REGIONS) as RegionId[]).forEach((r) => {
-      const img = REGIONS[r].image;
-      if (!img) return;
-      fetch(img).then((res) => setHasImage((p) => ({ ...p, [r]: res.ok }))).catch(() => {});
-    });
-  }, []);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const toggleCollected = (id: string) => {
     setCollected(collected.includes(id) ? collected.filter((c) => c !== id) : [...collected, id]);
   };
@@ -119,26 +113,23 @@ export const MapPage = () => {
         <MapContainer
           center={REGIONS[region].center}
           zoom={12}
-          minZoom={10}
+          minZoom={8}
           maxZoom={16}
           zoomSnap={0.25}
           crs={GameCRS}
           zoomControl={false}
-          className="w-full h-full absolute inset-0 z-0"
+          className="w-full h-full absolute inset-0 z-0 !bg-[#161a23] [&_.leaflet-popup-content-wrapper]:bg-gray-900 [&_.leaflet-popup-tip]:bg-gray-900"
         >
           <RegionController region={region} />
           <MapClickCatcher onPick={(lat, lng) => { if (editMode) setPicked([lat, lng]); }} />
           <MapRefSetter onMap={setMap} />
-          {region === 'Huanglong' && <TilesLayer />}
-          {region === 'Rinata' && hasImage.Rinata && REGIONS.Rinata.image && (
-            <ImageOverlay url={REGIONS.Rinata.image} bounds={REGIONS.Rinata.bounds} />
-          )}
+          <TilesLayer key={attempt} region={region} bounds={REGIONS[region].bounds} onError={setFailed} />
           {visible.map((m) => {
             const isDone = collected.includes(m.id);
             return (
-              <Marker key={m.id} position={m.position} icon={markerIcon(m.type, isDone)}>
+              <Marker key={m.id} title={m.name} position={m.position} icon={markerIcon(m.type, isDone)}>
                 <Tooltip direction="top" offset={[0, -8]}>{m.name}</Tooltip>
-                <Popup>
+                <Popup maxWidth={210} autoPanPaddingBottomRight={[56, 20]} autoPanPaddingTopLeft={[16, 16]}>
                   <div className="min-w-[200px]">
                     <h4 className="font-bold text-base mb-1 text-white">{m.name}</h4>
                     <p className="text-xs mb-2" style={{ color: MARKER_TYPES[m.type].color }}>{MARKER_TYPES[m.type].label}</p>
@@ -150,7 +141,7 @@ export const MapPage = () => {
                     )}
                     <button
                       onClick={() => toggleCollected(m.id)}
-                      className={`w-full py-2 rounded-lg text-sm font-medium transition-colors ${
+                      className={`w-full px-2 py-2 rounded-lg text-sm font-medium transition-colors ${
                         isDone ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-purple-600 text-white hover:bg-purple-500'
                       }`}
                     >
@@ -162,6 +153,15 @@ export const MapPage = () => {
             );
           })}
         </MapContainer>
+        {failed && (
+          <div role="alert" className="absolute z-10 left-1/2 -translate-x-1/2 top-12 w-56 p-4 text-center text-sm rounded-xl border border-glass-border bg-gray-900 text-ivory">
+            Не удалось загрузить карту региона «{REGIONS[region].label}».
+            <button type="button" className="block mx-auto mt-2 py-2 px-4 rounded-lg bg-accent/20 focus-ring"
+              onClick={() => { setFailed(false); setAttempt((n) => n + 1); }}>
+              Повторить
+            </button>
+          </div>
+        )}
         <ZoomButtons map={map} region={region} editMode={editMode} setEditMode={setEditMode} />
       </div>
       {/* HUD: на телефоне — нижняя шторка, на десктопе — левая колонка */}
@@ -183,7 +183,14 @@ export const MapPage = () => {
               {(Object.keys(REGIONS) as RegionId[]).map((r) => (
                 <button
                   key={r}
-                  onClick={() => setRegion(r)}
+                  onClick={() => {
+                    if (region !== r) {
+                      setFailed(false);
+                      setRegion(r);
+                      setPicked(null);
+                    }
+                    if (window.innerWidth < 1024) setHudOpen(false);
+                  }}
                   className={`flex-1 py-2 rounded-lg text-sm border transition-all focus-ring ${
                     region === r ? 'bg-accent/20 border-accent/40 text-ivory shadow-glow-sm' : 'bg-glass border-glass-border text-gray-400 hover:text-ivory'
                   }`}

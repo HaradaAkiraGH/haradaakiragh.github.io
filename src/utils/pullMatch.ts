@@ -15,6 +15,15 @@ export const normalizeName = (s: string): string =>
     .trim();
 
 const CHAR_ALIASES: Record<string, string> = {
+  верина: 'verina',
+  кальчаро: 'calcharo',
+  калчаро: 'calcharo',
+  энкор: 'encore',
+  цзяньсинь: 'jianxin',
+  линъян: 'lingyang',
+  линьян: 'lingyang',
+  камеллия: 'camellya',
+  фиби: 'phoebe',
   shorekeeper: 'shorekeeper',
   'the shorekeeper': 'shorekeeper',
   'yangyang xuanling': 'yangyang-xuanling',
@@ -162,7 +171,9 @@ const KNOWN_WEAPONS: Record<string, WeaponType> = {
   'абсолютный пульс': 'Rectifier',
 };
 
-export const matchWeapon = (pullName: string): MatchedWeapon | undefined => {
+export const matchWeapon = (pullName: string, bannerId?: string, rarity?: number): MatchedWeapon | undefined => {
+  // У неизвестного 5★ с баннера резонаторов нет основания рисовать меч.
+  if (rarity === 5 && (bannerId === '1' || bannerId === '3')) return undefined;
   if (!pullName) return undefined;
   // Если это персонаж — значит не оружие
   if (matchCharacter(pullName)) return undefined;

@@ -7,6 +7,7 @@ import { MobileNav } from './MobileNav';
 import { SearchModal } from './SearchModal';
 import { BackgroundFX } from './BackgroundFX';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
+import { loadBestiary } from '../../hooks/useBestiaryEntries';
 import { initAdminRuntimeSync } from '../../utils/adminStorage';
 
 export const Layout = () => {
@@ -16,6 +17,7 @@ export const Layout = () => {
   const [, setSyncTick] = useState(0);
 
   useEffect(() => {
+    void loadBestiary().catch(() => undefined);
     initAdminRuntimeSync().then(() => setSyncTick((t) => t + 1));
   }, []);
 

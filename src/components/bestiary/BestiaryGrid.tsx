@@ -51,7 +51,7 @@ export function BestiaryGrid({ activeCategory, search, shelves, filteredEntries,
                 </span>
 
                 <span className="px-3 py-1 rounded-xl bg-black/70 border border-white/15 text-xs font-black text-white tabular-nums">
-                  {sh.count} предм.
+                  {sh.count || '…'} предм.
                 </span>
               </div>
 
@@ -95,7 +95,7 @@ export function BestiaryGrid({ activeCategory, search, shelves, filteredEntries,
                 {sh.fours > 0 && (
                   <span className="text-purple-300 font-bold">4★: {sh.fours}</span>
                 )}
-                <span className="text-gray-400">Всего записей: {sh.count}</span>
+                <span className="text-gray-400">Всего записей: {sh.count || '…'}</span>
               </div>
               <span className="font-extrabold text-accent-light group-hover:translate-x-1 transition-transform">
                 Открыть полку →

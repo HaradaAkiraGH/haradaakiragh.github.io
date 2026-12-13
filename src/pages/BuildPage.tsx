@@ -10,7 +10,7 @@ import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { BackgroundFX } from '../components/layout/BackgroundFX';
 
 export const BuildPage = () => {
-  const { code } = useParams<{ code: string }>();
+  const code = useParams()['*'];
   const build = code ? decodeBuild(code) : null;
   const char = build ? getCharacterById(build.c) : undefined;
   const [copied, setCopied] = useState(false);
@@ -47,8 +47,8 @@ export const BuildPage = () => {
     );
   }
 
-  const weapon = char.weapons[build.w] ?? char.weapons[0];
-  const set = char.echoSets[build.s] ?? char.echoSets[0];
+  const weapon = typeof build.w === 'number' ? char.weapons[build.w] : char.weapons.find((w) => w.name === build.w);
+  const set = typeof build.s === 'number' ? char.echoSets[build.s] : char.echoSets.find((s) => s.name === build.s);
 
   return (
     <div className="relative min-h-screen flex items-center justify-center p-4">
@@ -70,32 +70,39 @@ export const BuildPage = () => {
             <p className="flex items-center gap-2 text-[10px] font-bold tracking-widest uppercase text-gray-500 mb-2">
               <img src={WEAPON_ICONS[char.weapon]} alt="" className="w-4 h-4" draggable={false} /> Оружие
             </p>
-            <p className="font-semibold text-ivory">{weapon.name}</p>
-            <p className="text-xs text-gray-500 mt-1">{weapon.type === 'Signature' ? 'Сигнатурное' : 'Альтернатива'} · рейтинг {weapon.rating}%</p>
+            <p className="font-semibold text-ivory break-words">{typeof build.w === 'string' ? build.w : weapon?.name ?? 'Нет данных'}</p>
+            {weapon && <p className="text-xs text-gray-500 mt-1">{weapon.type === 'Signature' ? 'Сигнатурное' : 'Альтернатива'} · рейтинг {weapon.rating}%</p>}
           </div>
           <div className="p-4 rounded-xl bg-glass border border-glass-border">
             <p className="flex items-center gap-2 text-[10px] font-bold tracking-widest uppercase text-gray-500 mb-2">
               <Backpack size={12} /> Эхо-набор
             </p>
-            <p className="font-semibold text-ivory">{set.name}</p>
-            <p className="text-xs text-gray-500 mt-1">Главное эхо: {set.cost4}</p>
+            <p className="font-semibold text-ivory break-words">{typeof build.s === 'string' ? build.s : set?.name ?? 'Нет данных'}</p>
+            {set?.cost4 && <p className="text-xs text-gray-500 mt-1">Главное эхо: {set.cost4}</p>}
           </div>
         </div>
 
         <div className="grid grid-cols-3 gap-3 mb-6">
           <div className="p-3 rounded-xl bg-bg-secondary/70 border border-glass-border text-center">
-            <p className="text-lg font-bold text-accent-light tabular-nums">{build.cr}%</p>
+            <p className="text-base sm:text-lg font-bold text-accent-light tabular-nums break-words">{build.cr}%</p>
             <p className="text-[10px] text-gray-500">Crit Rate</p>
           </div>
           <div className="p-3 rounded-xl bg-bg-secondary/70 border border-glass-border text-center">
-            <p className="text-lg font-bold text-accent-light tabular-nums">{build.cd}%</p>
+            <p className="text-base sm:text-lg font-bold text-accent-light tabular-nums break-words">{build.cd}%</p>
             <p className="text-[10px] text-gray-500">Crit DMG</p>
           </div>
           <div className="p-3 rounded-xl bg-bg-secondary/70 border border-glass-border text-center">
-            <p className="text-lg font-bold text-accent-light tabular-nums">+{build.atk}%</p>
+            <p className="text-base sm:text-lg font-bold text-accent-light tabular-nums break-words">{build.flatAtk ? build.atk : `+${build.atk}%`}</p>
             <p className="text-[10px] text-gray-500">ATK</p>
           </div>
         </div>
+
+        <div className="flex flex-wrap gap-x-4 text-sm text-gray-300 mb-4">
+          {build.level != null && <span>Уровень {build.level}</span>}
+          {build.chain != null && <span>Цепь S{build.chain}</span>}
+          {build.er != null && <span>Восстановление энергии {build.er}%</span>}
+        </div>
+        {build.note && <p className="text-sm text-ivory mb-5 break-words">{build.note}</p>}
 
         <div className="flex flex-wrap gap-3">
           <button

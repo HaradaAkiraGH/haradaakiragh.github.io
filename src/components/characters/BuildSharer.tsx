@@ -3,53 +3,25 @@
 import { useState } from 'react';
 import { Share2, Download, Check, Sparkles, Sliders } from 'lucide-react';
 import type { Character, PlayerProfile } from '../../data/types';
-import { IMAGES } from '../../data/images';
-import { ELEMENTS, WEAPON_LABELS } from '../../utils/constants';
+import { encodeBuild, parseBuildStat } from '../../utils/buildShare';
+import { downloadBuildCard } from '../../utils/buildCard';
 import { getCharacterResonanceChain } from '../../utils/pullMatch';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { ImagePlaceholder } from '../ui/ImagePlaceholder';
 
 const DEFAULT_PROFILE: PlayerProfile = {
-  uid: '700134928',
+  uid: '',
   nickname: 'Rover',
-  unionLevel: 80,
+  unionLevel: 0,
   signature: '',
   roster: [],
 };
 
-const ELEMENT_HEX: Record<string, { primary: string; secondary: string }> = {
-  Spectro: { primary: '#fbbf24', secondary: '#78350f' },
-  Havoc: { primary: '#f43f5e', secondary: '#881337' },
-  Fusion: { primary: '#f97316', secondary: '#7c2d12' },
-  Glacio: { primary: '#38bdf8', secondary: '#0c4a6e' },
-  Electro: { primary: '#a855f7', secondary: '#4c1d95' },
-  Aero: { primary: '#34d399', secondary: '#064e3b' },
-};
-
-/* Рисование скруглённого прямоугольника на Canvas */
-function roundRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  w: number,
-  h: number,
-  r: number,
-) {
-  ctx.beginPath();
-  ctx.moveTo(x + r, y);
-  ctx.arcTo(x + w, y, x + w, y + h, r);
-  ctx.arcTo(x + w, y + h, x, y + h, r);
-  ctx.arcTo(x, y + h, x, y, r);
-  ctx.arcTo(x, y, x + w, y, r);
-  ctx.closePath();
-}
-
 export const BuildSharer = ({ character }: { character: Character }) => {
   const [profile] = useLocalStorage<PlayerProfile>('ww_profile', DEFAULT_PROFILE);
 
-  const defaultWeapon = character.weapons[0]?.name ?? `Сигнатурное (${WEAPON_LABELS[character.weapon]})`;
-  const defaultEcho = character.echoSets[0]?.name ?? 'Эхо-сет 4-3-3-1-1';
-  const defaultCost4 = character.echoSets[0]?.cost4 ?? 'Главное Эхо Cost 4';
+  const defaultWeapon = character.weapons[0]?.name ?? '';
+  const defaultEcho = character.echoSets[0]?.name ?? '';
 
   const [level, setLevel] = useState(90);
   const [chain, setChain] = useState<number>(() => getCharacterResonanceChain(character.id) ?? 0);
@@ -64,220 +36,40 @@ export const BuildSharer = ({ character }: { character: Character }) => {
   const [copiedLink, setCopiedLink] = useState(false);
   const [generatingPng, setGeneratingPng] = useState(false);
 
-  const [previousCharacter, setPreviousCharacter] = useState(character);
-  if (previousCharacter !== character) {
-    setPreviousCharacter(character);
-    setWeapon(defaultWeapon);
-    setEchoSet(defaultEcho);
-    setChain(getCharacterResonanceChain(character.id) ?? 0);
-  }
+  const [message, setMessage] = useState('');
 
-  /* Копирование ссылки /build/:code */
-  const copyShareLink = () => {
-    const payload = {
-      // Короткие и полные ключи одновременно для 100% совместимости с BuildPage
-      c: character.id,
-      characterId: character.id,
-      l: level,
-      level,
-      s: chain,
-      chain,
-      w: weapon,
-      weapon,
-      e: echoSet,
-      echoSet,
-      cr: critRate,
-      cd: critDmg,
-      atk,
-      er,
-      n: note,
-      note,
-      by: profile.nickname,
-      uid: profile.uid,
-    };
-    const json = JSON.stringify(payload);
-    const code = btoa(unescape(encodeURIComponent(json)));
-    const shareUrl = `${window.location.origin}/build/${code}`;
-    navigator.clipboard?.writeText(shareUrl);
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 2000);
+  const copyShareLink = async () => {
+    setCopiedLink(false);
+    setMessage('');
+    if (!Number.isInteger(level) || level < 1 || level > 90) {
+      setMessage('Укажите целый уровень от 1 до 90.');
+      return;
+    }
+    try {
+      const code = encodeBuild({
+        c: character.id, w: weapon.trim() || 0, s: echoSet.trim() || 0,
+        level, chain, note, flatAtk: true,
+        cr: parseBuildStat(critRate), cd: parseBuildStat(critDmg),
+        atk: parseBuildStat(atk), er: parseBuildStat(er),
+      });
+      const link = new URL(`${import.meta.env.BASE_URL}build/${code}`, location.origin);
+      await navigator.clipboard.writeText(link.href);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2000);
+    } catch (error) {
+      setMessage(error instanceof RangeError
+        ? error.message : 'Не удалось скопировать ссылку. Проверьте доступ к буферу обмена.');
+    }
   };
 
   /* Генерация и скачивание PNG-карточки (1200x675) */
   const downloadPngCard = async () => {
+    setMessage('');
     setGeneratingPng(true);
     try {
-      const canvas = document.createElement('canvas');
-      canvas.width = 1200;
-      canvas.height = 675;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-
-      const colors = ELEMENT_HEX[character.element] ?? ELEMENT_HEX.Spectro;
-
-      // 1. Базовый тёмный фон
-      const bgGrad = ctx.createLinearGradient(0, 0, 1200, 675);
-      bgGrad.addColorStop(0, '#090a10');
-      bgGrad.addColorStop(0.55, '#10121c');
-      bgGrad.addColorStop(1, '#08090d');
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, 1200, 675);
-
-      // 2. Элементальное свечение
-      const glow = ctx.createRadialGradient(260, 320, 20, 260, 320, 480);
-      glow.addColorStop(0, `${colors.primary}44`);
-      glow.addColorStop(0.6, `${colors.secondary}22`);
-      glow.addColorStop(1, 'transparent');
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, 1200, 675);
-
-      // 3. Отрисовка портрета персонажа слева
-      const imgUrl = IMAGES[character.id];
-      if (imgUrl) {
-        try {
-          const img = new Image();
-          img.crossOrigin = 'anonymous';
-          await new Promise<void>((resolve, reject) => {
-            img.onload = () => resolve();
-            img.onerror = () => reject();
-            img.src = imgUrl;
-          });
-          ctx.save();
-          roundRect(ctx, 28, 28, 430, 619, 28);
-          ctx.clip();
-          const scale = Math.max(430 / img.width, 619 / img.height);
-          const dw = img.width * scale;
-          const dh = img.height * scale;
-          ctx.drawImage(img, 28 + (430 - dw) / 2, 28, dw, dh);
-
-          // Мягкий градиент поверх портрета снизу
-          const charFade = ctx.createLinearGradient(28, 420, 28, 647);
-          charFade.addColorStop(0, 'transparent');
-          charFade.addColorStop(1, 'rgba(9,10,16,0.92)');
-          ctx.fillStyle = charFade;
-          ctx.fillRect(28, 28, 430, 619);
-          ctx.restore();
-        } catch {
-          // Если картинка не загрузилась — рисуем стильную плашку
-        }
-      }
-
-      // Рамка вокруг портрета
-      ctx.strokeStyle = 'rgba(255,255,255,0.16)';
-      ctx.lineWidth = 2;
-      roundRect(ctx, 28, 28, 430, 619, 28);
-      ctx.stroke();
-
-      // 4. Имя персонажа, титул, редкость и S0–S6 поверх портрета
-      ctx.fillStyle = '#fbbf24';
-      ctx.font = 'bold 20px Manrope, sans-serif';
-      ctx.fillText('★'.repeat(character.rarity), 52, 555);
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 42px Manrope, sans-serif';
-      ctx.fillText(character.name, 52, 600);
-
-      ctx.fillStyle = '#cbd5e1';
-      ctx.font = '600 17px Manrope, sans-serif';
-      ctx.fillText(`${character.title} · Ур. ${level}/90`, 52, 628);
-
-      // Золотой бейдж созвездия S0–S6
-      ctx.fillStyle = colors.primary;
-      roundRect(ctx, 48, 48, 74, 38, 12);
-      ctx.fill();
-      ctx.fillStyle = '#090a10';
-      ctx.font = '700 20px Manrope, sans-serif';
-      ctx.fillText(`S${chain}`, 72, 74);
-
-      // 5. Правая часть карточки: Шапка игрока + STELLAR WIKI
-      ctx.fillStyle = '#f7ece6';
-      ctx.font = '700 22px Manrope, sans-serif';
-      ctx.fillText(`Ровер: ${profile.nickname}`, 495, 64);
-
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '600 15px monospace';
-      ctx.fillText(`UID: ${profile.uid}  ·  UL ${profile.unionLevel}`, 495, 90);
-
-      ctx.fillStyle = '#caa07d';
-      ctx.font = '700 16px Manrope, sans-serif';
-      ctx.textAlign = 'right';
-      ctx.fillText('STELLAR WIKI · FLEX CARD', 1165, 64);
-      ctx.fillStyle = '#64748b';
-      ctx.font = '500 13px Manrope, sans-serif';
-      ctx.fillText('haradaakiragh.github.io', 1165, 86);
-      ctx.textAlign = 'left';
-
-      // 6. Плашка Оружия и Эхо-набора
-      const drawGlassBox = (bx: number, by: number, bw: number, bh: number) => {
-        ctx.fillStyle = 'rgba(20, 23, 36, 0.85)';
-        roundRect(ctx, bx, by, bw, bh, 20);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-        ctx.lineWidth = 1.5;
-        roundRect(ctx, bx, by, bw, bh, 20);
-        ctx.stroke();
-      };
-
-      drawGlassBox(495, 118, 670, 105);
-      ctx.fillStyle = '#caa07d';
-      ctx.font = '700 13px Manrope, sans-serif';
-      ctx.fillText(`ОРУЖИЕ (${WEAPON_LABELS[character.weapon].toUpperCase()})`, 520, 148);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 24px Manrope, sans-serif';
-      ctx.fillText(weapon, 520, 182);
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '500 14px Manrope, sans-serif';
-      ctx.fillText(`Резонатор: ${ELEMENTS[character.element].label} · ${character.role}`, 520, 206);
-
-      drawGlassBox(495, 240, 670, 105);
-      ctx.fillStyle = '#caa07d';
-      ctx.font = '700 13px Manrope, sans-serif';
-      ctx.fillText('ЭХО-НАБОР (4-3-3-1-1)', 520, 270);
-      ctx.fillStyle = '#ffffff';
-      ctx.font = '700 24px Manrope, sans-serif';
-      ctx.fillText(echoSet, 520, 304);
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '500 14px Manrope, sans-serif';
-      ctx.fillText(`Главный слот (Cost 4): ${defaultCost4}`, 520, 328);
-
-      // 7. Четыре плитки целевых характеристик
-      const statsBoxes = [
-        { label: 'CRIT RATE', val: critRate },
-        { label: 'CRIT DMG', val: critDmg },
-        { label: 'АТАКА (ATK)', val: atk },
-        { label: 'ENERGY REGEN', val: er },
-      ];
-      statsBoxes.forEach((st, idx) => {
-        const col = idx % 2;
-        const row = Math.floor(idx / 2);
-        const sx = 495 + col * 342;
-        const sy = 365 + row * 102;
-        drawGlassBox(sx, sy, 328, 88);
-
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '700 12px Manrope, sans-serif';
-        ctx.fillText(st.label, sx + 22, sy + 32);
-
-        ctx.fillStyle = '#f7ece6';
-        ctx.font = '700 28px Manrope, sans-serif';
-        ctx.fillText(st.val, sx + 22, sy + 68);
-      });
-
-      // 8. Заметка автора билда внизу
-      drawGlassBox(495, 575, 670, 72);
-      ctx.fillStyle = '#caa07d';
-      ctx.font = '700 12px Manrope, sans-serif';
-      ctx.fillText('ЗАМЕТКА БИЛДА', 520, 600);
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = '500 15px Manrope, sans-serif';
-      ctx.fillText(note.slice(0, 75), 520, 626);
-
-      // Скачивание PNG
-      const dataUrl = canvas.toDataURL('image/png');
-      const link = document.createElement('a');
-      link.download = `${character.id}-build-${profile.nickname}.png`;
-      link.href = dataUrl;
-      link.click();
+      await downloadBuildCard({ character, profile, level, chain, weapon, echoSet, critRate, critDmg, atk, er, note });
+    } catch {
+      setMessage('Не удалось создать PNG. Попробуйте ещё раз.');
     } finally {
       setGeneratingPng(false);
     }
@@ -289,7 +81,7 @@ export const BuildSharer = ({ character }: { character: Character }) => {
         <div>
           <h4 className="text-base font-extrabold text-ivory flex items-center gap-2">
             <Sparkles size={17} className="text-accent-light" />
-            <span>Генератор билд-карточки (PNG Flex Card) и Шаринг</span>
+            <span>Поделиться билдом</span>
           </h4>
           <p className="text-xs text-gray-400 mt-0.5">
             Настрой свои статы и скачай готовую карточку персонажа в PNG или поделись ссылкой
@@ -326,6 +118,7 @@ export const BuildSharer = ({ character }: { character: Character }) => {
           </button>
         </div>
       </div>
+      {message && <p role="alert" className="text-sm text-rose-300">{message}</p>}
 
       {/* Настройки карточки */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
@@ -447,12 +240,12 @@ export const BuildSharer = ({ character }: { character: Character }) => {
           </div>
         </div>
 
-        <div className="space-y-3">
+        <div className="min-w-0 space-y-3 break-words">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
             <div>
               <p className="text-sm font-extrabold text-ivory">Ровер: {profile.nickname}</p>
               <p className="text-[11px] font-mono text-gray-400">
-                UID: {profile.uid} · UL {profile.unionLevel}
+                UID: {profile.uid || '—'} · UL {profile.unionLevel || '—'}
               </p>
             </div>
             <span className="text-[10px] font-extrabold uppercase tracking-widest text-accent-light">
@@ -463,11 +256,11 @@ export const BuildSharer = ({ character }: { character: Character }) => {
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
             <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10">
               <span className="text-[10px] text-gray-400 uppercase block">Оружие</span>
-              <strong className="text-white truncate block mt-0.5">{weapon}</strong>
+              <strong className="text-white truncate block mt-0.5">{weapon || 'Нет данных'}</strong>
             </div>
             <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10">
               <span className="text-[10px] text-gray-400 uppercase block">Эхо-набор</span>
-              <strong className="text-white truncate block mt-0.5">{echoSet}</strong>
+              <strong className="text-white truncate block mt-0.5">{echoSet || 'Нет данных'}</strong>
             </div>
           </div>
 
