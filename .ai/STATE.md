@@ -13,9 +13,9 @@
 ## Структура проекта
 - `src/App.tsx` — роутинг с `AuthProvider` и `Guard` (`/login`, `/build/:code`, `/home`, `/characters`, `/characters/:id`, `/trainer/:teamId`, `/pulls`, `/bestiary`, `/admin`, `/calculator`, `/map`, `/meta`, `/profile`, `/settings`, `/news`, `/guides`).
 - `src/pages/` — страницы приложения.
-- `src/components/` — `AuthProvider.tsx`, `bestiary/`, `calculator/`, `characters/`, `home/`, `layout/`, `map/`, `profile/`, `pulls/`, `ui/`.
+- `src/components/` — `AuthProvider.tsx`, `admin/`, `auth/`, `bestiary/`, `calculator/`, `characters/`, `home/`, `layout/`, `map/`, `profile/`, `pulls/`, `ui/`.
 - `src/data/` — статические каталоги и данные (`characters.ts`, `characterDetails.ts`, `prydwenMeta.ts`, `map.ts`, `materialsCatalog.ts`, `teams.ts`, `teamRotations.ts`, `guides.ts`, `news.ts`, `lore.ts`, `overrides.ts` и др.).
-- `src/hooks/` — `useAuth.ts` (контекст, провайдер в `components/AuthProvider.tsx`), `useSettings.ts`, `useLocalStorage.ts`, `useDocumentMeta.ts`.
+- `src/hooks/` — `useAuth.ts`, `admin/`, `useSettings.ts`, `useLocalStorage.ts`, `useDocumentMeta.ts`, `useBestiaryEntries.ts`, `useBestiaryCatalog.ts`.
 - `src/utils/` — API, расчёт урона, крутки, палитры, аудио и общие утилиты.
 - Вне репозитория (`../`): лежат папки `../полезные файлы для сайта/` и `../референс/`.
 

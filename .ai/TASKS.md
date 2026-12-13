@@ -6,9 +6,15 @@
 
 Основание — [аудит 2.1](AUDIT_REPORT.md). Каждая волна заканчивается одним проверенным коммитом. Общая приёмка по AGENTS.md включает build, oxlint, Playwright на 1440×900 и 375×812, обновление эстафеты, push в main и проверку Pages. Видеофон и его слои защищены.
 
-*(Все запланированные волны 2.1–2.4 завершены. При желании следующей отдельной задачей можно вынести декомпозицию оставшихся крупных файлов: `pages/AdminPage.tsx`, `pages/LoginPage.tsx`, `components/characters/CharacterTabs.tsx`.)*
+*(Все волны 2.1–2.5 и полный рефакторинг монолитов завершены; каждый код-файл в `src/` уложен в предел <400 строк.)*
 
 ## Готово
+- [x] **2.5. Декомпозиция оставшихся монолитов (`AdminPage`, `CharacterTabs`, `LoginPage`)**
+  - `pages/AdminPage.tsx` (3750 → 244 строк): разнесён по 14 модулям в `src/components/admin/`, 6 файлам состояния/обработчиков в `src/hooks/admin/` и утилитам `adminCharacterDraft.ts` + `adminImage.ts` без потерь полей, drag-кадрирования, JSON-бэкапа и синхронизации.
+  - `components/characters/CharacterTabs.tsx` (767 → 59 строк): вкладки и расчёты статов вынесены в 5 модулей `src/components/characters/tabs/`.
+  - `pages/LoginPage.tsx` (686 → 26 строк): вынесены `LoginForm.tsx` и `LoginMedia.tsx`, пути к `/login-bg.mp4` и `/login-bgm.mp3` переведены на `import.meta.env.BASE_URL` при полном сохранении видео, аудиоплеера и анимаций `framer-motion`.
+  - Проверки пройдены: `npm run build`, `npx oxlint src` (0 ошибок/предупреждений по 126 файлам), `git diff --check`, Playwright (1440×900 и 375×812).
+
 - [x] **2.4. Профиль, контент и админка**
   - Объединены дефолты главной и профиля (`utils/profileOverview.ts`, нейтральные значения в чистой сессии с сохранением пользовательской витрины); `ProfilePage.tsx` декомпозирован до 23 строк с выносом модулей в `components/profile/*` и `utils/profileImage.ts`.
   - Подключён `showMetaBadge` в `CharacterCard`; учтён чекбокс «Запомнить меня» (`localStorage` / `sessionStorage`) в `AuthProvider` и `LoginPage`.
