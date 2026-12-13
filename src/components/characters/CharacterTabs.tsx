@@ -1,3 +1,4 @@
+import { characterTitle } from '../../utils/characterTitle';
 // Вкладки детальной страницы персонажа (/characters/:id):
 // 1) Статы с ползунком уровней (10–90 ур., шаг 10) + Целевые показатели статов 90 ур.
 // 2) Лучшие наборы Эхо (Схема Cost, Мейн-статы Cost 4/3/1, Приоритет саб-статов)
@@ -90,6 +91,8 @@ export const CharacterTabs = ({ character }: { character: Character }) => {
   const echoSetsList: any[] = Array.isArray(charAny.echoSets)
     ? charAny.echoSets
     : [];
+
+  const title = characterTitle(character.title);
 
   // Оружие с редактируемым % пользы
   const weaponsList: any[] = Array.isArray(charAny.weapons)
@@ -379,7 +382,9 @@ export const CharacterTabs = ({ character }: { character: Character }) => {
                 <span>Рейтинг оружия и % эффективности</span>
               </h2>
               <p className="text-xs text-gray-400 mt-0.5">
-                Сравнение урона сигнатурного и альтернативного оружия относительно топ-1 сборки
+                {weaponsList.length
+                  ? 'Сравнение урона сигнатурного и альтернативного оружия относительно топ-1 сборки'
+                  : 'Нет данных'}
               </p>
             </div>
 
@@ -716,7 +721,7 @@ export const CharacterTabs = ({ character }: { character: Character }) => {
             </h2>
             <p className="text-sm text-gray-200 leading-relaxed whitespace-pre-line bg-[#090a10]/85 p-5 rounded-2xl border border-white/10">
               {loreText ||
-                `Архивная запись Соларис-3 о резонаторе ${character.name} (${character.title}). Ты можешь дополнить биографию в панели администратора.`}
+                `Архивная запись Соларис-3 о резонаторе ${character.name}${title ? ` (${title})` : ''}. Ты можешь дополнить биографию в панели администратора.`}
             </p>
           </div>
 

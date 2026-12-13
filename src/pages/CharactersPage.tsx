@@ -1,3 +1,5 @@
+import { towerRank } from '../utils/characterTier';
+import { characterTitle } from '../utils/characterTitle';
 // Каталог персонажей Stellar Wiki:
 // Единая панель стихий, интерактивные чипы оружия с иконками, фильтр ролей, редкости и сортировка
 // (без дублирующего выпадающего списка «Все элементы»)
@@ -29,14 +31,6 @@ const ROLE_OPTIONS: CharacterRole[] = [
   'Defender',
 ];
 
-const TIER_WEIGHT: Record<string, number> = {
-  S: 4,
-  A: 3,
-  B: 2,
-  C: 1,
-  '-': 0,
-};
-
 export const CharactersPage = () => {
   useDocumentMeta({
     title: 'Персонажи — Stellar Wiki',
@@ -61,7 +55,7 @@ export const CharactersPage = () => {
       if (
         q &&
         !c.name.toLowerCase().includes(q) &&
-        !c.title.toLowerCase().includes(q) &&
+        !characterTitle(c.title).toLowerCase().includes(q) &&
         !c.role.toLowerCase().includes(q)
       ) {
         return false;
@@ -78,7 +72,7 @@ export const CharactersPage = () => {
     if (sortBy === 'meta') {
       return [...list].sort(
         (a, b) =>
-          (TIER_WEIGHT[b.metaRating.tower] ?? 0) - (TIER_WEIGHT[a.metaRating.tower] ?? 0) ||
+          towerRank(a) - towerRank(b) ||
           b.rarity - a.rarity,
       );
     }
@@ -284,7 +278,7 @@ export const CharactersPage = () => {
                 aria-label="Сортировка"
               >
                 <option value="default">По умолчанию</option>
-                <option value="meta">По мете (S ➔ C)</option>
+                <option value="meta">По мете (T0 → T3)</option>
                 <option value="rarity">По редкости (5★ ➔ 4★)</option>
                 <option value="name">По имени (А–Я)</option>
               </select>

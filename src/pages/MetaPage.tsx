@@ -1,6 +1,7 @@
+import { TOWER_TIERS } from '../utils/characterTier';
 import { SegmentedTabs } from '../components/ui/SegmentedTabs';
 // Страница Меты (Prydwen Tier List + Team Tier List + English Echo Sets):
-// Квадратные иконки персонажей (variant="icon", Скрин 2) с плашкой S0 и подписями механик (CHAFE, BANE и др.)
+// Квадратные иконки персонажей (variant="icon", Скрин 2) с цепью резонанса и подписями механик (CHAFE, BANE и др.)
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Trophy, Sparkles, Layers } from 'lucide-react';
@@ -13,12 +14,10 @@ import {
   PRYDWEN_TAG_COLORS,
   PRYDWEN_TEAMS,
   ENGLISH_ECHO_SETS,
-  PrydwenTier,
   PrydwenRoleCol,
 } from '../data/prydwenMeta';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
-const TIERS: PrydwenTier[] = ['T0', 'T0.5', 'T1', 'T1.5', 'T2', 'T3'];
 const COLUMNS: PrydwenRoleCol[] = [
   'Main DPS',
   'Hybrid / Sub DPS',
@@ -125,7 +124,7 @@ export const MetaPage = () => {
 
           {/* Строки T0 -> T3 */}
           <div className="space-y-3.5">
-            {TIERS.map((tier) => (
+            {TOWER_TIERS.map((tier) => (
               <div
                 key={tier}
                 className={`grid grid-cols-1 ${
@@ -167,7 +166,7 @@ export const MetaPage = () => {
                       {charsInCell.map((c) => {
                         const m = PRYDWEN_CHAR_META[c.id];
                         const el = ELEMENTS[c.element];
-                        const chain = getCharacterResonanceChain(c.id) ?? (c.rarity === 5 ? 0 : 6);
+                        const chain = getCharacterResonanceChain(c.id);
                         const rarityFrame =
                           c.rarity === 5
                             ? 'bg-[#c3a548] border-[#d6b95c]'
@@ -202,15 +201,15 @@ export const MetaPage = () => {
                                 />
                               </span>
 
-                              {/* Бейдж созвездия S0 / S6 справа внизу (как на Скрине 2) */}
                               <span
+                                title={chain === null ? 'Цепь резонанса неизвестна' : `Цепь резонанса S${chain}`}
                                 className={`absolute bottom-0 right-0 px-1.5 py-[1px] text-[10px] font-black leading-tight ${
                                   c.rarity === 5
                                     ? 'bg-[#c3a548] text-[#09090b]'
                                     : 'bg-[#8d58b8] text-white'
                                 }`}
                               >
-                                S{chain}
+                                {chain === null ? 'S?' : `S${chain}`}
                               </span>
                             </div>
 

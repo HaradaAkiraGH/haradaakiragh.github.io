@@ -1,3 +1,4 @@
+import { characterTitle } from '../../utils/characterTitle';
 import type { CharacterArtBundle } from '../../utils/adminStorage';
 // Карточка персонажа в каталоге:
 // Выводит актуальный тир T0 / T0.5 / T1... и применяет сохранённое позиционирование картинки
@@ -16,6 +17,7 @@ import { getTowerTier } from '../../utils/characterTier';
 export const CharacterCard = ({ character, artwork }: { character: Character; artwork?: CharacterArtBundle }) => {
   const el = ELEMENTS[character.element];
   const theme = ELEMENT_THEME[character.element];
+  const title = characterTitle(character.title);
   const chain = getCharacterResonanceChain(character.id);
   const displayTier = getTowerTier(character);
 
@@ -98,7 +100,7 @@ export const CharacterCard = ({ character, artwork }: { character: Character; ar
           />
         </div>
 
-        <p className="text-xs text-gray-400 mt-0.5 truncate">{character.title}</p>
+        {title && <p className="text-xs text-gray-400 mt-0.5 truncate">{title}</p>}
 
         <div className="flex items-center justify-between gap-1.5 mt-2.5 pt-2 border-t border-white/[0.05] text-[11px]">
           <span className={`font-bold ${el.color}`}>{el.label}</span>

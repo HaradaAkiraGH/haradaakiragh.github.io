@@ -1,11 +1,11 @@
 # HANDOFF.md — Stellar Wiki
 
-- 14 декабря 2026 года · Codex · 2.1 завершена. Следующая задача — 2.2 «Энциклопедия» из TASKS.md.
-- AUDIT_REPORT.md содержит результаты проверки 17 страниц, подтверждённые дефекты и размеры крупных файлов. В TASKS.md выделены три волны.
-- В index.html, src/index.css, tailwind.config.js и src/assets/fonts подключены локальные Inter и Manrope с кириллицей и латиницей. Лицензии в public/licenses.
-- В components/ui и layout добавлены Modal, PageHeader, SegmentedTabs, обновлены поиск и меню. В сетках CharacterCard и BestiaryPage убрано повторное размытие.
-- Вынесены AuthProvider, useBestiaryEntries, characterTier, editorDraft и mapCoordinates. Предпросмотр в админке использует переданные арты. STATE.md отражает перенос провайдера.
+- 14 декабря 2026 года · Codex · Волна 2.2 «Энциклопедия» завершена. Следующая по очереди — 2.3 из TASKS.md.
+- CharactersPage и MetaPage используют единый порядок T0–T3 из utils/characterTier.ts. Каталог учитывает getTowerTier и помещает героев без оценки в конец. Phoebe выше Changli.
+- CharacterCard, CharacterPage и CharacterTabs скрывают пустые титулы через characterTitle. В пустом рейтинге оружия выводится «Нет данных». В мете неизвестная цепь обозначена S?, подтверждённые S0 и S6 сохранены.
+- BestiaryPage сокращён с 1026 до 366 строк. Сетка, диалоги, иконки, описание полок и модель формы вынесены в components/bestiary. Хук useBestiaryCatalog объединяет записи, считает материалы, применяет фильтры и читает catId.
+- Стандартные адреса полок — /bestiary/materials, /bestiary/weapons, /bestiary/echoes и /bestiary/enemies. После успешной загрузки неизвестный адрес заменяется на /bestiary. Для синхронизации указан размер встроенного набора.
 - npm run build прошёл. npx oxlint src завершился с 0 ошибками и 0 предупреждениями.
-- Playwright в Chrome на 1440×900 и 375×812 прошёл 9 ключевых маршрутов повторно. Консоль чистая, ширина документа в пределах экрана, оба видео воспроизводятся. Сессия и личные данные тестовые.
-- В 2.2 начать с сортировки тиров, пустых данных и прямых ссылок бестиария. В 2.3 учесть 404 карты на Pages. В 2.4 проверить роль для /admin и чтение публикаций CMS.
-- Публикация фронтенда через .github/workflows/deploy.yml при push в main. Статус привязан к SHA в GitHub Actions.
+- Playwright в Chrome на 1440×900 и 375×812 проверил сортировку, Jianxin, Lingyang, Camellya, пустую историю и S0/S6, фильтры, прямые ссылки, F5, «Назад», неизвестную полку и закрытие описания. Консоль чистая, ячейки без backdrop-filter.
+- Использованы тестовая сессия и два набора данных — 163 встроенных материала и 248 со снимком API. Запись в облако не выполнялась.
+- Публикация через .github/workflows/deploy.yml по SHA коммита main.

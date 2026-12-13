@@ -1,3 +1,5 @@
+import { getTowerTier } from '../utils/characterTier';
+import { characterTitle } from '../utils/characterTitle';
 // Страница детального обзора персонажа (/characters/:id):
 // 1) Горизонтальный арт во весь баннер с учётом смещения X/Y и зума из Админки
 // 2) Отображение отредактированного в Админке Лора и биографии
@@ -103,6 +105,7 @@ export const CharacterPage = () => {
   const cloudStyle =
     ELEMENT_CLOUD_ACCENT[character.element] ?? ELEMENT_CLOUD_ACCENT.Havoc;
   const prydwen = PRYDWEN_CHAR_META[character.id];
+  const title = characterTitle(character.title);
   const chain = getCharacterResonanceChain(character.id);
 
   const skillsList: any[] = Array.isArray(charAny.skills) ? charAny.skills : [];
@@ -113,8 +116,7 @@ export const CharacterPage = () => {
   const forteItem =
     skillsList.find((s) => s.type === 'Forte') ?? skillsList[2];
 
-  const towerTier =
-    charAny.prydwenMeta?.toa ?? prydwen?.toa ?? character.metaRating?.tower ?? 'T0';
+  const towerTier = getTowerTier(character) ?? 'Нет данных';
   const wastesTier =
     charAny.prydwenMeta?.wastes ?? prydwen?.wastes ?? character.metaRating?.realm ?? 'T0';
   const activeTags: string[] =
@@ -251,9 +253,7 @@ export const CharacterPage = () => {
               <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight leading-none drop-shadow-[0_4px_16px_rgba(0,0,0,0.9)]">
                 {character.name}
               </h1>
-              <p className="text-sm sm:text-base font-bold text-accent-light mt-1.5">
-                {character.title}
-              </p>
+              {title && <p className="text-sm sm:text-base font-bold text-accent-light mt-1.5">{title}</p>}
             </div>
 
             {/* Отредактированный в админке Лор и биография */}

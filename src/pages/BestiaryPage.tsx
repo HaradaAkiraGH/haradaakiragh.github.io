@@ -1,200 +1,17 @@
-import { useBestiaryEntries } from '../hooks/useBestiaryEntries';
-// Бестиарий Соларис-3:
-// 1) Модалки через createPortal(..., document.body) — 100% затемнение экрана сверху донизу (Скрин 2 исправлен)
-// 2) Увеличенные иконки оружия и предметов во весь слот рамки (Скрины 3 и 4 исправлены)
-// 3) Все 163 материала Wuthering Waves в категории «Материалы»
-import { useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState } from 'react';
+import { Navigate } from 'react-router-dom';
 import {
-  Plus,
-  Pencil,
-  Trash2,
-  Search,
-  X,
-  Archive,
-  AlertCircle,
-  Tag,
-  RefreshCw,
-  ArrowLeft,
-  Sparkles,
-  Swords,
-  Skull,
-  Gem,
-  CloudUpload,
-  CheckCircle2,
-  Filter,
+  Plus, Search, X, Archive, AlertCircle, RefreshCw, ArrowLeft, Sparkles, CloudUpload, CheckCircle2, Filter,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
-import {
-  apiCreateBestiary,
-  apiUpdateBestiary,
-  apiDeleteBestiary,
-  BestiaryEntry,
-} from '../utils/api';
-import {
-  BUILTIN_MATERIALS,
-  getBuiltinMaterialsAsEntries,
-} from '../data/materialsCatalog';
+import { useBestiaryCatalog } from '../hooks/useBestiaryCatalog';
+import { BestiaryGrid } from '../components/bestiary/BestiaryGrid';
+import { BestiaryDialogs } from '../components/bestiary/BestiaryDialogs';
+import { CATEGORY_META } from '../components/bestiary/categoryMeta';
+import { EMPTY_FORM, type FormState } from '../components/bestiary/entryForm';
+import { apiCreateBestiary, apiUpdateBestiary, apiDeleteBestiary, type BestiaryEntry } from '../utils/api';
+import { BUILTIN_MATERIALS } from '../data/materialsCatalog';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
-
-interface PropRow {
-  k: string;
-  v: string;
-}
-
-interface FormState {
-  id: number | null;
-  category: string;
-  name: string;
-  rarity: string;
-  description: string;
-  image: string;
-  tags: string;
-  props: PropRow[];
-}
-
-const EMPTY_FORM: FormState = {
-  id: null,
-  category: 'Материалы',
-  name: '',
-  rarity: '4',
-  description: '',
-  image: '',
-  tags: '',
-  props: [{ k: 'Источник', v: '' }],
-};
-
-const entryToForm = (e: BestiaryEntry): FormState => ({
-  id: e.id,
-  category: e.category,
-  name: e.name,
-  rarity: e.rarity === null ? '' : String(e.rarity),
-  description: e.description,
-  image: e.image ?? '',
-  tags: e.tags,
-  props: Object.entries(e.props ?? {}).map(([k, v]) => ({ k, v: String(v) })),
-});
-
-const CATEGORY_META: Record<
-  string,
-  {
-    subtitle: string;
-    bannerGrad: string;
-    borderGlow: string;
-    accentText: string;
-    icon: any;
-    coverArt: string;
-  }
-> = {
-  Материалы: {
-    subtitle:
-      'Все 163 материала Соларис-3: боссы вознесения, диковинки, еженедельные трофеи Форте, руда и ядра врагов',
-    bannerGrad: 'from-amber-500/25 via-[#1c1610] to-[#0a0b10]',
-    borderGlow: 'hover:border-amber-400/50',
-    accentText: 'text-amber-300',
-    icon: Gem,
-    coverArt:
-      'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=80',
-  },
-  Оружие: {
-    subtitle:
-      'Сигнатурные и альтернативные клинки, тяжёлые мечи, пистолеты, перчатки и резонаторы',
-    bannerGrad: 'from-rose-500/25 via-[#1f1018] to-[#0a0b10]',
-    borderGlow: 'hover:border-rose-400/50',
-    accentText: 'text-rose-300',
-    icon: Swords,
-    coverArt:
-      'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=900&q=80',
-  },
-  Эхо: {
-    subtitle:
-      'Поглощённые частоты Тасет-дискордов (Cost 4 / 3 / 1) и сонатные эффекты сетов',
-    bannerGrad: 'from-cyan-500/25 via-[#0e1b26] to-[#0a0b10]',
-    borderGlow: 'hover:border-cyan-400/50',
-    accentText: 'text-cyan-300',
-    icon: Sparkles,
-    coverArt:
-      'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=900&q=80',
-  },
-  Враги: {
-    subtitle:
-      'Мировые боссы, элитные Тасет-дискорды, Фрацидус и противники Голограмм',
-    bannerGrad: 'from-purple-500/25 via-[#191129] to-[#0a0b10]',
-    borderGlow: 'hover:border-purple-400/50',
-    accentText: 'text-purple-300',
-    icon: Skull,
-    coverArt:
-      'https://images.unsplash.com/photo-1508739773434-c26b3d09e071?auto=format&fit=crop&w=900&q=80',
-  },
-};
-
-const RARITY_SLOT_STYLE: Record<number, { bg: string; border: string; badge: string }> = {
-  5: {
-    bg: 'from-amber-500/30 via-amber-950/25 to-[#0b0d14]',
-    border: 'border-amber-400/50 group-hover:border-amber-300',
-    badge: 'bg-amber-400 text-[#09090b]',
-  },
-  4: {
-    bg: 'from-purple-500/30 via-purple-950/25 to-[#0b0d14]',
-    border: 'border-purple-400/45 group-hover:border-purple-300',
-    badge: 'bg-purple-500 text-white',
-  },
-  3: {
-    bg: 'from-sky-500/25 via-sky-950/20 to-[#0b0d14]',
-    border: 'border-sky-400/40 group-hover:border-sky-300',
-    badge: 'bg-sky-500 text-[#09090b]',
-  },
-  2: {
-    bg: 'from-emerald-500/25 via-emerald-950/20 to-[#0b0d14]',
-    border: 'border-emerald-400/40 group-hover:border-emerald-300',
-    badge: 'bg-emerald-500 text-[#09090b]',
-  },
-  1: {
-    bg: 'from-zinc-600/25 via-zinc-900/20 to-[#0b0d14]',
-    border: 'border-zinc-500/40 group-hover:border-zinc-300',
-    badge: 'bg-zinc-400 text-[#09090b]',
-  },
-};
-
-/* Иконка оружия/предмета, увеличенная на всю площадь рамки (Скрины 3 и 4) */
-const BestiaryItemIcon = ({
-  entry,
-  size = 'md',
-}: {
-  entry: BestiaryEntry;
-  size?: 'sm' | 'md' | 'lg';
-}) => {
-  const [failedImage, setFailedImage] = useState<string | null>(null);
-
-  const rStyle = RARITY_SLOT_STYLE[entry.rarity ?? 4] ?? RARITY_SLOT_STYLE[4];
-  const dims =
-    size === 'lg'
-      ? 'w-24 h-24 rounded-2xl'
-      : size === 'sm'
-      ? 'w-11 h-11 rounded-xl'
-      : 'w-16 h-16 rounded-2xl';
-
-  return (
-    <div
-      className={`relative ${dims} bg-gradient-to-br ${rStyle.bg} border ${rStyle.border} flex items-center justify-center shrink-0 overflow-hidden shadow-inner transition-colors`}
-    >
-      {entry.image && entry.image !== failedImage ? (
-        <img
-          src={entry.image}
-          alt={entry.name}
-          onError={() => setFailedImage(entry.image)}
-          className="w-full h-full object-cover scale-[1.18] group-hover:scale-[1.28] drop-shadow-[0_4px_10px_rgba(0,0,0,0.85)] transition-transform duration-300"
-          draggable={false}
-        />
-      ) : (
-        <span className="text-base font-black text-accent-light">
-          {entry.name.slice(0, 2).toUpperCase()}
-        </span>
-      )}
-    </div>
-  );
-};
 
 const MATERIAL_SUBCATEGORIES = [
   'all',
@@ -206,99 +23,37 @@ const MATERIAL_SUBCATEGORIES = [
   'Опыт и Валюта',
 ] as const;
 
-const inputClass =
-  'w-full bg-bg-secondary border border-glass-border rounded-xl px-3.5 py-2.5 text-sm text-ivory focus-ring';
-const labelClass = 'block text-xs font-bold text-gray-300 mb-1.5';
-
 export const BestiaryPage = () => {
+  const {
+    pathname, serverEntries, loading, error, reload, shelves, materialCount, activeCategory, selectCategory,
+    unavailable, total, filteredEntries, subFilter, setSubFilter, rarityFilter, setRarityFilter, search, setSearch,
+  } = useBestiaryCatalog();
   useDocumentMeta({
     title: 'Бестиарий и Архив Материалов — Stellar Wiki',
-    description:
-      'Полная база предметов Wuthering Waves (163 материала, оружие, эхо и враги).',
+    description: `Материалы (${materialCount}), оружие, Эхо и враги Wuthering Waves.`,
+    path: pathname,
   });
 
   const { user, token } = useAuth();
   const isAdmin = user?.role === 'admin';
 
-  const { entries: serverEntries, loading, error, reload } = useBestiaryEntries();
-
-  const [activeCategory, setActiveCategory] = useState<string | null>(null);
-  const [subFilter, setSubFilter] = useState<string>('all');
-  const [rarityFilter, setRarityFilter] = useState<'all' | 5 | 4 | 3 | 2>('all');
-  const [search, setSearch] = useState('');
-
+  const [previousPath, setPreviousPath] = useState(pathname);
   const [detail, setDetail] = useState<BestiaryEntry | null>(null);
   const [form, setForm] = useState<FormState | null>(null);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [syncStatus, setSyncStatus] = useState<string | null>(null);
 
-  const allEntries = useMemo(() => {
-    const builtin = getBuiltinMaterialsAsEntries();
-    const existingNames = new Set(
-      serverEntries.map((e) => `${e.category.toLowerCase()}|${e.name.toLowerCase()}`),
-    );
-    const merged = [...serverEntries];
-    for (const b of builtin) {
-      const key = `${b.category.toLowerCase()}|${b.name.toLowerCase()}`;
-      if (!existingNames.has(key)) {
-        merged.push(b);
-      }
-    }
-    return merged;
-  }, [serverEntries]);
-
-  const shelves = useMemo(() => {
-    const map = new Map<string, BestiaryEntry[]>();
-    for (const item of allEntries) {
-      const list = map.get(item.category) ?? [];
-      list.push(item);
-      map.set(item.category, list);
-    }
-    const order = ['Материалы', 'Оружие', 'Эхо', 'Враги'];
-    const keys = [...new Set([...order, ...map.keys()])].filter(
-      (k) => (map.get(k)?.length ?? 0) > 0,
-    );
-    return keys.map((cat) => {
-      const items = map.get(cat) ?? [];
-      const fives = items.filter((i) => i.rarity === 5).length;
-      const fours = items.filter((i) => i.rarity === 4).length;
-      return {
-        category: cat,
-        count: items.length,
-        fives,
-        fours,
-        samples: items.slice(0, 4),
-      };
-    });
-  }, [allEntries]);
-
-  const filteredEntries = useMemo(() => {
-    const q = search.trim().toLowerCase();
-    return allEntries.filter((e) => {
-      if (activeCategory && e.category !== activeCategory) return false;
-      if (rarityFilter !== 'all' && e.rarity !== rarityFilter) return false;
-      if (
-        activeCategory === 'Материалы' &&
-        subFilter !== 'all' &&
-        e.props?.['Подкатегория'] !== subFilter
-      ) {
-        return false;
-      }
-      if (!q) return true;
-      return (
-        e.name.toLowerCase().includes(q) ||
-        e.description.toLowerCase().includes(q) ||
-        e.tags.toLowerCase().includes(q) ||
-        Object.values(e.props ?? {}).some((v) => String(v).toLowerCase().includes(q))
-      );
-    });
-  }, [allEntries, activeCategory, rarityFilter, subFilter, search]);
+  if (previousPath !== pathname) {
+    setPreviousPath(pathname);
+    setDetail(null);
+    setForm(null);
+  }
 
   const syncMaterialsToSupabase = async () => {
     if (!token || !isAdmin) return;
     setBusy(true);
-    setSyncStatus('Синхронизация 163 материалов с базой Supabase...');
+    setSyncStatus('Синхронизация встроенных материалов с базой Supabase…');
     try {
       const existingNames = new Set(
         serverEntries
@@ -326,7 +81,7 @@ export const BestiaryPage = () => {
       setSyncStatus(
         uploaded > 0
           ? `Успешно записано в БД Supabase: ${uploaded} материалов!`
-          : 'Все 163 материала уже синхронизированы с БД Supabase.',
+          : 'Все встроенные материалы уже синхронизированы с БД Supabase.',
       );
       setTimeout(() => setSyncStatus(null), 5000);
     } catch (e) {
@@ -393,10 +148,7 @@ export const BestiaryPage = () => {
     }
   };
 
-  const setProp = (i: number, patch: Partial<PropRow>) =>
-    setForm((f) =>
-      f ? { ...f, props: f.props.map((p, j) => (j === i ? { ...p, ...patch } : p)) } : f,
-    );
+  if (unavailable && !loading && !error) return <Navigate to="/bestiary" replace />;
 
   return (
     <div className="space-y-6 pb-10 w-full">
@@ -419,8 +171,7 @@ export const BestiaryPage = () => {
               <button
                 type="button"
                 onClick={() => {
-                  setActiveCategory(null);
-                  setSubFilter('all');
+                  selectCategory(null);
                   setRarityFilter('all');
                 }}
                 className="p-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-ivory transition-all"
@@ -436,8 +187,8 @@ export const BestiaryPage = () => {
           </div>
           <p className="text-gray-400 text-sm mt-1">
             {activeCategory
-              ? CATEGORY_META[activeCategory]?.subtitle ?? `Все записи категории «${activeCategory}»`
-              : 'Интерактивное хранилище 163 материалов вознесения, оружия, эхо и бестий Wuthering Waves'}
+              ? CATEGORY_META.get(activeCategory)?.subtitle ?? `Все записи категории «${activeCategory}»`
+              : `Материалы (${materialCount}), оружие, Эхо и враги Wuthering Waves`}
           </p>
         </div>
 
@@ -451,7 +202,7 @@ export const BestiaryPage = () => {
                 className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-bold text-ivory transition-all focus-ring disabled:opacity-50"
               >
                 <CloudUpload size={15} className="text-accent-light" />
-                <span>Синхронизировать 163 материала в БД</span>
+                <span>Синхронизировать базовый набор ({BUILTIN_MATERIALS.length})</span>
               </button>
 
               <button
@@ -508,7 +259,7 @@ export const BestiaryPage = () => {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Поиск по 163 материалам, оружию, боссам или имени персонажа..."
+              placeholder="Поиск по материалам, оружию, боссам или имени персонажа..."
               className="pl-10 pr-9 py-2.5 bg-[#090a10] border border-white/12 rounded-xl text-sm text-ivory placeholder-gray-500 focus-ring w-full"
             />
             {search && (
@@ -525,27 +276,21 @@ export const BestiaryPage = () => {
           <div className="flex flex-wrap items-center gap-1.5">
             <button
               type="button"
-              onClick={() => {
-                setActiveCategory(null);
-                setSubFilter('all');
-              }}
+              onClick={() => selectCategory(null)}
               className={`px-3.5 py-2 rounded-xl text-xs font-extrabold border transition-all ${
                 activeCategory === null
                   ? 'bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b] border-transparent shadow'
                   : 'bg-white/[0.04] border-white/10 text-gray-300 hover:text-white'
               }`}
             >
-              Все полки · {allEntries.length}
+              Все полки · {total}
             </button>
 
             {shelves.map((sh) => (
               <button
                 key={sh.category}
                 type="button"
-                onClick={() => {
-                  setActiveCategory(sh.category);
-                  setSubFilter('all');
-                }}
+                onClick={() => selectCategory(sh.category)}
                 className={`px-3.5 py-2 rounded-xl text-xs font-extrabold border transition-all ${
                   activeCategory === sh.category
                     ? 'bg-accent/25 border-accent text-accent-light shadow-glow-sm'
@@ -573,7 +318,7 @@ export const BestiaryPage = () => {
                         : 'bg-white/[0.03] border-white/10 text-gray-400 hover:text-white'
                     }`}
                   >
-                    {sub === 'all' ? 'Все типы материалов (163)' : sub}
+                    {sub === 'all' ? `Все типы материалов (${materialCount})` : sub}
                   </button>
                 ))}
               </div>
@@ -604,423 +349,18 @@ export const BestiaryPage = () => {
         )}
       </div>
 
-      {/* ==================== РЕЖИМ 1: ВИТРИНА ПОЛОК ==================== */}
-      {activeCategory === null && search.trim().length === 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {shelves.map((sh) => {
-            const meta = CATEGORY_META[sh.category] ?? {
-              subtitle: `Все предметы раздела «${sh.category}»`,
-              bannerGrad: 'from-accent/25 via-[#171412] to-[#0a0b10]',
-              borderGlow: 'hover:border-accent/50',
-              accentText: 'text-accent-light',
-              icon: Archive,
-              coverArt:
-                'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=900&q=80',
-            };
-            const Icon = meta.icon;
-
-            return (
-              <button
-                key={sh.category}
-                type="button"
-                onClick={() => setActiveCategory(sh.category)}
-                className={`group relative rounded-3xl overflow-hidden border border-white/10 bg-[#0b0d14] text-left transition-all duration-300 hover:-translate-y-1 shadow-[0_20px_55px_rgba(0,0,0,0.75)] ${meta.borderGlow} focus-ring`}
-              >
-                <div className="relative h-56 sm:h-64 w-full overflow-hidden">
-                  <img
-                    src={meta.coverArt}
-                    alt={sh.category}
-                    className="w-full h-full object-cover object-center opacity-40 group-hover:scale-105 group-hover:opacity-55 transition-all duration-700"
-                    draggable={false}
-                  />
-                  <div
-                    className={`absolute inset-0 bg-gradient-to-br ${meta.bannerGrad} mix-blend-multiply`}
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0b0d14] via-[#0b0d14]/65 to-transparent" />
-
-                  <div className="absolute top-4 left-5 right-5 flex items-center justify-between gap-2">
-                    <span
-                      className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/60 backdrop-blur-md border border-white/15 text-xs font-extrabold ${meta.accentText}`}
-                    >
-                      <Icon size={15} />
-                      <span>Раздел архива</span>
-                    </span>
-
-                    <span className="px-3 py-1 rounded-xl bg-black/70 backdrop-blur-md border border-white/15 text-xs font-black text-white tabular-nums">
-                      {sh.count} предм.
-                    </span>
-                  </div>
-
-                  <div className="absolute bottom-4 right-5 hidden sm:flex items-center -space-x-2">
-                    {sh.samples.map((samp) => (
-                      <div
-                        key={samp.id}
-                        className="w-12 h-12 rounded-2xl bg-[#0e1018]/95 border border-white/20 overflow-hidden shadow-xl flex items-center justify-center group-hover:translate-y-[-2px] transition-transform"
-                      >
-                        {samp.image ? (
-                          <img
-                            src={samp.image}
-                            alt=""
-                            className="w-full h-full object-cover scale-110"
-                            draggable={false}
-                          />
-                        ) : (
-                          <span className="text-[10px] font-bold text-accent-light">
-                            {samp.name.slice(0, 2)}
-                          </span>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="absolute bottom-4 left-5 right-5 sm:right-48">
-                    <h2 className="text-2xl sm:text-3xl font-black text-white group-hover:text-accent-light transition-colors">
-                      {sh.category}
-                    </h2>
-                    <p className="text-xs text-gray-300 mt-1 line-clamp-2 leading-relaxed">
-                      {meta.subtitle}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="px-5 py-3.5 bg-[#0e1018] border-t border-white/[0.06] flex items-center justify-between text-xs">
-                  <div className="flex items-center gap-3">
-                    {sh.fives > 0 && (
-                      <span className="text-amber-300 font-bold">5★: {sh.fives}</span>
-                    )}
-                    {sh.fours > 0 && (
-                      <span className="text-purple-300 font-bold">4★: {sh.fours}</span>
-                    )}
-                    <span className="text-gray-400">Всего записей: {sh.count}</span>
-                  </div>
-                  <span className="font-extrabold text-accent-light group-hover:translate-x-1 transition-transform">
-                    Открыть полку →
-                  </span>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+      {unavailable && loading ? (
+        <p role="status">Загрузка категории…</p>
       ) : (
-        /* ==================== РЕЖИМ 2: СЕТКА ПРЕДМЕТОВ ==================== */
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
-          {filteredEntries.map((e) => {
-            const subcat = e.props?.['Подкатегория'] || e.category;
-            const usedBy = e.props?.['Персонажи'] || e.props?.['Источник'] || '';
-
-            return (
-              <button
-                key={`${e.category}-${e.id}`}
-                type="button"
-                onClick={() => setDetail(e)}
-                className="group catalog-item p-4 text-left flex items-start gap-3.5 focus-ring"
-              >
-                <BestiaryItemIcon entry={e} size="md" />
-
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between gap-1.5">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-accent-light truncate">
-                      {subcat}
-                    </span>
-                    {e.rarity !== null && (
-                      <span className="text-amber-300 text-[11px] font-black shrink-0">
-                        {'★'.repeat(e.rarity)}
-                      </span>
-                    )}
-                  </div>
-
-                  <h3 className="font-extrabold text-sm text-white group-hover:text-accent-light transition-colors line-clamp-1 mt-0.5">
-                    {e.name}
-                  </h3>
-
-                  <p className="text-xs text-gray-400 line-clamp-2 mt-1 leading-relaxed">
-                    {e.description}
-                  </p>
-
-                  {usedBy && (
-                    <p className="text-[11px] text-gray-300/90 font-medium truncate mt-2 pt-1.5 border-t border-white/[0.06]">
-                      <span className="text-gray-500">Инфо: </span>
-                      {usedBy}
-                    </p>
-                  )}
-                </div>
-              </button>
-            );
-          })}
-        </div>
+        <BestiaryGrid
+          activeCategory={activeCategory} search={search} shelves={shelves}
+          filteredEntries={filteredEntries} selectCategory={selectCategory} setDetail={setDetail}
+        />
       )}
-
-      {/* ==================== ПОРТАЛ МОДАЛКИ ПРОСМОТРА (100% ЭКРАНА СВЕРХУ ДОНИЗУ) ==================== */}
-      {typeof document !== 'undefined' &&
-        createPortal(
-          <AnimatePresence>
-            {detail && (
-              <div
-                style={{ top: 0, left: 0, right: 0, bottom: 0, margin: 0 }}
-                className="fixed inset-0 z-[200] bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
-                onClick={() => setDetail(null)}
-              >
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                  transition={{ duration: 0.2 }}
-                  onClick={(e) => e.stopPropagation()}
-                  className="glass-panel w-full max-w-2xl p-6 sm:p-7 max-h-[88vh] overflow-y-auto space-y-5"
-                >
-                  <div className="flex items-start gap-4">
-                    <BestiaryItemIcon entry={detail} size="lg" />
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap mb-1">
-                        <span className="px-2.5 py-0.5 rounded-lg bg-accent/20 border border-accent/40 text-accent-light text-[11px] font-extrabold uppercase tracking-wider">
-                          {detail.category}
-                        </span>
-                        {detail.rarity !== null && (
-                          <span className="px-2.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-black">
-                            {'★'.repeat(detail.rarity)}
-                          </span>
-                        )}
-                      </div>
-                      <h3 className="text-xl sm:text-2xl font-black text-white leading-snug">
-                        {detail.name}
-                      </h3>
-                      {detail.tags && (
-                        <p className="flex items-center gap-1.5 text-xs text-gray-400 mt-1.5">
-                          <Tag size={12} className="text-accent-light shrink-0" />
-                          <span>{detail.tags}</span>
-                        </p>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setDetail(null)}
-                      className="p-2 rounded-xl bg-white/5 text-gray-400 hover:text-white"
-                    >
-                      <X size={18} />
-                    </button>
-                  </div>
-
-                  {detail.description && (
-                    <p className="text-sm text-gray-200 leading-relaxed bg-white/[0.03] border border-white/10 rounded-2xl p-4">
-                      {detail.description}
-                    </p>
-                  )}
-
-                  {Object.keys(detail.props ?? {}).length > 0 && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {Object.entries(detail.props).map(([k, v]) => (
-                        <div
-                          key={k}
-                          className="p-3.5 rounded-2xl bg-[#090a10]/80 border border-white/10"
-                        >
-                          <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">
-                            {k}
-                          </span>
-                          <span className="block text-sm font-bold text-ivory mt-1">
-                            {String(v)}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {isAdmin && (
-                    <div className="flex flex-wrap justify-end gap-2.5 pt-3 border-t border-white/10">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setForm(entryToForm(detail));
-                          setDetail(null);
-                        }}
-                        className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-bold text-ivory"
-                      >
-                        <Pencil size={14} />
-                        <span>Изменить</span>
-                      </button>
-                      {detail.id < 9000 && (
-                        <button
-                          type="button"
-                          onClick={() => removeEntry(detail.id)}
-                          className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-xs font-bold text-rose-300"
-                        >
-                          <Trash2 size={14} />
-                          <span>Удалить</span>
-                        </button>
-                      )}
-                    </div>
-                  )}
-                </motion.div>
-              </div>
-            )}
-          </AnimatePresence>,
-          document.body,
-        )}
-
-      {/* ==================== ПОРТАЛ МОДАЛКИ РЕДАКТИРОВАНИЯ ==================== */}
-      {typeof document !== 'undefined' &&
-        createPortal(
-          <AnimatePresence>
-            {form && (
-              <div
-                style={{ top: 0, left: 0, right: 0, bottom: 0, margin: 0 }}
-                className="fixed inset-0 z-[200] bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
-                onClick={() => setForm(null)}
-              >
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                  onClick={(e) => e.stopPropagation()}
-                  className="glass-panel w-full max-w-2xl p-6 sm:p-7 max-h-[88vh] overflow-y-auto space-y-4"
-                >
-                  <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                    <h3 className="text-lg font-extrabold text-white">
-                      {form.id === null ? 'Новая запись Бестиария' : 'Редактировать запись'}
-                    </h3>
-                    <button
-                      type="button"
-                      onClick={() => setForm(null)}
-                      className="p-2 rounded-xl bg-white/5 text-gray-400 hover:text-white"
-                    >
-                      <X size={18} />
-                    </button>
-                  </div>
-
-                  {msg && (
-                    <p className="p-3 rounded-xl bg-rose-500/15 border border-rose-400/30 text-xs text-rose-200">
-                      {msg}
-                    </p>
-                  )}
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <label className="block">
-                      <span className={labelClass}>Категория</span>
-                      <input
-                        value={form.category}
-                        onChange={(e) => setForm({ ...form, category: e.target.value })}
-                        className={inputClass}
-                      />
-                    </label>
-                    <label className="block sm:col-span-2">
-                      <span className={labelClass}>Название</span>
-                      <input
-                        value={form.name}
-                        onChange={(e) => setForm({ ...form, name: e.target.value })}
-                        className={inputClass}
-                      />
-                    </label>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <label className="block">
-                      <span className={labelClass}>Редкость</span>
-                      <select
-                        value={form.rarity}
-                        onChange={(e) => setForm({ ...form, rarity: e.target.value })}
-                        className={inputClass}
-                      >
-                        <option value="">Без редкости</option>
-                        <option value="2">2★ (Зелёный)</option>
-                        <option value="3">3★ (Синий)</option>
-                        <option value="4">4★ (Фиолетовый)</option>
-                        <option value="5">5★ (Золотой)</option>
-                      </select>
-                    </label>
-                    <label className="block sm:col-span-2">
-                      <span className={labelClass}>URL иконки / картинки</span>
-                      <input
-                        value={form.image}
-                        onChange={(e) => setForm({ ...form, image: e.target.value })}
-                        className={inputClass}
-                      />
-                    </label>
-                  </div>
-
-                  <label className="block">
-                    <span className={labelClass}>Описание</span>
-                    <textarea
-                      rows={3}
-                      value={form.description}
-                      onChange={(e) => setForm({ ...form, description: e.target.value })}
-                      className={inputClass}
-                    />
-                  </label>
-
-                  <div className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className={labelClass}>Характеристики</span>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setForm({ ...form, props: [...form.props, { k: '', v: '' }] })
-                        }
-                        className="text-xs font-bold text-accent-light hover:underline"
-                      >
-                        + Добавить свойство
-                      </button>
-                    </div>
-                    {form.props.map((p, idx) => (
-                      <div key={idx} className="flex gap-2">
-                        <input
-                          value={p.k}
-                          onChange={(e) => setProp(idx, { k: e.target.value })}
-                          placeholder="Свойство"
-                          className={inputClass}
-                        />
-                        <input
-                          value={p.v}
-                          onChange={(e) => setProp(idx, { v: e.target.value })}
-                          placeholder="Значение"
-                          className={inputClass}
-                        />
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setForm({
-                              ...form,
-                              props: form.props.filter((_, j) => j !== idx),
-                            })
-                          }
-                          className="p-2 text-gray-500 hover:text-rose-400"
-                        >
-                          <X size={16} />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-
-                  <label className="block">
-                    <span className={labelClass}>Теги</span>
-                    <input
-                      value={form.tags}
-                      onChange={(e) => setForm({ ...form, tags: e.target.value })}
-                      className={inputClass}
-                    />
-                  </label>
-
-                  <div className="flex justify-end gap-2.5 pt-3">
-                    <button
-                      type="button"
-                      onClick={() => setForm(null)}
-                      className="px-4 py-2 rounded-xl bg-white/5 text-xs font-bold text-gray-300"
-                    >
-                      Отмена
-                    </button>
-                    <button
-                      type="button"
-                      onClick={saveForm}
-                      disabled={busy}
-                      className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b] text-xs font-extrabold"
-                    >
-                      {busy ? 'Сохранение...' : 'Сохранить'}
-                    </button>
-                  </div>
-                </motion.div>
-              </div>
-            )}
-          </AnimatePresence>,
-          document.body,
-        )}
+      <BestiaryDialogs
+        detail={detail} setDetail={setDetail} form={form} setForm={setForm} isAdmin={isAdmin}
+        busy={busy} msg={msg} removeEntry={removeEntry} saveForm={saveForm}
+      />
     </div>
   );
 };
