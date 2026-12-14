@@ -4,6 +4,7 @@ import { ChevronDown, Check } from 'lucide-react';
 export interface StatOption {
   value: string;
   label: string;
+  hint?: string;
   tag?: string;
   tagTone?: 'best' | 'useful' | 'muted';
 }
@@ -52,10 +53,10 @@ export function StatSelect({ value, options, onChange, ariaLabel, compact }: Pro
         aria-expanded={open}
         aria-label={ariaLabel}
         className={`w-full rounded-xl bg-bg-secondary border border-glass-border hover:border-[rgb(var(--rim)/40%)] flex items-center justify-between gap-2 text-left transition-colors focus-ring ${
-          compact ? 'h-10 px-3 text-xs font-semibold' : 'h-11 px-3 text-sm font-semibold'
+          compact ? 'min-h-10 px-3 py-1.5 text-xs font-semibold' : 'min-h-11 px-3 py-2 text-sm font-semibold'
         } text-ivory`}
       >
-        <span className="truncate">{current?.label ?? '—'}</span>
+        <span className="leading-snug">{current?.label ?? '—'}</span>
         <span className="flex items-center gap-1.5 shrink-0">
           {current?.tag && (
             <span className={`px-1.5 py-0.5 rounded-md border text-[10px] font-bold leading-none ${TAG_CLASS[current.tagTone ?? 'muted']}`}>
@@ -70,7 +71,7 @@ export function StatSelect({ value, options, onChange, ariaLabel, compact }: Pro
         <ul
           role="listbox"
           aria-label={ariaLabel}
-          className="absolute left-0 right-0 min-w-full sm:min-w-[215px] z-50 mt-1.5 max-h-60 overflow-y-auto rounded-2xl bg-bg-secondary border border-glass-border shadow-2xl p-1.5 space-y-1 animate-scale-in"
+          className="absolute left-0 right-0 sm:right-auto sm:w-max sm:min-w-full sm:max-w-[360px] z-50 mt-1.5 max-h-72 overflow-y-auto rounded-2xl bg-bg-secondary border border-glass-border shadow-2xl p-1.5 space-y-1 animate-scale-in"
         >
           {options.map((opt) => {
             const active = opt.value === value;
@@ -88,8 +89,11 @@ export function StatSelect({ value, options, onChange, ariaLabel, compact }: Pro
                     active ? 'bg-ivory text-bg font-bold' : 'text-gray-200 hover:bg-white/[0.06]'
                   }`}
                 >
-                  <span className="truncate">{opt.label}</span>
+                  <span className="leading-snug">{opt.label}</span>
                   <span className="flex items-center gap-1.5 shrink-0">
+                    {opt.hint && !active && (
+                      <span className="text-[10px] text-gray-500 font-normal">{opt.hint}</span>
+                    )}
                     {opt.tag && (
                       <span
                         className={`px-1.5 py-0.5 rounded-md border text-[10px] font-bold leading-none ${

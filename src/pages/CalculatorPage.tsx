@@ -104,7 +104,15 @@ export const CalculatorPage = () => {
     if (!def) return;
     setEchoDirty(true);
     setSlots((prev) => {
-      if (prev.some((slot) => slot.statId === nextStatId)) return prev;
+      const existingIdx = prev.findIndex((slot, i) => i !== idx && slot.statId === nextStatId);
+      if (existingIdx !== -1) {
+        // Меняем сабстаты двух строк местами, чтобы каждый стат всегда был доступен в любом слоте
+        const next = [...prev];
+        const current = next[idx];
+        next[idx] = next[existingIdx];
+        next[existingIdx] = current;
+        return next;
+      }
       return prev.map((item, i) => (i === idx ? { statId: def.id, value: def.rolls[def.defaultIdx] } : item));
     });
   };

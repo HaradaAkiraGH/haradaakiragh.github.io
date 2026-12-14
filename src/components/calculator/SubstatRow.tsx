@@ -37,13 +37,14 @@ export function SubstatRow({
   const maxRollIdx = def.rolls.length - 1;
   const midRollIdx = Math.floor(maxRollIdx / 2);
 
-  const options: StatOption[] = SUBSTATS.filter(
-    (s) => !allSlots.some((other, i) => i !== idx && other.statId === s.id),
-  ).map((s) => {
+  // Показываем все 13 сабстатов в каждом слоте; выбор уже занятого стата меняет строки местами
+  const options: StatOption[] = SUBSTATS.map((s) => {
     const w = weights[s.id] ?? 0.15;
+    const usedInIdx = allSlots.findIndex((other, i) => i !== idx && other.statId === s.id);
     return {
       value: s.id,
       label: s.label,
+      hint: usedInIdx !== -1 ? `↔ слот ${usedInIdx + 1}` : undefined,
       tag: w >= 1.1 ? 'Ключ' : w >= 0.55 ? 'Полезно' : undefined,
       tagTone: w >= 1.1 ? 'best' : 'useful',
     };
@@ -57,7 +58,7 @@ export function SubstatRow({
 
   return (
     <div className="p-3.5 rounded-2xl bg-bg-secondary/75 border border-glass-border space-y-2.5">
-      <div className="grid grid-cols-1 sm:grid-cols-[255px,1fr,auto] gap-3 items-center">
+      <div className="grid grid-cols-1 sm:grid-cols-[290px,1fr,auto] gap-3 items-center">
         <StatSelect
           compact
           ariaLabel={`Сабстат ${idx + 1}`}
