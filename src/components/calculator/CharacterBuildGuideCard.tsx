@@ -31,7 +31,8 @@ export function CharacterBuildGuideCard({ character, profile }: Props) {
           <span className="font-semibold text-ivory mt-1 block leading-snug">
             {profile.recommendedCost4.map((s) => formatMainStatLabel(s, character.element)).join(' / ')}
           </span>
-          <span className="text-[11px] text-gray-400 mt-1 block leading-snug">{profile.cost4Echo}</span>
+          <span className="text-[11px] text-[#e0b892] mt-1 block leading-snug">{profile.cost4WeaponHint}</span>
+          <span className="text-[11px] text-gray-400 mt-0.5 block leading-snug">{profile.cost4Echo}</span>
         </div>
 
         <div className="p-3 rounded-xl bg-bg-secondary/90 border border-glass-border">

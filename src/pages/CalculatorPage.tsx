@@ -14,7 +14,7 @@ import { SubstatRow } from '../components/calculator/SubstatRow';
 import { CharacterBuildGuideCard } from '../components/calculator/CharacterBuildGuideCard';
 import { EchoComparePanel } from '../components/calculator/EchoComparePanel';
 import { EchoVerdictPanel } from '../components/calculator/EchoVerdictPanel';
-import type { DamagePrefill } from '../utils/echoScore';
+import type { DamagePrefill, WeaponStatChoice } from '../utils/echoScore';
 
 export const CalculatorPage = () => {
   useDocumentMeta({
@@ -98,6 +98,45 @@ export const CalculatorPage = () => {
                     options={wb.mainStatOptions}
                     onChange={wb.setMainStat}
                   />
+                </div>
+              </div>
+
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <span className="ui-label uppercase">Оружие (стат пушки)</span>
+                  <span className="text-[11px] text-[#e0b892]">{wb.profile.cost4WeaponHint}</span>
+                </div>
+                <div
+                  role="group"
+                  aria-label="Стат оружия для подбора Cost 4"
+                  className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-xl border border-glass-border bg-bg-secondary"
+                >
+                  {([
+                    {
+                      id: 'auto',
+                      label:
+                        wb.profile.sigStat === 'cr'
+                          ? 'Сигна (КШ)'
+                          : wb.profile.sigStat === 'cd'
+                          ? 'Сигна (КУ)'
+                          : 'Авто (База)',
+                    },
+                    { id: 'cr', label: 'Крит. шанс' },
+                    { id: 'cd', label: 'Крит. урон' },
+                    { id: 'other', label: 'АТК / HP / ER' },
+                  ] as const satisfies readonly { id: WeaponStatChoice; label: string }[]).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      aria-pressed={wb.weaponChoice === opt.id}
+                      onClick={() => wb.setWeaponChoice(opt.id)}
+                      className={`px-2 py-2 rounded-lg text-[11px] font-bold transition-colors focus-ring whitespace-nowrap ${
+                        wb.weaponChoice === opt.id ? 'bg-ivory text-bg' : 'text-gray-400 hover:text-ivory'
+                      }`}
+                    >
+                      {opt.label}
+                    </button>
+                  ))}
                 </div>
               </div>
 

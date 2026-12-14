@@ -118,6 +118,12 @@ export function EchoVerdictPanel({
           </div>
         )}
 
+        {evaluation.mainVerdict.tier === 'acceptable' && (
+          <div className="p-2.5 rounded-xl border border-[rgb(var(--rim)/30%)] bg-[rgb(var(--rim)/8%)] text-left text-[11px] text-[#f2d2b4] leading-snug">
+            <strong>×{evaluation.mainVerdict.factor}</strong> · {evaluation.mainVerdict.hint}
+          </div>
+        )}
+
         <div className="grid grid-cols-2 gap-2.5 text-center">
           <div className="p-3 rounded-xl bg-bg-secondary/90 border border-glass-border">
             <span className="ui-label uppercase block">Echo Score</span>

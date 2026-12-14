@@ -6,6 +6,7 @@ import {
   type EchoEvaluation,
   type SlotBreakdown,
   type SubstatSlot,
+  type WeaponStatChoice,
 } from './echoScore';
 
 export interface EchoSnapshot {
@@ -48,9 +49,10 @@ export function compareEchoes(
   past: EchoSnapshot,
   next: EchoSnapshot,
   char: Character,
+  weaponChoice: WeaponStatChoice = 'auto',
 ): EchoComparison {
-  const pastEval = evaluateEcho(past.slots, char, past.cost, past.mainStat);
-  const nextEval = evaluateEcho(next.slots, char, next.cost, next.mainStat);
+  const pastEval = evaluateEcho(past.slots, char, past.cost, past.mainStat, weaponChoice);
+  const nextEval = evaluateEcho(next.slots, char, next.cost, next.mainStat, weaponChoice);
 
   const scoreDiff = round1(nextEval.score - pastEval.score);
   const cvDiff = round1(nextEval.cv - pastEval.cv);

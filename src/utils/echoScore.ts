@@ -5,9 +5,10 @@ import {
   getEchoCharacterProfile,
   type EchoCharacterProfile,
   type MainStatVerdict,
+  type WeaponStatChoice,
 } from './echoProfiles';
 
-export { formatMainStatLabel };
+export { formatMainStatLabel, type WeaponStatChoice };
 
 /* ---------- Справочник 13 сабстатов Эхо с точными игровыми роллами WuWa ---------- */
 export interface SubstatDef {
@@ -137,9 +138,13 @@ export function buildWeightsForCharacter(profile: EchoCharacterProfile): Record<
     };
   }
 
+  // Сдвиг баланса критов в сабстатах под стат оружия (КШ-пушка сильнее ценит КУ, КУ-пушка — КШ)
+  const crWeight = profile.activeWeaponStat === 'cr' ? 1.65 : profile.activeWeaponStat === 'cd' ? 1.95 : 1.9;
+  const cdWeight = profile.activeWeaponStat === 'cr' ? 1.45 : 1.15;
+
   return {
-    cr: 1.9,
-    cd: 1.15,
+    cr: crWeight,
+    cd: cdWeight,
     atk_pct: baseScaled('atk'),
     hp_pct: baseScaled('hp'),
     def_pct: baseScaled('def'),
@@ -204,8 +209,9 @@ export function evaluateEcho(
   char: Character,
   cost: 4 | 3 | 1,
   mainStat: string,
+  weaponChoice: WeaponStatChoice = 'auto',
 ): EchoEvaluation {
-  const profile = getEchoCharacterProfile(char);
+  const profile = getEchoCharacterProfile(char, weaponChoice);
   const weights = buildWeightsForCharacter(profile);
   const top5Sum = Object.values(weights)
     .sort((a, b) => b - a)
@@ -262,8 +268,12 @@ export function evaluateEcho(
   };
 }
 
-export function makePresetSlots(char: Character, tier: 'ideal' | 'good' | 'mid'): SubstatSlot[] {
-  const profile = getEchoCharacterProfile(char);
+export function makePresetSlots(
+  char: Character,
+  tier: 'ideal' | 'good' | 'mid',
+  weaponChoice: WeaponStatChoice = 'auto',
+): SubstatSlot[] {
+  const profile = getEchoCharacterProfile(char, weaponChoice);
   const weights = buildWeightsForCharacter(profile);
   const topIds = Object.entries(weights)
     .sort(([, a], [, b]) => b - a)

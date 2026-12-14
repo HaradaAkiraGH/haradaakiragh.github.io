@@ -17,6 +17,7 @@ import {
   summarizeLoadout,
   type SavedEchoItem,
   type SubstatSlot,
+  type WeaponStatChoice,
 } from '../utils/echoScore';
 
 function normalizeCost1MainStat(cost: 4 | 3 | 1, stat: string): string {
@@ -33,12 +34,13 @@ export function useEchoWorkbench() {
   const [savedEchoes, setSavedEchoes] = useLocalStorage<SavedEchoItem[]>('ww_saved_echoes_v1', []);
   const [loadoutsByChar, setLoadoutsByChar] = useLocalStorage<Record<string, string[]>>('ww_echo_loadouts_v1', {});
   const [pastEcho, setPastEcho] = useLocalStorage<EchoSnapshot | null>('ww_echo_compare_past_v1', null);
+  const [weaponChoice, setWeaponChoice] = useLocalStorage<WeaponStatChoice>('ww_echo_weapon_stat_v1', 'auto');
 
   const selectedChar = useMemo(
     () => getCharacterById(selectedCharId) ?? CHARACTERS[0],
     [selectedCharId],
   );
-  const profile = useMemo(() => getEchoCharacterProfile(selectedChar), [selectedChar]);
+  const profile = useMemo(() => getEchoCharacterProfile(selectedChar, weaponChoice), [selectedChar, weaponChoice]);
   const weights = useMemo(() => buildWeightsForCharacter(profile), [profile]);
 
   const validMainStats = MAIN_STATS_BY_COST[echoCost];
@@ -59,8 +61,8 @@ export function useEchoWorkbench() {
   );
 
   const evaluation = useMemo(
-    () => evaluateEcho(slots, selectedChar, echoCost, resolvedMainStat),
-    [slots, selectedChar, echoCost, resolvedMainStat],
+    () => evaluateEcho(slots, selectedChar, echoCost, resolvedMainStat, weaponChoice),
+    [slots, selectedChar, echoCost, resolvedMainStat, weaponChoice],
   );
 
   const currentLoadoutIds = useMemo(() => loadoutsByChar[selectedChar.id] ?? [], [loadoutsByChar, selectedChar.id]);
@@ -83,8 +85,8 @@ export function useEchoWorkbench() {
     [echoCost, resolvedMainStat, selectedChar.id, slots],
   );
   const comparison = useMemo(
-    () => (pastEcho ? compareEchoes(pastEcho, currentSnapshot, selectedChar) : null),
-    [currentSnapshot, pastEcho, selectedChar],
+    () => (pastEcho ? compareEchoes(pastEcho, currentSnapshot, selectedChar, weaponChoice) : null),
+    [currentSnapshot, pastEcho, selectedChar, weaponChoice],
   );
   const compareIdentical = useMemo(
     () => (pastEcho ? serializeSnapshotKey(pastEcho) === serializeSnapshotKey(currentSnapshot) : false),
@@ -95,12 +97,20 @@ export function useEchoWorkbench() {
     setSelectedCharId(nextId);
     const nextChar = getCharacterById(nextId);
     if (!echoDirty && nextChar) {
-      setSlots(makePresetSlots(nextChar, 'good'));
+      const nextProfile = getEchoCharacterProfile(nextChar, weaponChoice);
+      setSlots(makePresetSlots(nextChar, 'good', weaponChoice));
+      if (echoCost === 4) {
+        setMainStat(nextProfile.recommendedCost4[0]);
+      }
     }
   };
 
   const handleCostChange = (cost: 4 | 3 | 1) => {
     setEchoCost(cost);
+    if (cost === 4 && !echoDirty) {
+      setMainStat(profile.recommendedCost4[0]);
+      return;
+    }
     setMainStat((prev) => pickMainStatForCost(cost, prev, profile));
   };
 
@@ -128,7 +138,12 @@ export function useEchoWorkbench() {
 
   const applyPreset = (tier: 'ideal' | 'good' | 'mid') => {
     setEchoDirty(false);
-    setSlots(makePresetSlots(selectedChar, tier));
+    setSlots(makePresetSlots(selectedChar, tier, weaponChoice));
+  };
+
+  const handleMainStatChange = (nextMain: string) => {
+    setEchoDirty(true);
+    setMainStat(nextMain);
   };
 
   const buildSavedItem = (): SavedEchoItem => ({
@@ -234,7 +249,9 @@ export function useEchoWorkbench() {
     weights,
     echoCost,
     resolvedMainStat,
-    setMainStat,
+    setMainStat: handleMainStatChange,
+    weaponChoice,
+    setWeaponChoice,
     mainStatOptions,
     slots,
     evaluation,
