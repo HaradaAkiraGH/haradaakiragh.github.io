@@ -8,7 +8,7 @@ import {
   House, Users, Map, Trophy, User, MoreHorizontal,
   Search, ShieldCheck, type LucideIcon, Newspaper, BookOpen, Settings as SettingsIcon, X, Calculator, Dice5, Skull,
 } from 'lucide-react';
-import { Modal } from '../ui/Modal';
+import { Modal, ModalPanel } from '../ui/Modal';
 import { useAuth } from '../../hooks/useAuth';
 import { MOBILE_NAV_ITEMS, MORE_ITEMS } from '../../utils/constants';
 
@@ -70,8 +70,8 @@ export const MobileNav = ({ onOpenSearch }: { onOpenSearch: () => void }) => {
       {/* Шторка «Ещё» */}
       {sheetOpen && (
         <Modal label="Ещё разделы" className="md:hidden z-[60] bg-black/60 backdrop-blur-sm" onClose={() => setSheetOpen(false)}>
-          <div
-            className="absolute bottom-0 inset-x-0 max-h-full overflow-y-auto rounded-t-panel bg-bg-secondary border-t border-glass-border px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] animate-slide-up"
+          <ModalPanel
+            className="absolute bottom-0 inset-x-0 max-h-full overflow-y-auto rounded-t-panel bg-bg-secondary border-t border-glass-border px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
           >
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-lg font-bold text-ivory">Ещё разделы</h3>
@@ -103,7 +103,7 @@ export const MobileNav = ({ onOpenSearch }: { onOpenSearch: () => void }) => {
                 );
               })}
             </div>
-          </div>
+          </ModalPanel>
         </Modal>
       )}
     </>

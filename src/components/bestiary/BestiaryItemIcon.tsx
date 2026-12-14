@@ -4,27 +4,27 @@ import type { BestiaryEntry } from '../../utils/api';
 const RARITY_SLOT_STYLE: Record<number, { bg: string; border: string; badge: string }> = {
   5: {
     bg: 'from-amber-500/30 via-amber-950/25 to-[#0b0d14]',
-    border: 'border-amber-400/50 group-hover:border-amber-300',
+    border: 'border-amber-400/50',
     badge: 'bg-amber-400 text-[#09090b]',
   },
   4: {
     bg: 'from-purple-500/30 via-purple-950/25 to-[#0b0d14]',
-    border: 'border-purple-400/45 group-hover:border-purple-300',
+    border: 'border-purple-400/45',
     badge: 'bg-purple-500 text-white',
   },
   3: {
     bg: 'from-sky-500/25 via-sky-950/20 to-[#0b0d14]',
-    border: 'border-sky-400/40 group-hover:border-sky-300',
+    border: 'border-sky-400/40',
     badge: 'bg-sky-500 text-[#09090b]',
   },
   2: {
     bg: 'from-emerald-500/25 via-emerald-950/20 to-[#0b0d14]',
-    border: 'border-emerald-400/40 group-hover:border-emerald-300',
+    border: 'border-emerald-400/40',
     badge: 'bg-emerald-500 text-[#09090b]',
   },
   1: {
     bg: 'from-zinc-600/25 via-zinc-900/20 to-[#0b0d14]',
-    border: 'border-zinc-500/40 group-hover:border-zinc-300',
+    border: 'border-zinc-500/40',
     badge: 'bg-zinc-400 text-[#09090b]',
   },
 };
@@ -54,7 +54,7 @@ export const BestiaryItemIcon = ({
 
   return (
     <div
-      className={`relative ${dims} bg-gradient-to-br ${rStyle.bg} border ${rStyle.border} flex items-center justify-center shrink-0 overflow-hidden shadow-inner transition-colors`}
+      className={`relative ${dims} bg-gradient-to-br ${rStyle.bg} border ${rStyle.border} flex items-center justify-center shrink-0 overflow-hidden shadow-inner`}
     >
       {resolvedImg && resolvedImg !== failedImage ? (
         <img

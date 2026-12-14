@@ -11,3 +11,17 @@ export const pop = {
   type: 'spring', stiffness: 460, damping: 32, mass: 0.68,
   opacity: { duration: 0.14, ease: easeOut },
 } satisfies Transition;
+
+export const portrait = {
+  opacity: { duration: 0.32, ease: easeOut },
+  scale: { duration: 0.48, ease: easeOut },
+} satisfies Transition;
+
+export function usePressMotion() {
+  const disabled = useMotionDisabled();
+  return disabled ? {} : {
+    whileHover: { y: -2, scale: 1.025 },
+    whileTap: { y: 0, scale: 0.95 },
+    transition: slide,
+  };
+}

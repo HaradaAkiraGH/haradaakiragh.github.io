@@ -1,5 +1,7 @@
 // Общий каркас сайта: плавная синхронизация сворачивания сайдбара + автоподгрузка новых героев из админки
 import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+import { enter, useMotionDisabled } from '../../utils/motion';
 import { Outlet, useLocation } from 'react-router-dom';
 import './navigation.css';
 import { Sidebar } from './Sidebar';
@@ -11,6 +13,7 @@ import { loadBestiary } from '../../hooks/useBestiaryEntries';
 import { initAdminRuntimeSync } from '../../utils/adminStorage';
 
 export const Layout = () => {
+  const disabled = useMotionDisabled();
   const { pathname } = useLocation();
   const isHome = pathname === '/home';
   const wide = isHome || pathname.startsWith('/characters') || pathname === '/meta';
@@ -52,9 +55,15 @@ export const Layout = () => {
           collapsed ? 'md:pl-[104px]' : 'md:pl-[268px]'
         }`}
       >
-        <div className={`mx-auto min-w-0 p-4 ${wide ? 'max-w-[1540px] md:p-6' : 'max-w-7xl md:p-8'} ${isHome ? '' : 'animate-fade-in'}`}>
+        <motion.div
+          key={pathname}
+          initial={disabled ? false : { opacity: 0.35, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={enter}
+          className={`route-content mx-auto min-w-0 p-4 ${wide ? 'max-w-[1540px] md:p-6' : 'max-w-7xl md:p-8'}`}
+        >
           <Outlet />
-        </div>
+        </motion.div>
       </main>
 
       <MobileNav onOpenSearch={() => setIsSearchOpen(true)} />

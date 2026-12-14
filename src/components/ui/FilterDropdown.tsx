@@ -1,5 +1,6 @@
 // Кастомный стеклянный дропдаун вместо нативного select
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { pop, useMotionDisabled } from '../../utils/motion';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Check } from 'lucide-react';
 
@@ -22,28 +23,63 @@ export const FilterDropdown = ({ value, options, onChange, ariaLabel, align = 's
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
-  // Закрытие по клику мимо и по Esc
+  const trigger = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLUListElement>(null);
+  const id = useId();
+  const disabled = useMotionDisabled();
+
   useEffect(() => {
-    const onDown = (e: MouseEvent) => {
-      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    if (!open) return;
+    const onDown = (event: PointerEvent) => {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, []);
+    document.addEventListener('pointerdown', onDown);
+    return () => document.removeEventListener('pointerdown', onDown);
+  }, [open]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    const selected = list.current?.querySelector<HTMLButtonElement>('[aria-selected=true]');
+    (selected ?? list.current?.querySelector('button'))?.focus({ preventScroll: true });
+  }, [open]);
+
+  function close() {
+    setOpen(false);
+    trigger.current?.focus({ preventScroll: true });
+  }
+
+  function onKeyDown(event: KeyboardEvent) {
+    if (open && event.key === 'Escape') {
+      event.preventDefault();
+      event.stopPropagation();
+      close();
+      return;
+    }
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    if (!open) return setOpen(true);
+
+    const items = Array.from(list.current?.querySelectorAll('button') ?? []);
+    const index = items.indexOf(document.activeElement as HTMLButtonElement);
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1
+      : index + (event.key === 'ArrowDown' ? 1 : -1);
+    items[(next + items.length) % items.length]?.focus();
+  }
 
   const current = options.find((o) => o.value === value);
   const isActive = !!current && current.value !== 'all' && current.value !== 'default';
 
   return (
-    <div className="relative" ref={ref}>
+    <div
+      className="relative" ref={ref} onKeyDown={onKeyDown}
+      onBlur={event => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
       <button
+        ref={trigger}
+        type="button"
+        aria-controls={open ? id : undefined}
         onClick={() => setOpen(!open)}
         aria-haspopup="listbox"
         aria-expanded={open}
@@ -65,22 +101,26 @@ export const FilterDropdown = ({ value, options, onChange, ariaLabel, align = 's
       <AnimatePresence>
         {open && (
           <motion.ul
-            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+            ref={list}
+            id={id}
+            initial={disabled ? false : { opacity: 0, y: -5, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -6, scale: 0.98 }}
-            transition={{ duration: 0.15 }}
+            exit={{ opacity: 0, y: -3, pointerEvents: 'none', transition: { duration: disabled ? 0 : 0.1 } }}
+            transition={pop}
             role="listbox"
             aria-label={ariaLabel}
-            className={`absolute z-40 mt-2 w-max min-w-full p-1.5 rounded-2xl bg-bg-elevated border border-glass-border shadow-2xl ${align === 'end' ? 'right-0' : 'left-0'}`}
+            className={`absolute z-40 mt-2 w-max min-w-full p-1.5 rounded-2xl bg-bg-elevated border border-glass-border shadow-[0_14px_48px_10px_rgba(0,0,0,0.5)] ${align === 'end' ? 'right-0 origin-top-right' : 'left-0 origin-top-left'}`}
           >
             {options.map((o) => {
               const selected = o.value === value;
               return (
-                <li key={o.value}>
+                <li role="presentation" key={o.value}>
                   <button
+                    type="button"
                     role="option"
+                    tabIndex={-1}
                     aria-selected={selected}
-                    onClick={() => { onChange(o.value); setOpen(false); }}
+                    onClick={() => { onChange(o.value); close(); }}
                     className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-left transition-colors focus-ring ${
                       selected ? 'bg-ivory text-bg' : 'text-gray-300 hover:bg-glass-hover hover:text-ivory'
                     }`}

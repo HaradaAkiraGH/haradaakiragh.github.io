@@ -1,7 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { Pencil, Tag, Trash2, X } from 'lucide-react';
 import type { BestiaryEntry } from '../../utils/api';
-import { Modal } from '../ui/Modal';
+import { Modal, ModalPanel } from '../ui/Modal';
 import { BestiaryItemIcon } from './BestiaryItemIcon';
 import { entryToForm, type FormState } from './entryForm';
 
@@ -42,7 +42,7 @@ export function BestiaryDialogs({
           onClose={() => setDetail(null)}
           className="z-[200] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
         >
-          <div className="glass-panel w-full max-w-2xl p-6 sm:p-7 max-h-[88vh] overflow-y-auto space-y-5 animate-scale-in">
+          <ModalPanel className="glass-panel w-full max-w-2xl p-6 sm:p-7 max-h-[88vh] overflow-y-auto space-y-5">
             <div className="flex items-start gap-4">
               <BestiaryItemIcon entry={detail} size="lg" />
               <div className="flex-1 min-w-0">
@@ -135,7 +135,7 @@ export function BestiaryDialogs({
                 )}
               </div>
             )}
-          </div>
+          </ModalPanel>
         </Modal>
       )}
 
@@ -145,7 +145,7 @@ export function BestiaryDialogs({
           onClose={() => setForm(null)}
           className="z-[200] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
         >
-          <div className="glass-panel w-full max-w-2xl p-6 sm:p-7 max-h-[88vh] overflow-y-auto space-y-4 animate-scale-in">
+          <ModalPanel className="glass-panel w-full max-w-2xl p-6 sm:p-7 max-h-[88vh] overflow-y-auto space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-white/10">
               <h3 className="text-lg font-bold text-ivory">
                       {form.id === null ? 'Новая запись Бестиария' : 'Редактировать запись'}
@@ -289,7 +289,7 @@ export function BestiaryDialogs({
                       {busy ? 'Сохранение...' : 'Сохранить'}
                     </button>
                   </div>
-          </div>
+          </ModalPanel>
         </Modal>
       )}
     </>

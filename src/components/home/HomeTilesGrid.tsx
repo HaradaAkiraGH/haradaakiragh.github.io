@@ -24,10 +24,12 @@ export function HomeTilesGrid({ tiles, characterCount, totalPulls, mapPercent }:
         Разделы архива
       </h2>
       <div className="archive-grid">
-        {tiles.map((tile) => {
+        {tiles.map((tile, index) => {
           const badge = badges[tile.id];
           return (
-            <Link key={tile.id} to={tile.path || '/characters'} className="focus-ring min-w-0 rounded-[22px]">
+            <Link key={tile.id} to={tile.path || '/characters'}
+              style={{ animationDelay: `${Math.min(index, 5) * 18}ms` }}
+              className="focus-ring min-w-0 rounded-[22px]">
               <ArchiveTile tile={tile} badge={badge?.presets.includes(tile.badge) ? badge.replacement : tile.badge} />
             </Link>
           );

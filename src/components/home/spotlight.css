@@ -18,7 +18,7 @@
   background:
     radial-gradient(ellipse at 2% 0, rgb(202 118 63 / 15%), transparent 39%),
     linear-gradient(0deg, #0d0e12 0%, rgb(13 14 18 / 88%) 10%, transparent 48%),
-    linear-gradient(90deg, #101115 2%, rgb(16 17 21 / 95%) 27%, rgb(16 17 21 / 68%) 43%, transparent 67%, transparent 85%, rgb(7 8 11 / 35%));
+    linear-gradient(90deg, #101115 2%, rgb(16 17 21 / 95%) 27%, rgb(16 17 21 / 72%) 46%, rgb(16 17 21 / 49%) 56%, transparent 68%, transparent 85%, rgb(7 8 11 / 35%));
 }
 
 .spotlight-info {
@@ -34,9 +34,36 @@
 .spotlight .home-kicker { color: #f4c59c; }
 .spotlight .home-kicker svg { filter: drop-shadow(0 0 7px #f4af7566); }
 
-.spotlight-copy { max-width: 100%; animation: home-enter 420ms var(--ease-out); }
+.spotlight-copy { max-width: 100%; }
+
+.spotlight-copy > *, .spotlight-actions {
+  animation: home-enter 215ms var(--ease-out) backwards;
+}
+.spotlight-subtitle { animation-delay: 24ms; }
+.spotlight-specs { animation-delay: 42ms; }
+.spotlight-strengths { animation-delay: 60ms; }
+.spotlight-actions { animation-delay: 76ms; }
+.spotlight-actions a { transition-property: background-color, color, border-color; }
+
+.spotlight-timer {
+  position: absolute;
+  height: 2px;
+  inset: auto var(--inset) 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: rgb(255 255 255 / 8%);
+}
+.spotlight-timer span {
+  display: block;
+  height: 100%;
+  transform-origin: left;
+  background: linear-gradient(90deg, rgb(var(--rim) / 45%), rgb(var(--ivory) / 88%));
+  animation: spotlight-time 7s linear both;
+}
+@keyframes spotlight-time { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 .spotlight-name {
+  min-height: min(8.4cqw, 74px);
   font-family: var(--font-display);
   font-size: min(7.5cqw, 66px);
   overflow-wrap: anywhere;
@@ -47,7 +74,11 @@
   text-wrap: balance;
 }
 
-.spotlight-name[data-long="true"] { font-size: min(5.2cqw, 46px); }
+.spotlight-name[data-long="true"] {
+  display: flex;
+  align-items: end;
+  font-size: min(5.2cqw, 46px);
+}
 
 .spotlight-subtitle {
   margin-top: 8px;
@@ -85,6 +116,7 @@
   font-size: 14px;
   line-height: 1.6;
   max-width: min(41ch, 50cqw);
+  min-height: 3lh;
   text-shadow: 0 1px 4px #000;
   text-wrap: pretty;
 }
@@ -116,7 +148,7 @@
   border: 1px solid rgb(255 255 255 / 20%);
   background: #202125;
   border-radius: 14px;
-  transition: transform 230ms var(--ease-out), border-color 200ms, box-shadow 200ms;
+  transition: border-color 200ms, box-shadow 200ms;
 }
 
 .spotlight-portrait img {
@@ -132,7 +164,7 @@
 }
 
 .spotlight-portrait:is([aria-pressed='true'], :hover) img { filter: none; }
-.spotlight-portrait:hover { transform: translateY(-2px); }
+
 
 .spotlight-controls {
   display: flex;
@@ -160,8 +192,8 @@
 @container (max-width: 610px) {
   /* Резерв под вторую строку титула и три строки описания при автопрокрутке. */
   .spotlight-info { padding: 24px 20px; gap: 20px; min-height: calc(353px + 9cqw); }
-  .spotlight-name { font-size: 7.8cqw; }
-  .spotlight-subtitle { font-size: 14px; max-width: 50cqw; }
+  .spotlight-name { font-size: 7.8cqw; min-height: 8.74cqw; }
+  .spotlight-subtitle { font-size: 14px; max-width: 50cqw; min-height: 2lh; }
   .spotlight-specs { flex-direction: column; align-items: flex-start; font-size: 11px; }
   .spotlight-type, .spotlight-tier { padding: 4px 7px; }
   .spotlight-strengths { font-size: 13px; max-width: 100%; }
@@ -171,7 +203,7 @@
   .spotlight-shade {
     background:
       linear-gradient(0deg, #101115 0%, #101115 calc(100% - 267px), rgb(16 17 21 / 91%) calc(100% - 223px), transparent calc(100% - 147px)),
-      linear-gradient(90deg, #101115 2%, rgb(16 17 21 / 91%) 31%, transparent 64%),
+      linear-gradient(90deg, #101115 2%, rgb(16 17 21 / 91%) 31%, rgb(16 17 21 / 50%) 55%, transparent 69%),
       linear-gradient(180deg, #10111599, transparent 20%);
   }
   .spotlight-carousel { padding: 0 12px 19px; gap: 6px; }

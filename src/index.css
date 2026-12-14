@@ -123,11 +123,13 @@
 }
 
 .animate-fade-in {
-  animation: fadeIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: fadeIn 190ms var(--ease-out) backwards;
 }
 
+.route-content > .animate-fade-in { animation: none; }
+
 .animate-slide-up {
-  animation: slideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: slideUp 210ms var(--ease-out) backwards;
 }
 
 .animate-scale-in {
@@ -217,7 +219,7 @@
   }
 
   .catalog-item {
-    @apply relative rounded-2xl border border-glass-border bg-bg-elevated text-ivory transition-colors hover:border-accent/50;
+    @apply relative rounded-2xl border border-glass-border bg-bg-elevated text-ivory;
   }
 
   .focus-ring {
@@ -312,7 +314,8 @@
   letter-spacing: -.04em;
   color: rgb(var(--ivory));
 }
-.progress-ring small { margin-left: 1px; font-size: 14px; }
+.progress-ring[data-full=true] strong { font-size: 16px; }
+.progress-ring small { margin-left: 1px; font-size: .72em; }
 
 .stellar-ui :is(kbd, time, table, input[type=number], .font-mono, .tabular-nums,
   .level-control, .profile-facts strong, .spotlight-index, .hero-ranks b, .spotlight-tier b) {

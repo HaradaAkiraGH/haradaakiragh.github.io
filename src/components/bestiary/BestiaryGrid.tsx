@@ -117,7 +117,7 @@ export function BestiaryGrid({ activeCategory, search, shelves, filteredEntries,
             key={`${e.category}-${e.id}`}
             type="button"
             onClick={() => setDetail(e)}
-            className="group catalog-item p-4 text-left flex items-start gap-3.5 hover:border-[rgb(var(--rim)/40%)] focus-ring"
+            className="group catalog-item p-4 text-left flex items-start gap-3.5 motion-safe:hover:-translate-y-0.5 transition-transform focus-ring"
           >
             <BestiaryItemIcon entry={e} size="md" />
 
@@ -133,7 +133,7 @@ export function BestiaryGrid({ activeCategory, search, shelves, filteredEntries,
                 )}
               </div>
 
-              <h3 className="font-bold text-sm text-ivory group-hover:text-white transition-colors line-clamp-2 mt-0.5">
+              <h3 className="font-bold text-sm text-ivory line-clamp-2 mt-0.5">
                 {e.name}
               </h3>
 

@@ -1,4 +1,4 @@
-import { Modal } from '../ui/Modal';
+import { Modal, ModalPanel } from '../ui/Modal';
 import { getTowerTier } from '../../utils/characterTier';
 // Глобальная командная палитра поиска (Ctrl+K): персонажи с портретами, элементами и быстрыми переходами
 import { useMemo, useState } from 'react';
@@ -44,8 +44,8 @@ export const SearchModal = ({ onClose }: { onClose: () => void }) => {
       onClose={onClose}
       label="Поиск по базе Stellar Wiki"
     >
-      <div
-        className="glass-panel solaris-crest w-full max-w-2xl p-4 sm:p-5 animate-slide-up overflow-hidden"
+      <ModalPanel
+        className="glass-panel solaris-crest w-full max-w-2xl p-4 sm:p-5 overflow-hidden"
       >
         {/* Поле ввода */}
         <div className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-bg/80 border border-glass-border focus-within:border-accent/50 transition-colors">
@@ -57,7 +57,6 @@ export const SearchModal = ({ onClose }: { onClose: () => void }) => {
             placeholder="Поиск персонажа по имени, стихии или роли..."
             className="min-w-0 flex-1 bg-transparent outline-none text-sm sm:text-base text-ivory placeholder-gray-500"
             aria-label="Поиск по имени, стихии или роли"
-            autoFocus
           />
           <button type="button" onClick={onClose} aria-label="Закрыть поиск" className="focus-ring grid size-9 shrink-0 place-items-center rounded-lg text-gray-400 hover:text-ivory">
             <X size={18} />
@@ -148,7 +147,7 @@ export const SearchModal = ({ onClose }: { onClose: () => void }) => {
             )}
           </div>
         </div>
-      </div>
+      </ModalPanel>
     </Modal>
   );
 };

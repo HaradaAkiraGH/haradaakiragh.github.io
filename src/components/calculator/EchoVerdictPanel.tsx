@@ -1,3 +1,5 @@
+import { motion } from 'framer-motion';
+import { pop, useMotionDisabled } from '../../utils/motion';
 import { Award, Layers, Plus, Scale, Swords, Trash2, Check, AlertTriangle, ArrowUpRight } from 'lucide-react';
 import type { Character } from '../../data/types';
 import { getCharacterById } from '../../data/characters';
@@ -59,6 +61,7 @@ export function EchoVerdictPanel({
   onRemoveEcho,
   onApplyToDamage,
 }: Props) {
+  const disabled = useMotionDisabled();
   const progressPct = Math.min(100, Math.round((evaluation.score / 54) * 100));
 
   return (
@@ -89,16 +92,26 @@ export function EchoVerdictPanel({
           </div>
         </div>
 
-        <div className={`py-4 px-5 rounded-2xl border ${evaluation.color}`}>
+        <div className={`py-4 px-5 rounded-2xl border transition-colors duration-200 ${evaluation.color}`}>
           <p className="text-[11px] font-bold uppercase tracking-widest opacity-80">Итоговый грейд</p>
-          <p className="font-display text-[42px] leading-tight font-extrabold tracking-[-.055em] my-1">{evaluation.grade}</p>
+          <p aria-live="polite" aria-atomic="true" className="font-display text-[42px] leading-tight font-extrabold tracking-[-.03em] my-1">
+            <motion.span
+              key={evaluation.grade}
+              className="inline-block"
+              initial={disabled ? false : { opacity: 0.5, scale: 0.82, y: 5 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              transition={pop}
+            >
+              {evaluation.grade}
+            </motion.span>
+          </p>
           <p className="text-xs font-semibold">{evaluation.title}</p>
 
           <div className="mt-3 space-y-1">
             <div className="h-1.5 rounded-full bg-black/35 overflow-hidden">
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[rgb(var(--rim))] to-ivory transition-all duration-300"
-                style={{ width: `${progressPct}%` }}
+                className="h-full rounded-full bg-gradient-to-r from-[rgb(var(--rim))] to-ivory origin-left transition-transform duration-200"
+                style={{ transform: `scaleX(${progressPct / 100})` }}
               />
             </div>
             <p className="text-[11px] text-gray-300">

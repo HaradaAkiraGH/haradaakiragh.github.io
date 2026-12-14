@@ -23,7 +23,6 @@
   backdrop-filter: blur(15px) saturate(75%);
   border: 1px solid var(--panel-line);
   box-shadow: var(--panel-shadow);
-  animation: home-enter 560ms var(--ease-out) backwards;
 }
 
 .home-kicker {
@@ -42,7 +41,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: clamp(19px, 1.75vw, 28px);
-  animation-delay: 80ms;
+  animation: home-enter 210ms var(--ease-out) 35ms backwards;
   background: linear-gradient(150deg, rgb(26 27 31 / 94%), rgb(13 14 17 / 87%));
 }
 
@@ -129,7 +128,7 @@
 .profile-admin:hover { background: rgb(var(--rim) / 9%); }
 
 @keyframes home-enter {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(5px); }
   to { opacity: 1; transform: translateY(0); }
 }
 

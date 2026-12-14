@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useMotionDisabled } from '../../utils/motion';
+import { useMotionDisabled, usePressMotion, portrait } from '../../utils/motion';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Calculator, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -12,6 +12,7 @@ import { characterTitle } from '../../utils/characterTitle';
 import { StellarMark } from '../ui/StellarMark';
 import { ImagePlaceholder } from '../ui/ImagePlaceholder';
 
+const MotionLink = motion.create(Link);
 const SPOTLIGHT_IDS = ['camellya', 'cartethyia', 'shorekeeper', 'changli', 'jinhsi', 'phrolova'];
 
 const ELEMENT_GLOW: Record<ElementType, string> = {
@@ -33,11 +34,13 @@ export function HeroSpotlight() {
   const count = SPOTLIGHT_IDS.length;
   const character = getCharacterById(SPOTLIGHT_IDS[index]);
 
+  const press = usePressMotion();
+  const [hidden, setHidden] = useState(document.hidden);
   useEffect(() => {
-    if (paused || hovered || focused || reducedMotion) return;
-    const timer = window.setTimeout(() => setIndex((index + 1) % count), 7000);
-    return () => window.clearTimeout(timer);
-  }, [count, focused, hovered, index, paused, reducedMotion]);
+    const update = () => setHidden(document.hidden);
+    document.addEventListener('visibilitychange', update);
+    return () => document.removeEventListener('visibilitychange', update);
+  }, []);
 
   if (!character) return null;
 
@@ -50,9 +53,9 @@ export function HeroSpotlight() {
   return (
     <section
       aria-label="Витрина резонаторов"
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
+      onPointerEnter={event => setHovered(event.pointerType === 'mouse')}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={event => setFocused(event.target.matches(':focus-visible'))}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
       }}
@@ -62,10 +65,10 @@ export function HeroSpotlight() {
         <AnimatePresence initial={false}>
           <motion.div
             key={character.id}
-            initial={reducedMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
+            initial={reducedMotion ? false : { opacity: 0, scale: 1.04 }}
+            animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: reducedMotion ? 0 : 0.38, ease: [0.22, 1, 0.36, 1] }}
+            transition={reducedMotion ? { duration: 0 } : portrait}
             className="absolute inset-0"
             style={{ backgroundImage: `radial-gradient(ellipse at 86% 28%, ${ELEMENT_GLOW[character.element]}99, transparent 70%)` }}
           >
@@ -102,15 +105,25 @@ export function HeroSpotlight() {
           )}
         </div>
 
-        <div className="spotlight-actions flex flex-wrap gap-2.5">
-          <Link to={`/characters/${character.id}`} className="ui-primary focus-ring">
+        <div key={`actions-${character.id}`} className="spotlight-actions flex flex-wrap gap-2.5">
+          <MotionLink {...press} to={`/characters/${character.id}`} className="ui-primary focus-ring">
             Билд и гайд <ArrowRight size={16} aria-hidden="true" />
-          </Link>
-          <Link to="/calculator" className="ui-secondary focus-ring">
+          </MotionLink>
+          <MotionLink {...press} to="/calculator" className="ui-secondary focus-ring">
             <Calculator size={16} aria-hidden="true" /> Оценить Эхо
-          </Link>
+          </MotionLink>
         </div>
       </div>
+
+      {!reducedMotion && (
+        <div className="spotlight-timer" aria-hidden="true">
+          <span
+            key={character.id}
+            style={{ animationPlayState: paused || hovered || focused || hidden ? 'paused' : 'running' }}
+            onAnimationEnd={() => select(index + 1)}
+          />
+        </div>
+      )}
 
       <div className="spotlight-carousel">
         <div role="group" aria-label="Выбрать резонатора" className="spotlight-portraits">
@@ -118,7 +131,7 @@ export function HeroSpotlight() {
             const item = getCharacterById(id);
             if (!item) return null;
             return (
-              <button
+              <motion.button {...press}
                 key={id}
                 type="button"
                 aria-label={item.name}
@@ -128,25 +141,25 @@ export function HeroSpotlight() {
                 className="spotlight-portrait focus-ring"
               >
                 <ImagePlaceholder id={id} initials="" element={item.element} variant="icon" className="size-full" />
-              </button>
+              </motion.button>
             );
           })}
         </div>
         <div className="spotlight-controls">
           {!reducedMotion && (
-            <button type="button" className="spotlight-pause focus-ring" aria-label={paused ? 'Возобновить автопрокрутку' : 'Остановить автопрокрутку'} onClick={() => setPaused(!paused)}>
+            <motion.button {...press} type="button" className="spotlight-pause focus-ring" aria-label={paused ? 'Возобновить автопрокрутку' : 'Остановить автопрокрутку'} onClick={() => setPaused(!paused)}>
               {paused ? <Play size={14} /> : <Pause size={14} />}
-            </button>
+            </motion.button>
           )}
-          <button type="button" className="spotlight-prev focus-ring" aria-label="Предыдущий резонатор" onClick={() => select(index - 1)}>
+          <motion.button {...press} type="button" className="spotlight-prev focus-ring" aria-label="Предыдущий резонатор" onClick={() => select(index - 1)}>
             <ChevronLeft size={17} />
-          </button>
+          </motion.button>
           <span className="spotlight-index" aria-label={`Резонатор ${index + 1} из ${count}`}>
             <strong>0{index + 1}</strong> / 0{count}
           </span>
-          <button type="button" className="spotlight-next focus-ring" aria-label="Следующий резонатор" onClick={() => select(index + 1)}>
+          <motion.button {...press} type="button" className="spotlight-next focus-ring" aria-label="Следующий резонатор" onClick={() => select(index + 1)}>
             <ChevronRight size={17} />
-          </button>
+          </motion.button>
         </div>
       </div>
     </section>

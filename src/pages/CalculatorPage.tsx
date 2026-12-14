@@ -2,6 +2,8 @@
 // 1) Профессиональный Оценщик Эхо (точные роллы WuWa, профиль 61 героя, мейн-статы Cost 4/3/1, полка, сравнение 2 Эхо и комплект Cost 12)
 // 2) Калькулятор итогового урона с переносом статов из комплекта Эхо
 import { useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { enter, useMotionDisabled } from '../utils/motion';
 import { Calculator, RotateCcw } from 'lucide-react';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { useEchoWorkbench } from '../hooks/useEchoWorkbench';
@@ -25,6 +27,7 @@ export const CalculatorPage = () => {
   const [activeTab, setActiveTab] = useState<'scorer' | 'damage'>('scorer');
   const [damagePrefill, setDamagePrefill] = useState<{ data: DamagePrefill; key: number } | null>(null);
   const wb = useEchoWorkbench();
+  const disabled = useMotionDisabled();
 
   const handleApplyToDamage = (prefill: DamagePrefill) => {
     setDamagePrefill({ data: prefill, key: Date.now() });
@@ -158,18 +161,29 @@ export const CalculatorPage = () => {
               </div>
             </div>
 
-            {wb.pastEcho && wb.comparison && (
-              <EchoComparePanel
-                character={wb.selectedChar}
-                past={wb.pastEcho}
-                next={wb.currentSnapshot}
-                comparison={wb.comparison}
-                identical={wb.compareIdentical}
-                onSwap={wb.handleSwapPastAndCurrent}
-                onUpdatePast={wb.handlePinCurrentAsPast}
-                onClear={wb.clearPastEcho}
-              />
-            )}
+            <AnimatePresence>
+              {wb.pastEcho && wb.comparison && (
+                <motion.div
+                  key="comparison"
+                  initial={disabled ? false : { height: 0, opacity: 0, y: -6 }}
+                  animate={{ height: 'auto', opacity: 1, y: 0 }}
+                  exit={{ height: 0, opacity: 0, pointerEvents: 'none' }}
+                  transition={disabled ? { duration: 0 } : enter}
+                  className="overflow-clip rounded-panel"
+                >
+                  <EchoComparePanel
+                    character={wb.selectedChar}
+                    past={wb.pastEcho}
+                    next={wb.currentSnapshot}
+                    comparison={wb.comparison}
+                    identical={wb.compareIdentical}
+                    onSwap={wb.handleSwapPastAndCurrent}
+                    onUpdatePast={wb.handlePinCurrentAsPast}
+                    onClear={wb.clearPastEcho}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
 
             <CharacterBuildGuideCard character={wb.selectedChar} profile={wb.profile} />
           </div>
