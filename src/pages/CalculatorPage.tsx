@@ -176,7 +176,7 @@ export const CalculatorPage = () => {
   const handleLoadEcho = (item: SavedEchoItem) => {
     if (getCharacterById(item.charId)) setSelectedCharId(item.charId);
     setEchoCost(item.cost);
-    setMainStat(item.mainStat);
+    setMainStat(item.cost === 1 && item.mainStat === 'DEF 22.8%' ? 'DEF 18%' : item.mainStat);
     if (item.slots?.length === 5) {
       setEchoDirty(true);
       setSlots(item.slots.map((s) => ({ statId: s.statId, value: snapRollValue(s.statId, s.value) })));

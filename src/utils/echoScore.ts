@@ -30,9 +30,9 @@ export const SUBSTATS: readonly SubstatDef[] = [
   { id: 'lib_dmg', label: 'Бонус Высвобождения Резонанса', shortLabel: 'Ульта%', rolls: [6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], defaultIdx: 3, unit: '%' },
   { id: 'hp_pct', label: 'HP %', shortLabel: 'HP%', rolls: [6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], defaultIdx: 3, unit: '%' },
   { id: 'def_pct', label: 'Защита %', shortLabel: 'DEF%', rolls: [8.1, 9.0, 10.0, 10.9, 11.8, 12.8, 13.8, 14.7], defaultIdx: 3, unit: '%' },
-  { id: 'atk_flat', label: 'Плоская АТК', shortLabel: 'АТК', rolls: [30, 35, 40, 45, 50, 55, 60], defaultIdx: 2, unit: '' },
+  { id: 'atk_flat', label: 'Плоская АТК', shortLabel: 'АТК', rolls: [30, 40, 50, 60], defaultIdx: 1, unit: '' },
   { id: 'hp_flat', label: 'Плоское HP', shortLabel: 'HP', rolls: [320, 360, 390, 430, 470, 510, 540, 580], defaultIdx: 3, unit: '' },
-  { id: 'def_flat', label: 'Плоская защита', shortLabel: 'DEF', rolls: [40, 45, 50, 55, 60, 65, 70], defaultIdx: 2, unit: '' },
+  { id: 'def_flat', label: 'Плоская защита', shortLabel: 'DEF', rolls: [40, 50, 60, 70], defaultIdx: 1, unit: '' },
 ];
 
 export const SUBSTAT_MAP = new Map(SUBSTATS.map((s) => [s.id, s]));
@@ -79,7 +79,7 @@ export interface SavedEchoItem {
 export const MAIN_STATS_BY_COST: Record<4 | 3 | 1, readonly string[]> = {
   4: ['Crit DMG 44%', 'Crit Rate 22%', 'ATK 33%', 'HP 33%', 'DEF 41.8%', 'Healing Bonus 26.4%'],
   3: ['Element DMG 30%', 'Energy Regen 32%', 'ATK 30%', 'HP 30%', 'DEF 38%'],
-  1: ['ATK 18%', 'HP 22.8%', 'DEF 22.8%'],
+  1: ['ATK 18%', 'HP 22.8%', 'DEF 18%'],
 };
 
 export const COST_FIXED_STAT: Record<4 | 3 | 1, string> = {

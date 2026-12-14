@@ -62,7 +62,7 @@ const MAIN_STAT_RU: Record<string, string> = {
   'DEF 38%': 'Защита 38%',
   'ATK 18%': 'Сила атаки 18%',
   'HP 22.8%': 'HP 22.8%',
-  'DEF 22.8%': 'Защита 22.8%',
+  'DEF 18%': 'Защита 18%',
 };
 
 export function formatElementDmgRu(element: string): string {
@@ -73,6 +73,7 @@ export function formatMainStatLabel(mainStat: string, element?: string): string 
   if (mainStat === 'Element DMG 30%') {
     return element ? formatElementDmgRu(element) : 'Бонус стихии 30%';
   }
+  if (mainStat === 'DEF 22.8%') return MAIN_STAT_RU['DEF 18%'];
   return MAIN_STAT_RU[mainStat] ?? mainStat;
 }
 
@@ -86,7 +87,7 @@ export function getEchoCharacterProfile(char: Character): EchoCharacterProfile {
 
   const scaleLabel = SCALE_LABEL[scaleBase];
   const scaleMain3 = scaleBase === 'def' ? 'DEF 38%' : scaleBase === 'hp' ? 'HP 30%' : 'ATK 30%';
-  const scaleMain1 = scaleBase === 'atk' ? 'ATK 18%' : scaleBase === 'hp' ? 'HP 22.8%' : 'DEF 22.8%';
+  const scaleMain1 = scaleBase === 'atk' ? 'ATK 18%' : scaleBase === 'hp' ? 'HP 22.8%' : 'DEF 18%';
 
   const recommendedCost4 = preferHealOn4
     ? ['Healing Bonus 26.4%', ...(scaleBase === 'hp' ? ['HP 33%'] : scaleBase === 'def' ? ['DEF 41.8%'] : ['ATK 33%'])]
@@ -171,8 +172,9 @@ export function evaluateMainStat(
 ): MainStatVerdict {
   const recommended =
     cost === 4 ? profile.recommendedCost4 : cost === 3 ? profile.recommendedCost3 : profile.recommendedCost1;
+  const normalizedMain = cost === 1 && mainStat === 'DEF 22.8%' ? 'DEF 18%' : mainStat;
 
-  if (recommended.includes(mainStat)) {
+  if (recommended.includes(normalizedMain)) {
     return { tier: 'optimal', factor: 1, label: 'BiS мейн-стат', hint: 'Полностью подходит герою' };
   }
 
