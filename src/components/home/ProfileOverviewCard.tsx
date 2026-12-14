@@ -46,8 +46,8 @@ export function ProfileOverviewCard({ characterCount, luck, mapPercent, isAdmin,
           <span title="В сети" className="absolute bottom-0.5 right-0.5 size-3 rounded-full border-2 border-bg-secondary bg-[#91d8ac]" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate font-display text-[22px] font-bold leading-tight tracking-tight">{displayName}</p>
-          <p className="mt-1 truncate text-xs text-gray-300">{details}</p>
+          <p className="truncate font-heading text-[22px] font-bold leading-tight tracking-tight">{displayName}</p>
+          <p className="mt-1 font-mono text-[11px] leading-relaxed text-gray-300 break-words">{details}</p>
           {title && <p className="mt-1 truncate text-xs text-accent-light">{title}</p>}
         </div>
         <ArrowUpRight size={18} aria-hidden="true" className="text-gray-300" />

@@ -35,7 +35,7 @@ export const Layout = () => {
   }, []);
 
   return (
-    <div className="min-h-screen relative flex min-w-0">
+    <div className="stellar-ui min-h-screen relative flex min-w-0">
       <BackgroundFX />
 
       <Sidebar

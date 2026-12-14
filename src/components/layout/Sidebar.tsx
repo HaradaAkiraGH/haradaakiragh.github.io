@@ -89,7 +89,7 @@ export const Sidebar = ({ onOpenSearch, collapsed, onToggleCollapse }: Props) =>
       <div className="sidebar-brand">
         <Link to="/home" aria-label="Stellar Wiki — Главная" className="focus-ring flex items-center gap-2 rounded-lg text-ivory">
           <StellarMark size={34} orbit />
-          {!collapsed && <span className="whitespace-nowrap font-display text-xl font-bold tracking-tight">Stellar Wiki</span>}
+          {!collapsed && <span className="whitespace-nowrap font-display text-[16px] font-semibold tracking-[-.03em]">Stellar Wiki</span>}
         </Link>
         <button
           type="button"

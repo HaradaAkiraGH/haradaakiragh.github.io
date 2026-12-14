@@ -8,6 +8,7 @@
   :root {
     --font-body: 'Inter', 'Segoe UI', sans-serif;
     --font-heading: 'Manrope', 'Segoe UI', sans-serif;
+    --font-display: 'Unbounded', var(--font-heading);
     --font-code: Consolas, 'Liberation Mono', monospace;
     --panel-line: rgb(255 255 255 / 12%);
     --panel-radius: 24px;
@@ -37,11 +38,21 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  .stellar-ui {
+    --font-body: 'Inter UI', 'Segoe UI', sans-serif;
+    --font-heading: 'Manrope UI', var(--font-body);
+    --font-display: 'Unbounded', var(--font-heading);
+    --font-code: 'JetBrains Mono', Consolas, monospace;
+    font-family: var(--font-body);
+    font-variant-numeric: tabular-nums lining-nums;
+    line-height: 1.5;
+  }
+
   h1,
   h2,
   h3,
   h4,
-  .font-display {
+  .font-heading {
     font-family: var(--font-heading);
     letter-spacing: -0.02em;
   }
@@ -202,7 +213,7 @@
   }
 
   .ui-title {
-    @apply font-display text-2xl sm:text-3xl font-bold leading-tight tracking-tight text-ivory;
+    @apply font-heading text-2xl sm:text-3xl font-extrabold leading-tight tracking-[-.035em] text-ivory;
   }
 
   .catalog-item {
@@ -296,9 +307,28 @@
 .progress-ring > * { grid-area: 1 / 1; }
 .progress-ring svg { width: 100%; }
 .progress-ring strong {
-  font: 700 22px/1 var(--font-heading);
-  font-variant-numeric: tabular-nums;
+  font: 600 19px/1.1 var(--font-display);
+  font-variant-numeric: tabular-nums lining-nums;
   letter-spacing: -.04em;
   color: rgb(var(--ivory));
 }
 .progress-ring small { margin-left: 1px; font-size: 14px; }
+
+.stellar-ui :is(kbd, time, table, input[type=number], .font-mono, .tabular-nums,
+  .level-control, .profile-facts strong, .spotlight-index, .hero-ranks b, .spotlight-tier b) {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.stellar-ui :is(.tabular-nums, .level-control button, .profile-facts strong,
+  .spotlight-index, .hero-ranks b, .spotlight-tier b, .sidebar-badge) {
+  font-family: var(--font-code);
+  letter-spacing: -.025em;
+}
+
+.stellar-ui :is(.archive-header, .character-copy) h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -.03em;
+  word-spacing: .04em;
+}

@@ -61,8 +61,8 @@
   width: 58%;
   padding: clamp(26px,3.3cqw,50px);
 }
-.character-copy h1 { font-size: clamp(44px,6.1cqw,78px); font-weight: 700; line-height: 1; letter-spacing: -.05em; }
-.character-copy h1[data-long=true] { font-size: min(5.2cqw, 63px); }
+.character-copy h1 { font-size: clamp(32px,5.1cqw,68px); font-weight: 700; line-height: 1; letter-spacing: -.05em; }
+.character-copy h1[data-long=true] { font-size: min(3.9cqw, 54px); }
 .hero-title { font-size: 17px; color: #ead4c3; margin-top: 7px; }
 .hero-types, .hero-ranks, .hero-ranks span { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
 .hero-types { font-size: 14px; color: #e6e5ea; }
@@ -118,8 +118,8 @@
       linear-gradient(0deg, #101115 calc(100% - 267px), #101115d9 calc(100% - 207px), transparent calc(100% - 120px));
   }
   .character-copy { width: 100%; padding: 26px 18px 22px; gap: 16px; }
-  .character-copy h1 { font-size: 9cqw; }
-  .character-copy h1[data-long=true] { font-size: 6cqw; }
+  .character-copy h1 { font-size: 7.2cqw; }
+  .character-copy h1[data-long=true] { font-size: 5.3cqw; }
   .character-copy .archive-eyebrow { letter-spacing: .07em; gap: 6px; }
   .hero-title { font-size: 14px; max-width: 48cqw; }
   .hero-types { font-size: 12px; width: fit-content; padding: 6px 8px; gap: 6px; background: #101115ed; border-radius: 10px; }

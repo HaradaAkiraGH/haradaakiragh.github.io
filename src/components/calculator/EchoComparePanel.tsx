@@ -69,7 +69,7 @@ function EchoSideCard({
           </div>
           <p className="text-xs font-semibold text-ivory mt-1 leading-snug">
             Cost {snapshot.cost} · {formatMainStatLabel(snapshot.mainStat, element)}{' '}
-            <span className="text-gray-500 font-normal">({COST_FIXED_STAT[snapshot.cost]})</span>
+            <span className="text-gray-400 font-normal">({COST_FIXED_STAT[snapshot.cost]})</span>
           </p>
         </div>
         <span className={`px-2 py-0.5 rounded-lg border text-xs font-black shrink-0 ${evalData.color}`}>
@@ -99,7 +99,7 @@ function EchoSideCard({
                     ? 'text-gray-100 font-medium'
                     : sl.relevance === 'useful'
                     ? 'text-emerald-300/90'
-                    : 'text-gray-500'
+                    : 'text-gray-400'
                 }`}
               >
                 {def?.label ?? sl.statId}

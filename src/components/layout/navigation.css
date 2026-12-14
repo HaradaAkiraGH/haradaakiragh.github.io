@@ -39,7 +39,7 @@
 }
 
 .sidebar-search kbd {
-  font: 500 10px var(--font-body);
+  font: 500 10px var(--font-code);
   color: #c3c4ca;
   border: 1px solid var(--panel-line);
   border-radius: 6px;

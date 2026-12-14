@@ -37,20 +37,22 @@
 .spotlight-copy { max-width: 100%; animation: home-enter 420ms var(--ease-out); }
 
 .spotlight-name {
-  font-size: min(9cqw, 76px);
+  font-family: var(--font-display);
+  font-size: min(7.5cqw, 66px);
   overflow-wrap: anywhere;
-  line-height: 1;
-  font-weight: 700;
-  letter-spacing: -.05em;
-  text-shadow: 0 2px 18px rgb(0 0 0 / 44%);
+  line-height: 1.12;
+  font-weight: 600;
+  letter-spacing: -.03em;
+  word-spacing: .04em;
+  text-wrap: balance;
 }
 
-.spotlight-name[data-long="true"] { font-size: min(6cqw, 52px); }
+.spotlight-name[data-long="true"] { font-size: min(5.2cqw, 46px); }
 
 .spotlight-subtitle {
   margin-top: 8px;
-  font: 500 17px/1.35 var(--font-heading);
-  color: #e7d5c6;
+  font: 600 17px/1.42 var(--font-heading);
+  color: #e9d8c9;
   text-shadow: 0 1px 4px #000;
 }
 
@@ -84,10 +86,7 @@
   line-height: 1.6;
   max-width: min(41ch, 50cqw);
   text-shadow: 0 1px 4px #000;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  text-wrap: pretty;
 }
 
 .spotlight { container-type: inline-size; }
@@ -155,12 +154,13 @@
 
 .spotlight-controls .spotlight-pause { margin-right: 6px; background: transparent; border-color: transparent; }
 .spotlight-controls button:hover { border-color: #ffffff55; background: #303035; }
-.spotlight-index { color: #aaaab2; font-size: 12px; font-variant-numeric: tabular-nums; }
+.spotlight-index { color: #aaaab2; font-size: 12px; font-variant-numeric: tabular-nums lining-nums; }
 .spotlight-index strong { color: white; font-weight: 600; }
 
 @container (max-width: 610px) {
   /* Резерв под вторую строку титула и три строки описания при автопрокрутке. */
   .spotlight-info { padding: 24px 20px; gap: 20px; min-height: calc(353px + 9cqw); }
+  .spotlight-name { font-size: 7.8cqw; }
   .spotlight-subtitle { font-size: 14px; max-width: 50cqw; }
   .spotlight-specs { flex-direction: column; align-items: flex-start; font-size: 11px; }
   .spotlight-type, .spotlight-tier { padding: 4px 7px; }

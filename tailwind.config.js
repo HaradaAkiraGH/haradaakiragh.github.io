@@ -22,10 +22,10 @@ export default {
         },
       },
       borderRadius: { panel: 'var(--panel-radius)' },
-      fontWeight: { extrabold: '700', black: '700' },
       fontFamily: {
         sans: ['var(--font-body)'],
-        display: ['var(--font-heading)'],
+        display: ['var(--font-display)'],
+        heading: ['var(--font-heading)'],
         mono: ['var(--font-code)'],
       },
       boxShadow: {

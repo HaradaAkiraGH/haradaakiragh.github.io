@@ -57,21 +57,21 @@
   align-items: center;
   gap: 9px;
   max-width: 72%;
-  font-size: 12px;
+  font: 500 11px/1.4 var(--font-code);
   font-weight: 500;
   color: #dec2a9;
 }
 
 .archive-badge svg { flex: none; }
 .archive-copy { max-width: 78%; text-shadow: 0 1px 5px #090a0d; }
-.archive-copy h3 { font-size: 19px; line-height: 1.22; font-weight: 700; }
+.archive-copy h3 { font-size: 20px; line-height: 1.25; font-weight: 800; letter-spacing: -.03em; text-wrap: balance; }
 .archive-copy p {
   margin-top: 5px;
   font-size: 13px;
   line-height: 1.5;
   color: #d0d0d7;
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }

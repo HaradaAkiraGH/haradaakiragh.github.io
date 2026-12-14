@@ -84,14 +84,14 @@ export function EchoVerdictPanel({
             </div>
             <p className="text-xs text-gray-400 mt-0.5 leading-snug">
               Cost {echoCost} · {formatMainStatLabel(mainStat, character.element)}{' '}
-              <span className="text-gray-500">({COST_FIXED_STAT[echoCost]})</span>
+              <span className="text-gray-400">({COST_FIXED_STAT[echoCost]})</span>
             </p>
           </div>
         </div>
 
         <div className={`py-4 px-5 rounded-2xl border ${evaluation.color}`}>
           <p className="text-[11px] font-bold uppercase tracking-widest opacity-80">Итоговый грейд</p>
-          <p className="text-5xl font-black tracking-tight my-1">{evaluation.grade}</p>
+          <p className="font-display text-[42px] leading-tight font-extrabold tracking-[-.055em] my-1">{evaluation.grade}</p>
           <p className="text-xs font-semibold">{evaluation.title}</p>
 
           <div className="mt-3 space-y-1">
@@ -130,14 +130,14 @@ export function EchoVerdictPanel({
             <strong className="text-xl font-bold text-ivory tabular-nums">
               {evaluation.score} pt
             </strong>
-            <span className="block text-[10px] text-gray-500">Саб-статы: {evaluation.rawSubScore}</span>
+            <span className="block text-[10px] text-gray-400">Саб-статы: {evaluation.rawSubScore}</span>
           </div>
           <div className="p-3 rounded-xl bg-bg-secondary/90 border border-glass-border">
             <span className="ui-label uppercase block">Crit Value</span>
             <strong className="text-xl font-bold text-[#e8bd98] tabular-nums">
               {evaluation.cv}%
             </strong>
-            <span className="block text-[10px] text-gray-500">CR × 2 + CD</span>
+            <span className="block font-mono text-[10px] text-gray-400">CR × 2 + CD</span>
           </div>
         </div>
 
@@ -224,7 +224,7 @@ export function EchoVerdictPanel({
               <Award size={14} className="text-[#e0b892]" />
               <span>Моя полка Эхо ({savedEchoes.length})</span>
             </p>
-            <span className="text-[10px] text-gray-500">Клик — загрузить</span>
+            <span className="text-[10px] text-gray-400">Клик — загрузить</span>
           </div>
 
           <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
@@ -266,7 +266,7 @@ export function EchoVerdictPanel({
                         {formatMainStatLabel(item.mainStat, ch?.element)} · CV {item.cv}%
                       </p>
                       {subSummary && (
-                        <p className="text-[10px] text-gray-500 truncate mt-0.5">{subSummary}</p>
+                        <p className="text-[10px] text-gray-400 truncate mt-0.5">{subSummary}</p>
                       )}
                     </button>
 
@@ -304,7 +304,7 @@ export function EchoVerdictPanel({
                         type="button"
                         aria-label="Удалить сохранённое Эхо"
                         onClick={() => onRemoveEcho(item.id)}
-                        className="p-1.5 rounded-lg text-gray-500 hover:text-rose-400 focus-ring"
+                        className="p-1.5 rounded-lg text-gray-400 hover:text-rose-400 focus-ring"
                       >
                         <Trash2 size={13} />
                       </button>

@@ -46,7 +46,7 @@ export function PullAnalyticsPanel({ luckAnalytics, bannerName }: Props) {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
         <div className="p-3 sm:p-4 rounded-2xl bg-white/[0.03] border border-white/10">
           <p className="text-[11px] text-gray-300 uppercase font-bold">Всего круток</p>
-          <p className="text-2xl font-black text-white mt-1 tabular-nums">
+          <p className="text-2xl font-bold text-white mt-1 tabular-nums">
             {luckAnalytics.totalPulls}
           </p>
           <p className="text-[11px] text-accent-light mt-0.5">
@@ -56,7 +56,7 @@ export function PullAnalyticsPanel({ luckAnalytics, bannerName }: Props) {
 
         <div className="p-3 sm:p-4 rounded-2xl bg-white/[0.03] border border-white/10">
           <p className="text-[11px] text-gray-300 uppercase font-bold">Средний пити 5★</p>
-          <p className="text-2xl font-black text-[#efbd93] mt-1 tabular-nums">
+          <p className="text-2xl font-bold text-[#efbd93] mt-1 tabular-nums">
             {luckAnalytics.avgPity || '—'}
           </p>
           <p className="text-[11px] text-gray-300 mt-0.5">
@@ -66,7 +66,7 @@ export function PullAnalyticsPanel({ luckAnalytics, bannerName }: Props) {
 
         <div className="p-3 sm:p-4 rounded-2xl bg-white/[0.03] border border-white/10">
           <p className="text-[11px] text-gray-300 uppercase font-bold">Винрейт 50/50</p>
-          <p className="text-2xl font-black text-white mt-1 tabular-nums">
+          <p className="text-2xl font-bold text-white mt-1 tabular-nums">
             {luckAnalytics.winRate5050 !== null ? `${luckAnalytics.winRate5050}%` : '—'}
           </p>
           <p className="text-[11px] text-gray-300 mt-0.5">
@@ -76,7 +76,7 @@ export function PullAnalyticsPanel({ luckAnalytics, bannerName }: Props) {
 
         <div className="p-3 sm:p-4 rounded-2xl bg-white/[0.03] border border-white/10">
           <p className="text-[11px] text-gray-300 uppercase font-bold">Выпало 5★</p>
-          <p className="text-2xl font-black text-white mt-1 tabular-nums">
+          <p className="text-2xl font-bold text-white mt-1 tabular-nums">
             {luckAnalytics.fiveStarCount}
           </p>
           <p className="text-[11px] text-gray-300 mt-0.5">
