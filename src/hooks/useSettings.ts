@@ -14,6 +14,9 @@ export function useSettings() {
   return useLocalStorage<SiteSettings>('ww_settings', DEFAULTS);
 }
 
+// Изменение в этой же вкладке не вызывает событие storage. Canvas нужен сигнал сразу.
+export const MOTION_CHANGE = 'ww:motionchange';
+
 // Режим «без анимаций» через инъекцию style
 export function applyReduceMotion(on: boolean) {
   const id = 'ww-reduce-motion';
@@ -26,4 +29,5 @@ export function applyReduceMotion(on: boolean) {
   } else if (!on && existing) {
     existing.remove();
   }
+  window.dispatchEvent(new CustomEvent(MOTION_CHANGE, { detail: on }));
 }

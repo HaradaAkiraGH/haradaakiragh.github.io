@@ -131,7 +131,7 @@ export const SettingsPage = () => {
           on={settings.reduceMotion}
           onChange={(v) => { set({ reduceMotion: v }); applyReduceMotion(v); }}
           label="Уменьшить анимации"
-          hint="Полностью отключает переходы, дрейф фона и параллакс"
+          hint="Останавливает движение звёзд и световых волн, отключает переходы"
         />
         <Toggle
           on={settings.showMetaBadge}
