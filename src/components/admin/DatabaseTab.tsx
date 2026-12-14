@@ -11,10 +11,21 @@ type Props = {
   serverEdits: EditorModel['serverEdits'];
   newsList: CmsModel['newsList'];
   guidesList: CmsModel['guidesList'];
-  handleSync163Materials: BestiaryModel['handleSync163Materials'];
+  builtinCount: number;
+  pendingBuiltinCount: number;
+  handleSyncBuiltinMaterials: BestiaryModel['handleSyncBuiltinMaterials'];
 };
 
-export function DatabaseTab({ busy, homeTiles, serverEdits, newsList, guidesList, handleSync163Materials }: Props) {
+export function DatabaseTab({
+  busy,
+  homeTiles,
+  serverEdits,
+  newsList,
+  guidesList,
+  builtinCount,
+  pendingBuiltinCount,
+  handleSyncBuiltinMaterials,
+}: Props) {
   const exportFullBackupJson = () => {
     const payload = {
       exportedAt: new Date().toISOString(),
@@ -39,8 +50,8 @@ export function DatabaseTab({ busy, homeTiles, serverEdits, newsList, guidesList
   return (
     <div className="glass-panel p-6 sm:p-8 space-y-5 animate-fade-in">
       <div>
-        <h2 className="text-xl font-black text-white flex items-center gap-2">
-          <Database size={20} className="text-accent-light" />
+        <h2 className="text-xl font-bold text-ivory flex items-center gap-2">
+          <Database size={20} className="text-[#e0b892]" />
           <span>Резервное копирование и синхронизация базы</span>
         </h2>
         <p className="text-xs text-gray-400 mt-1">
@@ -52,7 +63,7 @@ export function DatabaseTab({ busy, homeTiles, serverEdits, newsList, guidesList
         <button
           type="button"
           onClick={exportFullBackupJson}
-          className="flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b] text-xs sm:text-sm font-black shadow-lg cursor-pointer hover:brightness-105"
+          className="ui-primary text-xs sm:text-sm cursor-pointer"
         >
           <Download size={16} />
           <span>Скачать полный JSON-бэкап админки</span>
@@ -60,12 +71,16 @@ export function DatabaseTab({ busy, homeTiles, serverEdits, newsList, guidesList
 
         <button
           type="button"
-          onClick={handleSync163Materials}
+          onClick={handleSyncBuiltinMaterials}
           disabled={busy}
-          className="flex items-center gap-2 px-5 py-3 rounded-xl liquid-pill text-xs sm:text-sm font-bold text-ivory cursor-pointer disabled:opacity-50"
+          className="ui-secondary text-xs sm:text-sm cursor-pointer disabled:opacity-50"
         >
-          <CloudUpload size={16} className="text-accent-light" />
-          <span>Синхронизировать все 163 материала с Supabase</span>
+          <CloudUpload size={16} className="text-[#e0b892]" />
+          <span>
+            {pendingBuiltinCount > 0
+              ? `Синхронизировать базовые материалы (${pendingBuiltinCount} из ${builtinCount})`
+              : `Базовые материалы в Supabase (${builtinCount})`}
+          </span>
         </button>
       </div>
     </div>

@@ -5,31 +5,34 @@ import { Palette, Database, LogOut, Download, RotateCcw, Trash2, Brush } from 'l
 import { useSettings, applyReduceMotion } from '../hooks/useSettings';
 import { PALETTES, applyPalette, PaletteId } from '../utils/palette';
 import { useAuth } from '../hooks/useAuth';
+import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 const Toggle = ({ on, onChange, label, hint }: { on: boolean; onChange: (v: boolean) => void; label: string; hint: string }) => (
   <button
+    type="button"
     role="switch"
     aria-checked={on}
     onClick={() => onChange(!on)}
-    className="w-full flex items-center justify-between gap-4 p-4 rounded-xl bg-glass border border-glass-border hover:border-accent/30 transition-colors focus-ring text-left"
+    className="w-full flex items-center justify-between gap-4 p-4 rounded-2xl bg-bg-secondary/90 border border-glass-border hover:border-[rgb(var(--rim)/35%)] transition-colors focus-ring text-left"
   >
     <span className="min-w-0">
-      <span className="block text-sm font-medium text-ivory">{label}</span>
-      <span className="block text-xs text-gray-200 [text-shadow:0_1px_3px_#000] mt-0.5">{hint}</span>
+      <span className="block text-sm font-semibold text-ivory">{label}</span>
+      <span className="block text-xs text-gray-300 mt-0.5">{hint}</span>
     </span>
-    <span className={`relative w-11 h-6 shrink-0 rounded-full border transition-colors ${on ? 'bg-accent/30 border-accent/50' : 'bg-bg-secondary border-glass-border'}`}>
-      <span className={`absolute top-[2px] left-0 w-5 h-5 rounded-full bg-ivory shadow transition-transform duration-200 ${on ? 'translate-x-[22px]' : 'translate-x-[2px]'}`} />
+    <span className={`relative w-11 h-6 shrink-0 rounded-full border transition-colors ${on ? 'bg-ivory border-ivory' : 'bg-bg border-glass-border'}`}>
+      <span className={`absolute top-[2px] left-0 w-4 h-4 my-[1px] rounded-full shadow transition-transform duration-200 ${on ? 'translate-x-[23px] bg-bg' : 'translate-x-[3px] bg-gray-400'}`} />
     </span>
   </button>
 );
 
 const ActionButton = ({ icon: Icon, label, onClick, danger }: { icon: any; label: string; onClick: () => void; danger?: boolean }) => (
   <button
+    type="button"
     onClick={onClick}
-    className={`flex items-center gap-3 p-4 rounded-xl border transition-colors focus-ring text-left ${
+    className={`flex items-center gap-3 p-4 rounded-2xl border transition-colors focus-ring text-left ${
       danger
-        ? 'bg-red-500/10 border-red-500/25 text-red-300 hover:bg-red-500/20'
-        : 'bg-glass border-glass-border text-ivory hover:border-accent/30'
+        ? 'bg-rose-500/10 border-rose-500/25 text-rose-300 hover:bg-rose-500/20'
+        : 'bg-bg-secondary/90 border-glass-border text-ivory hover:border-[rgb(var(--rim)/35%)]'
     }`}
   >
     <Icon size={18} className="shrink-0" />
@@ -38,6 +41,11 @@ const ActionButton = ({ icon: Icon, label, onClick, danger }: { icon: any; label
 );
 
 export const SettingsPage = () => {
+  useDocumentMeta({
+    title: 'Настройки',
+    description: 'Палитра интерфейса, анимации и резервная копия локальных данных Stellar Wiki.',
+  });
+
   const [settings, setSettings] = useSettings();
   const { logout } = useAuth();
   const navigate = useNavigate();
@@ -80,22 +88,28 @@ export const SettingsPage = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-3xl">
-      <PageHeader title="Настройки" description="Всё хранится локально в твоём браузере" />
+    <div className="space-y-6 max-w-3xl pb-8">
+      <div className="glass-panel p-5 sm:p-6 space-y-1.5">
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e0b892]">
+          <Palette size={13} aria-hidden="true" /> Параметры терминала
+        </span>
+        <PageHeader title="Настройки" description="Всё хранится локально в твоём браузере" />
+      </div>
 
-      <section className="space-y-3">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-gray-300 uppercase tracking-wide">
-          <Brush size={16} className="text-accent-light" /> Палитра акцента
+      <section className="glass-panel p-5 sm:p-6 space-y-3">
+        <h3 className="flex items-center gap-2 ui-label uppercase">
+          <Brush size={15} className="text-[#e0b892]" /> Палитра акцента
         </h3>
         <div className="grid sm:grid-cols-3 gap-3">
           {(Object.keys(PALETTES) as PaletteId[]).map((id) => (
             <button
               key={id}
+              type="button"
               onClick={() => { set({ palette: id }); applyPalette(id); }}
-              className={`p-4 rounded-xl border flex items-center gap-3 transition-all focus-ring ${
+              className={`p-4 rounded-2xl border flex items-center gap-3 transition-colors focus-ring ${
                 settings.palette === id
-                  ? 'border-accent/60 bg-accent/10 shadow-glow-sm'
-                  : 'bg-glass border-glass-border hover:border-accent/30'
+                  ? 'border-ivory/70 bg-white/[0.08]'
+                  : 'bg-bg-secondary/90 border-glass-border hover:border-[rgb(var(--rim)/35%)]'
               }`}
               aria-pressed={settings.palette === id}
             >
@@ -103,15 +117,15 @@ export const SettingsPage = () => {
                 className="w-8 h-8 rounded-full border border-white/20 shrink-0"
                 style={{ background: `linear-gradient(135deg, ${PALETTES[id].swatch}, #0d0d0f)` }}
               />
-              <span className="text-sm text-ivory text-left">{PALETTES[id].label}</span>
+              <span className="text-sm font-semibold text-ivory text-left">{PALETTES[id].label}</span>
             </button>
           ))}
         </div>
       </section>
 
-      <section className="space-y-3">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-gray-300 uppercase tracking-wide">
-          <Palette size={16} className="text-accent-light" /> Внешний вид
+      <section className="glass-panel p-5 sm:p-6 space-y-3">
+        <h3 className="flex items-center gap-2 ui-label uppercase">
+          <Palette size={15} className="text-[#e0b892]" /> Внешний вид
         </h3>
         <Toggle
           on={settings.reduceMotion}
@@ -122,14 +136,14 @@ export const SettingsPage = () => {
         <Toggle
           on={settings.showMetaBadge}
           onChange={(v) => set({ showMetaBadge: v })}
-          label="Бейдж META S на карточках"
-          hint="Показывать значок меты для топовых персонажей в каталоге"
+          label="Бейдж тира T0–T3 на карточках"
+          hint="Показывать актуальный ранг тир-листа в каталоге персонажей"
         />
       </section>
 
-      <section className="space-y-3">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-gray-300 uppercase tracking-wide">
-          <Database size={16} className="text-accent-light" /> Данные и аккаунт
+      <section className="glass-panel p-5 sm:p-6 space-y-3">
+        <h3 className="flex items-center gap-2 ui-label uppercase">
+          <Database size={15} className="text-[#e0b892]" /> Данные и аккаунт
         </h3>
         <div className="grid sm:grid-cols-2 gap-3">
           <ActionButton icon={Download} label="Скачать бэкап прогресса" onClick={exportBackup} />

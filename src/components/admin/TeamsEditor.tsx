@@ -45,7 +45,7 @@ export function TeamsEditor({
                 ],
               })
             }
-            className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b] text-xs font-black cursor-pointer"
+            className="ui-primary min-h-9 px-4 text-xs cursor-pointer"
           >
             <Plus size={15} />
             <span>Добавить команду</span>
@@ -65,7 +65,7 @@ export function TeamsEditor({
             >
               <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/[0.07]">
                 <div className="flex items-center gap-2">
-                  <span className="px-3 py-1.5 rounded-xl bg-amber-400 text-[#09090b] text-xs font-black">
+                  <span className="px-3 py-1 rounded-full bg-ivory text-bg text-xs font-bold">
                     Приоритет #{team.priority ?? idx + 1}
                   </span>
 

@@ -39,7 +39,7 @@ export const BuildPage = () => {
           <AlertTriangle size={36} className="text-red-400 mx-auto mb-4" />
           <h1 className="text-xl font-bold text-ivory">Ссылка на билд побита</h1>
           <p className="text-gray-400 text-sm mt-2">Код повреждён или устарел. Загляни в каталог и собери билд заново.</p>
-          <Link to="/characters" className="inline-flex items-center gap-2 mt-5 px-5 py-3 rounded-xl bg-gradient-to-r from-accent to-accent-light text-bg font-bold text-sm hover:shadow-glow transition-all focus-ring">
+          <Link to="/characters" className="ui-primary mt-5 text-sm">
             <ArrowLeft size={16} /> К персонажам
           </Link>
         </div>
@@ -107,7 +107,7 @@ export const BuildPage = () => {
         <div className="flex flex-wrap gap-3">
           <button
             onClick={copy}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-accent to-accent-light text-bg text-sm font-bold hover:shadow-glow transition-all focus-ring"
+            className="ui-primary text-sm"
           >
             {copied ? <Check size={15} /> : <Share2 size={15} />}
             {copied ? 'Скопировано!' : 'Поделиться дальше'}

@@ -61,7 +61,7 @@ export function HomeTilesTab({
               type="button"
               onClick={handleSaveAllHomeTiles}
               disabled={busy}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b] text-xs sm:text-sm font-black shadow-lg hover:brightness-105 cursor-pointer disabled:opacity-50"
+              className="ui-primary text-xs sm:text-sm cursor-pointer disabled:opacity-50"
             >
               <Save size={16} />
               <span>{busy ? 'Сохранение...' : 'Сохранить плитки Главной'}</span>
@@ -85,7 +85,7 @@ export function HomeTilesTab({
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-2 pb-2 border-b border-white/[0.08]">
                     <div className="flex items-center gap-2">
-                      <span className="px-3 py-1 rounded-xl bg-amber-400 text-[#09090b] text-xs font-black">
+                      <span className="px-3 py-1 rounded-full bg-ivory text-bg text-xs font-bold">
                         Плитка #{idx + 1}
                       </span>
                       <button
@@ -196,7 +196,7 @@ export function HomeTilesTab({
                         setUploadingTileIdx(idx);
                         tileFileInputRef.current?.click();
                       }}
-                      className="flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b] text-xs font-black shrink-0 cursor-pointer"
+                      className="ui-primary min-h-10 px-4 text-xs shrink-0 cursor-pointer"
                     >
                       <Upload size={14} />
                       <span>Загрузить с ПК</span>
@@ -217,7 +217,7 @@ export function HomeTilesTab({
                             imagePosX: Number(e.target.value),
                           })
                         }
-                        className="flex-1 accent-[#caa07d] cursor-pointer"
+                        className="flex-1"
                       />
                       <span className="font-mono text-ivory w-8 text-right">
                         {posX}%
@@ -236,7 +236,7 @@ export function HomeTilesTab({
                             imagePosY: Number(e.target.value),
                           })
                         }
-                        className="flex-1 accent-[#caa07d] cursor-pointer"
+                        className="flex-1"
                       />
                       <span className="font-mono text-ivory w-8 text-right">
                         {posY}%
@@ -255,7 +255,7 @@ export function HomeTilesTab({
                             imageScale: Number(e.target.value),
                           })
                         }
-                        className="flex-1 accent-[#caa07d] cursor-pointer"
+                        className="flex-1"
                       />
                       <span className="font-mono text-amber-300 w-9 text-right">
                         {scale}%

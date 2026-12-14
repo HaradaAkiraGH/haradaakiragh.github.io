@@ -58,7 +58,7 @@ export function CmsTab({
         <button
           type="button"
           onClick={handleAddNews}
-          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b] text-xs font-black cursor-pointer hover:brightness-105"
+          className="ui-primary min-h-10 px-5 text-xs cursor-pointer"
         >
           {editingNews ? 'Сохранить изменения' : 'Опубликовать новость'}
         </button>
@@ -138,7 +138,7 @@ export function CmsTab({
         <button
           type="button"
           onClick={handleAddGuide}
-          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b] text-xs font-black cursor-pointer hover:brightness-105"
+          className="ui-primary min-h-10 px-5 text-xs cursor-pointer"
         >
           {editingGuide ? 'Сохранить изменения' : 'Опубликовать гайд'}
         </button>

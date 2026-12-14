@@ -1,8 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react';
-import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { Pencil, Tag, Trash2, X } from 'lucide-react';
 import type { BestiaryEntry } from '../../utils/api';
+import { Modal } from '../ui/Modal';
 import { BestiaryItemIcon } from './BestiaryItemIcon';
 import { entryToForm, type FormState } from './entryForm';
 
@@ -30,140 +29,132 @@ export function BestiaryDialogs({
       f ? { ...f, props: f.props.map((p, j) => (j === i ? { ...p, ...patch } : p)) } : f,
     );
 
+  const detailTags = detail?.tags
+    ? detail.tags.split(',').map((t) => t.trim()).filter(Boolean)
+    : [];
+  const detailProps = Object.entries(detail?.props ?? {});
+
   return (
     <>
-      {/* ==================== ПОРТАЛ МОДАЛКИ ПРОСМОТРА (100% ЭКРАНА СВЕРХУ ДОНИЗУ) ==================== */}
-      {typeof document !== 'undefined' &&
-        createPortal(
-          <AnimatePresence>
-            {detail && (
-              <div
-                style={{ top: 0, left: 0, right: 0, bottom: 0, margin: 0 }}
-                className="fixed inset-0 z-[200] bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
-                onClick={() => setDetail(null)}
-              >
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                  transition={{ duration: 0.2 }}
-                  onClick={(e) => e.stopPropagation()}
-                  className="glass-panel w-full max-w-2xl p-6 sm:p-7 max-h-[88vh] overflow-y-auto space-y-5"
-                >
-                  <div className="flex items-start gap-4">
-                    <BestiaryItemIcon entry={detail} size="lg" />
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap mb-1">
-                        <span className="px-2.5 py-0.5 rounded-lg bg-accent/20 border border-accent/40 text-accent-light text-[11px] font-extrabold uppercase tracking-wider">
-                          {detail.category}
-                        </span>
-                        {detail.rarity !== null && (
-                          <span className="px-2.5 py-0.5 rounded-lg bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-black">
-                            {'★'.repeat(detail.rarity)}
-                          </span>
-                        )}
-                      </div>
-                      <h3 className="text-xl sm:text-2xl font-black text-white leading-snug">
-                        {detail.name}
-                      </h3>
-                      {detail.tags && (
-                        <p className="flex items-center gap-1.5 text-xs text-gray-400 mt-1.5">
-                          <Tag size={12} className="text-accent-light shrink-0" />
-                          <span>{detail.tags}</span>
-                        </p>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      aria-label="Закрыть описание предмета"
-                      onClick={() => setDetail(null)}
-                      className="p-2 rounded-xl bg-white/5 text-gray-400 hover:text-white"
-                    >
-                      <X size={18} />
-                    </button>
-                  </div>
-
-                  {detail.description && (
-                    <p className="text-sm text-gray-200 leading-relaxed bg-white/[0.03] border border-white/10 rounded-2xl p-4">
-                      {detail.description}
-                    </p>
+      {detail && (
+        <Modal
+          label={`Карточка Бестиария: ${detail.name}`}
+          onClose={() => setDetail(null)}
+          className="z-[200] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+        >
+          <div className="glass-panel w-full max-w-2xl p-6 sm:p-7 max-h-[88vh] overflow-y-auto space-y-5 animate-scale-in">
+            <div className="flex items-start gap-4">
+              <BestiaryItemIcon entry={detail} size="lg" />
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 flex-wrap mb-1">
+                  <span className="px-2.5 py-0.5 rounded-full bg-white/[0.08] border border-glass-border text-ivory text-[11px] font-bold uppercase tracking-wider">
+                    {detail.category}
+                  </span>
+                  {detail.rarity !== null && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/35 text-amber-300 text-xs font-bold">
+                      {'★'.repeat(detail.rarity)}
+                    </span>
                   )}
-
-                  {Object.keys(detail.props ?? {}).length > 0 && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {Object.entries(detail.props).map(([k, v]) => (
-                        <div
-                          key={k}
-                          className="p-3.5 rounded-2xl bg-[#090a10]/80 border border-white/10"
-                        >
-                          <span className="block text-[10px] font-bold uppercase tracking-wider text-gray-400">
-                            {k}
-                          </span>
-                          <span className="block text-sm font-bold text-ivory mt-1">
-                            {String(v)}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-
-                  {isAdmin && (
-                    <div className="flex flex-wrap justify-end gap-2.5 pt-3 border-t border-white/10">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setForm(entryToForm(detail));
-                          setDetail(null);
-                        }}
-                        className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-bold text-ivory"
+                </div>
+                <h3 className="text-xl sm:text-2xl font-bold text-ivory leading-snug">
+                  {detail.name}
+                </h3>
+                {detailTags.length > 0 && (
+                  <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                    <Tag size={12} className="text-[#e0b892] shrink-0" />
+                    {detailTags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="px-2 py-0.5 rounded-md border border-glass-border bg-white/[0.04] text-[11px] text-gray-300"
                       >
-                        <Pencil size={14} />
-                        <span>Изменить</span>
-                      </button>
-                      {detail.id < 9000 && (
-                        <button
-                          type="button"
-                          onClick={() => removeEntry(detail.id)}
-                          className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-xs font-bold text-rose-300"
-                        >
-                          <Trash2 size={14} />
-                          <span>Удалить</span>
-                        </button>
-                      )}
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+              <button
+                type="button"
+                aria-label="Закрыть описание предмета"
+                onClick={() => setDetail(null)}
+                className="p-2 rounded-xl bg-white/[0.05] text-gray-400 hover:text-ivory focus-ring"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {detail.description && (
+              <p className="text-sm text-gray-200 leading-relaxed bg-white/[0.03] border border-glass-border rounded-2xl p-4">
+                {detail.description}
+              </p>
+            )}
+
+            {detailProps.length > 0 && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {detailProps.map(([k, v], idx) => {
+                  const isOddLast = detailProps.length % 2 === 1 && idx === detailProps.length - 1;
+                  return (
+                    <div
+                      key={k}
+                      className={`p-3.5 rounded-2xl bg-bg-secondary/90 border border-glass-border ${isOddLast ? 'sm:col-span-2' : ''}`}
+                    >
+                      <span className="block ui-label uppercase">
+                        {k}
+                      </span>
+                      <span className="block text-sm font-semibold text-ivory mt-1">
+                        {String(v)}
+                      </span>
                     </div>
-                  )}
-                </motion.div>
+                  );
+                })}
               </div>
             )}
-          </AnimatePresence>,
-          document.body,
-        )}
 
-      {/* ==================== ПОРТАЛ МОДАЛКИ РЕДАКТИРОВАНИЯ ==================== */}
-      {typeof document !== 'undefined' &&
-        createPortal(
-          <AnimatePresence>
-            {form && (
-              <div
-                style={{ top: 0, left: 0, right: 0, bottom: 0, margin: 0 }}
-                className="fixed inset-0 z-[200] bg-black/85 backdrop-blur-md flex items-center justify-center p-4"
-                onClick={() => setForm(null)}
-              >
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95, y: 10 }}
-                  animate={{ opacity: 1, scale: 1, y: 0 }}
-                  exit={{ opacity: 0, scale: 0.95, y: 10 }}
-                  onClick={(e) => e.stopPropagation()}
-                  className="glass-panel w-full max-w-2xl p-6 sm:p-7 max-h-[88vh] overflow-y-auto space-y-4"
+            {isAdmin && (
+              <div className="flex flex-wrap justify-end gap-2.5 pt-3 border-t border-white/10">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setForm(entryToForm(detail));
+                    setDetail(null);
+                  }}
+                  className="ui-secondary min-h-9 px-4 text-xs"
                 >
-                  <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                    <h3 className="text-lg font-extrabold text-white">
+                  <Pencil size={14} />
+                  <span>Изменить</span>
+                </button>
+                {detail.id < 9000 && (
+                  <button
+                    type="button"
+                    onClick={() => removeEntry(detail.id)}
+                    className="flex items-center gap-1.5 px-4 py-2 rounded-full bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/30 text-xs font-bold text-rose-300"
+                  >
+                    <Trash2 size={14} />
+                    <span>Удалить</span>
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+        </Modal>
+      )}
+
+      {form && (
+        <Modal
+          label={form.id === null ? 'Новая запись Бестиария' : 'Редактировать запись'}
+          onClose={() => setForm(null)}
+          className="z-[200] bg-black/80 backdrop-blur-md flex items-center justify-center p-4"
+        >
+          <div className="glass-panel w-full max-w-2xl p-6 sm:p-7 max-h-[88vh] overflow-y-auto space-y-4 animate-scale-in">
+            <div className="flex items-center justify-between pb-3 border-b border-white/10">
+              <h3 className="text-lg font-bold text-ivory">
                       {form.id === null ? 'Новая запись Бестиария' : 'Редактировать запись'}
                     </h3>
                     <button
                       type="button"
                       onClick={() => setForm(null)}
-                      className="p-2 rounded-xl bg-white/5 text-gray-400 hover:text-white"
+                      aria-label="Закрыть редактор"
+                      className="p-2 rounded-xl bg-white/5 text-gray-400 hover:text-ivory focus-ring"
                     >
                       <X size={18} />
                     </button>
@@ -285,7 +276,7 @@ export function BestiaryDialogs({
                     <button
                       type="button"
                       onClick={() => setForm(null)}
-                      className="px-4 py-2 rounded-xl bg-white/5 text-xs font-bold text-gray-300"
+                      className="ui-secondary min-h-9 px-4 text-xs"
                     >
                       Отмена
                     </button>
@@ -293,17 +284,14 @@ export function BestiaryDialogs({
                       type="button"
                       onClick={saveForm}
                       disabled={busy}
-                      className="px-5 py-2 rounded-xl bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b] text-xs font-extrabold"
+                      className="ui-primary min-h-9 px-5 text-xs"
                     >
                       {busy ? 'Сохранение...' : 'Сохранить'}
                     </button>
                   </div>
-                </motion.div>
-              </div>
-            )}
-          </AnimatePresence>,
-          document.body,
-        )}
+          </div>
+        </Modal>
+      )}
     </>
   );
 }

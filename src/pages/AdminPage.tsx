@@ -30,7 +30,7 @@ import { CharacterEditorTab } from '../components/admin/CharacterEditorTab';
 
 export const AdminPage = () => {
   useDocumentMeta({
-    title: 'Root-Терминал Администратора — Stellar Wiki',
+    title: 'Root-Терминал Администратора',
     description:
       'Панель управления Stellar Wiki: редактор плиток Главной страницы, позиционирование артов, мета T0–T3, оружие, Эхо и команды.',
   });
@@ -97,18 +97,13 @@ export const AdminPage = () => {
 
       {/* ==================== ШАПКА КОМАНДНОГО ЦЕНТРА АДМИНА ==================== */}
       <div className="glass-panel relative overflow-hidden p-6 sm:p-8">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-amber-500/15 blur-3xl"
-        />
-
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full liquid-pill text-amber-300 text-[11px] font-black uppercase tracking-widest mb-2.5">
+            <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e0b892] mb-2">
               <ShieldCheck size={14} />
-              <span>SOLARIS-3 ROOT TERMINAL · LIQUID GLASS EDITION</span>
+              <span>SOLARIS-3 ROOT TERMINAL · OBSIDIAN GLASS</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight">
+            <h1 className="ui-title">
               Панель управления Stellar Wiki
             </h1>
             <p className="text-gray-300 text-sm mt-1">
@@ -117,27 +112,27 @@ export const AdminPage = () => {
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
-            <div className="p-3.5 rounded-2xl liquid-pill text-center min-w-[115px]">
-              <span className="text-[10px] font-bold uppercase text-gray-300 block">
+            <div className="p-3.5 rounded-2xl border border-glass-border bg-bg-secondary/90 text-center min-w-[115px]">
+              <span className="ui-label uppercase block">
                 Плиток Главной
               </span>
-              <strong className="text-2xl font-black text-amber-300 tabular-nums mt-0.5 block">
+              <strong className="text-2xl font-bold text-ivory tabular-nums mt-0.5 block">
                 {homeTiles.length}
               </strong>
             </div>
-            <div className="p-3.5 rounded-2xl liquid-pill text-center min-w-[115px]">
-              <span className="text-[10px] font-bold uppercase text-gray-300 block">
+            <div className="p-3.5 rounded-2xl border border-glass-border bg-bg-secondary/90 text-center min-w-[115px]">
+              <span className="ui-label uppercase block">
                 Резонаторов
               </span>
-              <strong className="text-2xl font-black text-white tabular-nums mt-0.5 block">
+              <strong className="text-2xl font-bold text-ivory tabular-nums mt-0.5 block">
                 {CHARACTERS.length}
               </strong>
             </div>
-            <div className="p-3.5 rounded-2xl liquid-pill text-center min-w-[115px]">
-              <span className="text-[10px] font-bold uppercase text-gray-300 block">
+            <div className="p-3.5 rounded-2xl border border-glass-border bg-bg-secondary/90 text-center min-w-[115px]">
+              <span className="ui-label uppercase block">
                 Правок героев
               </span>
-              <strong className="text-2xl font-black text-purple-300 tabular-nums mt-0.5 block">
+              <strong className="text-2xl font-bold text-[#e0b892] tabular-nums mt-0.5 block">
                 {
                   new Set([
                     ...Object.keys(localOverridesMap),
@@ -146,11 +141,11 @@ export const AdminPage = () => {
                 }
               </strong>
             </div>
-            <div className="p-3.5 rounded-2xl liquid-pill text-center min-w-[115px]">
-              <span className="text-[10px] font-bold uppercase text-gray-300 block">
+            <div className="p-3.5 rounded-2xl border border-glass-border bg-bg-secondary/90 text-center min-w-[115px]">
+              <span className="ui-label uppercase block">
                 В Бестиарии
               </span>
-              <strong className="text-2xl font-black text-emerald-300 tabular-nums mt-0.5 block">
+              <strong className="text-2xl font-bold text-emerald-300 tabular-nums mt-0.5 block">
                 {allBestiaryMerged.length}
               </strong>
             </div>
@@ -161,9 +156,9 @@ export const AdminPage = () => {
           {(
             [
               { id: 'home-tiles', label: 'Главная (Плитки)', icon: LayoutGrid },
-              { id: 'edit-char', label: 'Конструктор героев (61+)', icon: Sliders },
+              { id: 'edit-char', label: `Конструктор героев (${CHARACTERS.length})`, icon: Sliders },
               { id: 'create-char', label: '+ Создать персонажа', icon: UserPlus },
-              { id: 'bestiary', label: 'Бестиарий (163+)', icon: Archive },
+              { id: 'bestiary', label: `Бестиарий (${allBestiaryMerged.length})`, icon: Archive },
               { id: 'cms', label: 'Новости и Гайды', icon: Newspaper },
               { id: 'database', label: 'База и Бэкап', icon: Database },
             ] as const
@@ -174,11 +169,12 @@ export const AdminPage = () => {
               <button
                 key={tab.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setMainTab(tab.id)}
-                className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer ${
+                className={`flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-colors cursor-pointer focus-ring ${
                   active
-                    ? 'bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b] shadow-lg'
-                    : 'liquid-pill text-gray-200 hover:text-white'
+                    ? 'bg-ivory text-bg'
+                    : 'liquid-pill text-gray-300 hover:text-ivory'
                 }`}
               >
                 <Icon size={16} />
@@ -227,7 +223,9 @@ export const AdminPage = () => {
           serverEdits={serverEdits}
           newsList={cms.newsList}
           guidesList={cms.guidesList}
-          handleSync163Materials={bestiary.handleSync163Materials}
+          builtinCount={bestiary.counts.builtinCount}
+          pendingBuiltinCount={bestiary.counts.pendingBuiltinCount}
+          handleSyncBuiltinMaterials={bestiary.handleSyncBuiltinMaterials}
         />
       )}
     </div>

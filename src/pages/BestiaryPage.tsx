@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import {
-  Plus, Search, X, Archive, AlertCircle, RefreshCw, ArrowLeft, Sparkles, CloudUpload, CheckCircle2, Filter,
+  Plus, Search, X, AlertCircle, RefreshCw, ArrowLeft, Sparkles, CloudUpload, CheckCircle2, Filter,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useBestiaryCatalog } from '../hooks/useBestiaryCatalog';
@@ -10,7 +10,8 @@ import { BestiaryDialogs } from '../components/bestiary/BestiaryDialogs';
 import { CATEGORY_META } from '../components/bestiary/categoryMeta';
 import { EMPTY_FORM, type FormState } from '../components/bestiary/entryForm';
 import { apiCreateBestiary, apiUpdateBestiary, apiDeleteBestiary, type BestiaryEntry } from '../utils/api';
-import { BUILTIN_MATERIALS } from '../data/materialsCatalog';
+import { getBestiaryCounts } from '../utils/bestiaryCounts';
+import { PageHeader } from '../components/ui/PageHeader';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 const MATERIAL_SUBCATEGORIES = [
@@ -25,11 +26,12 @@ const MATERIAL_SUBCATEGORIES = [
 
 export const BestiaryPage = () => {
   const {
-    pathname, serverEntries, loading, error, reload, shelves, materialCount, activeCategory, selectCategory,
-    unavailable, total, filteredEntries, subFilter, setSubFilter, rarityFilter, setRarityFilter, search, setSearch,
+    pathname, serverEntries, loading, error, reload, shelves, materialCount, builtinCount, pendingBuiltinCount,
+    activeCategory, selectCategory, unavailable, total, filteredEntries, subFilter, setSubFilter, rarityFilter,
+    setRarityFilter, search, setSearch,
   } = useBestiaryCatalog();
   useDocumentMeta({
-    title: 'Бестиарий и Архив Материалов — Stellar Wiki',
+    title: 'Бестиарий и Архив Материалов',
     description: `Материалы (${materialCount}), оружие, Эхо и враги Wuthering Waves.`,
     path: pathname,
   });
@@ -55,14 +57,8 @@ export const BestiaryPage = () => {
     setBusy(true);
     setSyncStatus('Синхронизация встроенных материалов с базой Supabase…');
     try {
-      const existingNames = new Set(
-        serverEntries
-          .filter((e) => e.category === 'Материалы')
-          .map((e) => e.name.toLowerCase()),
-      );
-      const toUpload = BUILTIN_MATERIALS.filter(
-        (m) => !existingNames.has(m.name.toLowerCase()),
-      );
+      const { pendingBuiltinMaterials } = getBestiaryCounts(serverEntries);
+      const toUpload = pendingBuiltinMaterials;
 
       let uploaded = 0;
       for (const m of toUpload) {
@@ -159,10 +155,10 @@ export const BestiaryPage = () => {
       `}</style>
 
       {/* ==================== ШАПКА БЕСТИАРИЯ ==================== */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.2em] text-accent-light mb-1">
-            <Sparkles size={13} />
+      <div className="glass-panel p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="min-w-0 space-y-1.5">
+          <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e0b892]">
+            <Sparkles size={13} aria-hidden="true" />
             <span>БАЗА ДАННЫХ СОЛАРИС-3 · ПАТЧ 3.7</span>
             {loading && <RefreshCw size={12} className="animate-spin text-accent-light ml-1" />}
           </div>
@@ -174,22 +170,24 @@ export const BestiaryPage = () => {
                   selectCategory(null);
                   setRarityFilter('all');
                 }}
-                className="p-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 text-ivory transition-all"
+                className="p-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-glass-border text-ivory transition-colors focus-ring shrink-0"
+                aria-label="Вернуться ко всем полкам"
                 title="Вернуться ко всем полкам"
               >
                 <ArrowLeft size={18} />
               </button>
             )}
-            <h1 className="text-3xl sm:text-4xl font-black text-white flex items-center gap-3">
-              <Archive size={28} className="text-accent-light" />
-              <span>{activeCategory ? `Архив: ${activeCategory}` : 'Бестиарий Соларис-3'}</span>
-            </h1>
+            <div className="min-w-0">
+              <PageHeader
+                title={activeCategory ? `Архив: ${activeCategory}` : 'Бестиарий Соларис-3'}
+                description={
+                  activeCategory
+                    ? CATEGORY_META.get(activeCategory)?.subtitle ?? `Все записи категории «${activeCategory}»`
+                    : `Материалы (${materialCount}), оружие, Эхо и враги Wuthering Waves`
+                }
+              />
+            </div>
           </div>
-          <p className="text-gray-400 text-sm mt-1">
-            {activeCategory
-              ? CATEGORY_META.get(activeCategory)?.subtitle ?? `Все записи категории «${activeCategory}»`
-              : `Материалы (${materialCount}), оружие, Эхо и враги Wuthering Waves`}
-          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -199,10 +197,14 @@ export const BestiaryPage = () => {
                 type="button"
                 onClick={syncMaterialsToSupabase}
                 disabled={busy}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-bold text-ivory transition-all focus-ring disabled:opacity-50"
+                className="ui-secondary text-xs disabled:opacity-50"
               >
-                <CloudUpload size={15} className="text-accent-light" />
-                <span>Синхронизировать базовый набор ({BUILTIN_MATERIALS.length})</span>
+                <CloudUpload size={15} className="text-[#e0b892]" />
+                <span>
+                  {pendingBuiltinCount > 0
+                    ? `Синхронизировать базу (${pendingBuiltinCount} из ${builtinCount})`
+                    : `Базовый набор (${builtinCount})`}
+                </span>
               </button>
 
               <button
@@ -215,7 +217,7 @@ export const BestiaryPage = () => {
                   });
                   setMsg(null);
                 }}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b] text-xs sm:text-sm font-extrabold hover:brightness-105 transition-all focus-ring"
+                className="ui-primary text-xs sm:text-sm"
               >
                 <Plus size={16} />
                 <span>Добавить запись</span>
@@ -277,10 +279,10 @@ export const BestiaryPage = () => {
             <button
               type="button"
               onClick={() => selectCategory(null)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-extrabold border transition-all ${
+              className={`px-3.5 py-2 rounded-full text-xs font-bold border transition-colors focus-ring ${
                 activeCategory === null
-                  ? 'bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b] border-transparent shadow'
-                  : 'bg-white/[0.04] border-white/10 text-gray-300 hover:text-white'
+                  ? 'bg-ivory text-bg border-transparent'
+                  : 'bg-white/[0.04] border-glass-border text-gray-300 hover:text-ivory'
               }`}
             >
               Все полки · {total}
@@ -291,10 +293,10 @@ export const BestiaryPage = () => {
                 key={sh.category}
                 type="button"
                 onClick={() => selectCategory(sh.category)}
-                className={`px-3.5 py-2 rounded-xl text-xs font-extrabold border transition-all ${
+                className={`px-3.5 py-2 rounded-full text-xs font-bold border transition-colors focus-ring ${
                   activeCategory === sh.category
-                    ? 'bg-accent/25 border-accent text-accent-light shadow-glow-sm'
-                    : 'bg-white/[0.04] border-white/10 text-gray-300 hover:text-white'
+                    ? 'bg-ivory text-bg border-transparent'
+                    : 'bg-white/[0.04] border-glass-border text-gray-300 hover:text-ivory'
                 }`}
               >
                 {sh.category} · {sh.count || '…'}
@@ -312,10 +314,10 @@ export const BestiaryPage = () => {
                     key={sub}
                     type="button"
                     onClick={() => setSubFilter(sub)}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-bold border transition-all ${
+                    className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors focus-ring ${
                       subFilter === sub
-                        ? 'bg-amber-500/20 border-amber-400/60 text-amber-200'
-                        : 'bg-white/[0.03] border-white/10 text-gray-400 hover:text-white'
+                        ? 'bg-white/[0.12] border-[rgb(var(--rim)/50%)] text-ivory'
+                        : 'bg-white/[0.03] border-glass-border text-gray-400 hover:text-ivory'
                     }`}
                   >
                     {sub === 'all' ? `Все типы материалов (${materialCount})` : sub}
@@ -335,10 +337,10 @@ export const BestiaryPage = () => {
                   key={String(r)}
                   type="button"
                   onClick={() => setRarityFilter(r)}
-                  className={`px-2.5 py-1 rounded-lg text-xs font-extrabold border transition-all ${
+                  className={`px-2.5 py-1 rounded-full text-xs font-bold border transition-colors focus-ring ${
                     rarityFilter === r
-                      ? 'bg-accent/25 border-accent text-accent-light'
-                      : 'bg-white/[0.03] border-white/10 text-gray-400 hover:text-white'
+                      ? 'bg-ivory text-bg border-transparent'
+                      : 'bg-white/[0.03] border-glass-border text-gray-400 hover:text-ivory'
                   }`}
                 >
                   {r === 'all' ? 'Все ★' : `${r}★`}

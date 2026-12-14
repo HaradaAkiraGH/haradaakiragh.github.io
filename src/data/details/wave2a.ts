@@ -27,7 +27,7 @@ export const WAVE2A: Record<string, Partial<Character>> = {
       { members: ['cartethyia', 'yinlin', 'verina'], synergy: 'Электро-резонанс энергии ускоряет ульту каждый цикл.', role: 'Cartethyia — Main DPS' },
     ],
     materials: [
-      { type: 'Ascension', items: [{ name: 'Ядро Аэро', quantity: 46, location: 'Элиты Aero' }, { name: 'Перо рассветного грифа', quantity: 60, location: 'Рината, скальные плато' }] },
+      { type: 'Ascension', items: [{ name: 'Ядро Аэро', quantity: 46, location: 'Элиты Aero' }, { name: 'Перо рассветного грифа', quantity: 60, location: 'Ринасцита, скальные плато' }] },
       { type: 'Forte', items: [{ name: 'Печать рыцарства', quantity: 8, location: 'Еженедельный босс' }] },
     ],
   },
@@ -83,7 +83,7 @@ export const WAVE2A: Record<string, Partial<Character>> = {
       { members: ['phrolova', 'yinlin', 'verina'], synergy: 'Yinlin закрывает простой между циклами офф-филд уроном.', role: 'Phrolova — Main DPS' },
     ],
     materials: [
-      { type: 'Ascension', items: [{ name: 'Ядро Хаоса', quantity: 46, location: 'Элиты Havoc' }, { name: 'Увядший лепесток', quantity: 60, location: 'Рината, цветочные поля' }] },
+      { type: 'Ascension', items: [{ name: 'Ядро Хаоса', quantity: 46, location: 'Элиты Havoc' }, { name: 'Увядший лепесток', quantity: 60, location: 'Ринасцита, цветочные поля' }] },
       { type: 'Forte', items: [{ name: 'Печать танца', quantity: 8, location: 'Еженедельный босс' }] },
     ],
   },
@@ -110,7 +110,7 @@ export const WAVE2A: Record<string, Partial<Character>> = {
       { members: ['camellya', 'cantarella', 'verina'], synergy: 'Camellya получает усиление Havoc в своё окно урона.', role: 'Cantarella — Sub DPS' },
     ],
     materials: [
-      { type: 'Ascension', items: [{ name: 'Ядро Хаоса', quantity: 46, location: 'Элиты Havoc' }, { name: 'Кукольная нить', quantity: 60, location: 'Рината, театральный квартал' }] },
+      { type: 'Ascension', items: [{ name: 'Ядро Хаоса', quantity: 46, location: 'Элиты Havoc' }, { name: 'Кукольная нить', quantity: 60, location: 'Ринасцита, театральный квартал' }] },
       { type: 'Forte', items: [{ name: 'Печать голоса', quantity: 8, location: 'Еженедельный босс' }] },
     ],
   },
@@ -136,7 +136,7 @@ export const WAVE2A: Record<string, Partial<Character>> = {
       { members: ['jiyan', 'roccia', 'verina'], synergy: 'Двойной Aero: Jiyan зачищает пачки, Roccia добирает одиночек.', role: 'Roccia — Sub DPS' },
     ],
     materials: [
-      { type: 'Ascension', items: [{ name: 'Ядро Аэро', quantity: 46, location: 'Элиты Aero' }, { name: 'Страница ветров', quantity: 60, location: 'Рината, библиотечные руины' }] },
+      { type: 'Ascension', items: [{ name: 'Ядро Аэро', quantity: 46, location: 'Элиты Aero' }, { name: 'Страница ветров', quantity: 60, location: 'Ринасцита, библиотечные руины' }] },
       { type: 'Forte', items: [{ name: 'Печать музы', quantity: 8, location: 'Еженедельный босс' }] },
     ],
   },
@@ -163,7 +163,7 @@ export const WAVE2A: Record<string, Partial<Character>> = {
       { members: ['carlotta', 'yinlin', 'verina'], synergy: 'Yinlin держит урон, пока Carlotta перезаряжается.', role: 'Carlotta — Main DPS' },
     ],
     materials: [
-      { type: 'Ascension', items: [{ name: 'Ядро Glacio', quantity: 46, location: 'Элиты Glacio' }, { name: 'Мерзлотный патрон', quantity: 60, location: 'Рината, ледяные шахты' }] },
+      { type: 'Ascension', items: [{ name: 'Ядро Glacio', quantity: 46, location: 'Элиты Glacio' }, { name: 'Мерзлотный патрон', quantity: 60, location: 'Ринасцита, ледяные шахты' }] },
       { type: 'Forte', items: [{ name: 'Печать прицела', quantity: 8, location: 'Еженедельный босс' }] },
     ],
   },
@@ -190,7 +190,7 @@ export const WAVE2A: Record<string, Partial<Character>> = {
       { members: ['phrolova', 'cantarella', 'shorekeeper'], synergy: 'Держит команду живой в длинных Havoc-ротациях.', role: 'Shorekeeper — Healer' },
     ],
     materials: [
-      { type: 'Ascension', items: [{ name: 'Ядро Спектро', quantity: 46, location: 'Элиты Spectro' }, { name: 'Жемчужина прилива', quantity: 60, location: 'Рината, побережье' }] },
+      { type: 'Ascension', items: [{ name: 'Ядро Спектро', quantity: 46, location: 'Элиты Spectro' }, { name: 'Жемчужина прилива', quantity: 60, location: 'Ринасцита, побережье' }] },
       { type: 'Forte', items: [{ name: 'Печать берега', quantity: 8, location: 'Еженедельный босс' }] },
     ],
   },

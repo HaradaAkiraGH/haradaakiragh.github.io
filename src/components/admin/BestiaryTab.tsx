@@ -6,13 +6,14 @@ import type { BestiaryModel } from '../../hooks/admin/useAdminBestiary';
 export function BestiaryTab({
   token,
   allBestiaryMerged,
+  counts,
   setBestiaryEntries,
   bestiarySearch,
   setBestiarySearch,
   newBestiaryItem,
   setNewBestiaryItem,
   handleAddBestiaryEntry,
-  handleSync163Materials,
+  handleSyncBuiltinMaterials,
   busy,
 }: BestiaryModel & { busy: boolean }) {
   return (
@@ -113,19 +114,23 @@ export function BestiaryTab({
           type="button"
           onClick={handleAddBestiaryEntry}
           disabled={busy}
-          className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b] text-xs font-black cursor-pointer disabled:opacity-50"
+          className="ui-primary w-full text-xs cursor-pointer disabled:opacity-50"
         >
           Добавить в Бестиарий
         </button>
 
         <button
           type="button"
-          onClick={handleSync163Materials}
+          onClick={handleSyncBuiltinMaterials}
           disabled={busy}
-          className="w-full py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-xs font-bold text-accent-light flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+          className="ui-secondary w-full text-xs cursor-pointer disabled:opacity-50"
         >
-          <CloudUpload size={15} />
-          <span>Выгрузить все 163 материала в Supabase</span>
+          <CloudUpload size={15} className="text-[#e0b892]" />
+          <span>
+            {counts.pendingBuiltinCount > 0
+              ? `Выгрузить базовые материалы (${counts.pendingBuiltinCount} из ${counts.builtinCount})`
+              : `Базовые материалы в Supabase (${counts.builtinCount})`}
+          </span>
         </button>
       </div>
 

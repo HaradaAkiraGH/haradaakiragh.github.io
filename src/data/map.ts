@@ -11,8 +11,8 @@ export const MAP_MARKERS: MapMarker[] = [
   { id: 'm6', type: 'viewpoint', position: [0.2, 3.0], name: 'Точка обзора: башня Цзиньчжоу', description: 'Открой вид на регион.', region: 'Huanglong' },
   { id: 'm7', type: 'chest', position: [2.4, -2.4], name: 'Сундук руин', description: 'Спрятан под обломками моста.', region: 'Huanglong' },
   { id: 'm8', type: 'puzzle', position: [-1.4, 2.6], name: 'Печати храма', description: 'Собери три печати в храме.', region: 'Huanglong' },
-  { id: 'm9', type: 'chest', position: [0.5, -0.5], name: 'Сундук Ринаты', description: 'Первый сундук нового региона.', region: 'Rinata' },
-  { id: 'm10', type: 'boss', position: [-2, -2], name: 'Lament', description: 'Босс региона Рината.', respawn: '24 часа', region: 'Rinata' },
-  { id: 'm11', type: 'resource', position: [1, 1], name: 'Роща серебристых цветов', description: 'Ресурс для вознесения персонажей Ринаты.', region: 'Rinata' },
-  { id: 'm12', type: 'viewpoint', position: [2, 2], name: 'Точка обзора: берег Ринаты', description: 'Открой вид на новый регион.', region: 'Rinata' },
+  { id: 'm9', type: 'chest', position: [0.5, -0.5], name: 'Сундук Ринасциты', description: 'Первый сундук нового региона.', region: 'Rinata' },
+  { id: 'm10', type: 'boss', position: [-2, -2], name: 'Lament', description: 'Босс региона Ринасцита.', respawn: '24 часа', region: 'Rinata' },
+  { id: 'm11', type: 'resource', position: [1, 1], name: 'Роща серебристых цветов', description: 'Ресурс для вознесения персонажей Ринасциты.', region: 'Rinata' },
+  { id: 'm12', type: 'viewpoint', position: [2, 2], name: 'Точка обзора: берег Ринасциты', description: 'Открой вид на новый регион.', region: 'Rinata' },
 ];

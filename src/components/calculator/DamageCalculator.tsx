@@ -107,17 +107,17 @@ export function DamageCalculator() {
         </label>
       </div>
 
-      <div className="glass-panel p-6 space-y-4 solaris-crest">
-        <h4 className="text-base font-extrabold text-white flex items-center gap-2">
+      <div className="glass-panel p-6 space-y-4">
+        <h4 className="text-base font-bold text-ivory flex items-center gap-2">
           <CheckCircle2 size={17} className="text-emerald-400" />
           <span>Расчёт по боссу 90 ур.</span>
         </h4>
 
-        <div className="p-4 rounded-2xl bg-amber-500/15 border border-amber-400/40 text-center">
-          <span className="text-[11px] uppercase font-bold text-amber-200 block">
+        <div className="p-4 rounded-2xl border border-[rgb(var(--rim)/30%)] bg-bg-elevated text-center">
+          <span className="ui-label uppercase block">
             Критический удар
           </span>
-          <strong className="text-3xl font-black text-amber-300 tabular-nums mt-1 block">
+          <strong className="text-3xl font-bold text-ivory tabular-nums mt-1 block">
             {damageResult.critHit.toLocaleString('ru-RU')}
           </strong>
         </div>

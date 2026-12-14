@@ -113,7 +113,7 @@ const DraggableArtSlot = ({
           <button
             type="button"
             onClick={() => fileRef.current?.click()}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b] text-[11px] font-extrabold shrink-0 cursor-pointer"
+            className="ui-primary min-h-8 px-3 text-[11px] shrink-0 cursor-pointer"
           >
             <Upload size={11} />
             <span>Файл</span>
@@ -161,7 +161,7 @@ const DraggableArtSlot = ({
             max={100}
             value={pos.x}
             onChange={(e) => onChangePos({ ...pos, x: Number(e.target.value) })}
-            className="flex-1 accent-[#caa07d] cursor-pointer"
+            className="flex-1"
           />
           <span className="font-mono text-ivory w-9 text-right">{pos.x}%</span>
         </div>
@@ -174,7 +174,7 @@ const DraggableArtSlot = ({
             max={100}
             value={pos.y}
             onChange={(e) => onChangePos({ ...pos, y: Number(e.target.value) })}
-            className="flex-1 accent-[#caa07d] cursor-pointer"
+            className="flex-1"
           />
           <span className="font-mono text-ivory w-9 text-right">{pos.y}%</span>
         </div>
@@ -189,7 +189,7 @@ const DraggableArtSlot = ({
             onChange={(e) =>
               onChangePos({ ...pos, scale: Number(e.target.value) })
             }
-            className="flex-1 accent-[#caa07d] cursor-pointer"
+            className="flex-1"
           />
           <span className="font-mono text-amber-300 w-9 text-right">
             {pos.scale}%

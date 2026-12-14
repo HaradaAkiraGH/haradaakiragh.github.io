@@ -9,6 +9,6 @@ export const GameCRS: any = {
 
 // Границы Хуанлуна в тайлах 12-го зума
 export const huanglongBounds: [[number, number], [number, number]] = [
-  [-6, -6],
-  [6, 6],
+  [-5, -5],
+  [5, 5],
 ];

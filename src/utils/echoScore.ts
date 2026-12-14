@@ -38,6 +38,44 @@ export interface SavedEchoItem {
   grade: string;
 }
 
+export const MAIN_STATS_BY_COST: Record<4 | 3 | 1, readonly string[]> = {
+  4: [
+    'Crit DMG 44%',
+    'Crit Rate 22%',
+    'ATK 33%',
+    'HP 33%',
+    'DEF 41.8%',
+    'Healing Bonus 26.4%',
+  ],
+  3: [
+    'Element DMG 30%',
+    'Energy Regen 32%',
+    'ATK 30%',
+    'HP 30%',
+    'DEF 38%',
+  ],
+  1: [
+    'ATK 18%',
+    'HP 22.8%',
+    'DEF 22.8%',
+  ],
+};
+
+export function pickMainStatForCost(cost: 4 | 3 | 1, current: string, role?: string): string {
+  const options = MAIN_STATS_BY_COST[cost];
+  if (options.includes(current)) return current;
+  if (role === 'Healer') {
+    if (cost === 4) return 'Healing Bonus 26.4%';
+    if (cost === 3) return 'Energy Regen 32%';
+    return 'HP 22.8%';
+  }
+  if (role === 'Defender') {
+    if (cost === 3) return 'DEF 38%';
+    if (cost === 1) return 'DEF 22.8%';
+  }
+  return options[0];
+}
+
 export const DEFAULT_SLOTS: SubstatSlot[] = [
   { statId: 'cr', value: 8.7 },
   { statId: 'cd', value: 17.4 },

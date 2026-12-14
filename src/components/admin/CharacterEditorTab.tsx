@@ -92,9 +92,9 @@ export function CharacterEditorTab(props: EditorModel & { busy: boolean }) {
                 key={c.id}
                 type="button"
                 onClick={() => setSelectedCharId(c.id)}
-                className={`w-full flex items-center gap-2.5 p-2 rounded-xl text-left transition-all cursor-pointer ${
+                className={`w-full flex items-center gap-2.5 p-2 rounded-xl text-left transition-colors cursor-pointer ${
                   isSelected
-                    ? 'bg-accent/25 text-white shadow-glow-sm'
+                    ? 'bg-ivory text-bg'
                     : 'hover:bg-white/[0.05] text-gray-300'
                 }`}
               >
@@ -174,7 +174,7 @@ export function CharacterEditorTab(props: EditorModel & { busy: boolean }) {
               type="button"
               onClick={handleSaveEditedCharacter}
               disabled={busy}
-              className="flex items-center gap-2 px-5 py-2 rounded-xl bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b] text-xs font-black shadow-lg hover:brightness-105 cursor-pointer disabled:opacity-50"
+              className="ui-primary min-h-9 px-5 text-xs cursor-pointer disabled:opacity-50"
             >
               <Save size={15} />
               <span>{busy ? 'Сохранение...' : 'Сохранить изменения'}</span>
@@ -201,10 +201,10 @@ export function CharacterEditorTab(props: EditorModel & { busy: boolean }) {
                 }
                 setEditorSubTab(st.id);
               }}
-              className={`px-3.5 py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer ${
+              className={`px-3.5 py-2 rounded-full text-xs font-bold transition-colors cursor-pointer ${
                 editorSubTab === st.id
-                  ? 'bg-accent/25 text-accent-light border border-accent/50'
-                  : 'bg-white/[0.04] text-gray-400 hover:text-white'
+                  ? 'bg-ivory text-bg'
+                  : 'bg-white/[0.04] border border-glass-border text-gray-400 hover:text-ivory'
               }`}
             >
               {st.label}

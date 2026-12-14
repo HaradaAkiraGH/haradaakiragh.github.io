@@ -22,13 +22,13 @@ export const NotFoundPage = () => {
       <div className="flex gap-3 mt-6">
         <Link
           to="/characters"
-          className="flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-accent to-accent-light text-bg [text-shadow:none] font-bold text-sm hover:shadow-glow transition-all focus-ring"
+          className="ui-primary [text-shadow:none] text-sm"
         >
           <Users size={16} /> К персонажам
         </Link>
         <Link
           to="/home"
-          className="flex items-center gap-2 px-5 py-3 rounded-xl bg-glass border border-glass-border text-ivory text-sm font-semibold hover:border-accent/40 transition-colors focus-ring"
+          className="ui-secondary text-sm"
         >
           <Home size={16} /> На главную
         </Link>

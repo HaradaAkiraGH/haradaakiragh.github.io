@@ -7,6 +7,9 @@ const sources = {
   Rinata: 'map-rinascita/rc1',
 };
 
+const EMPTY_TILE =
+  'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
 type Props = {
   region: keyof typeof sources;
   bounds: L.LatLngBoundsExpression;
@@ -22,6 +25,9 @@ export function TilesLayer({ region, bounds, onError }: Props) {
         return `https://game-cdn.appsample.com/ww/${sources[region]}/${z}/tile-${x}_${-y - 1}.jpg`;
       }
     }
+    let loaded = 0;
+    let errors = 0;
+
     const layer = new GameTileLayer('', {
       minZoom: 8,
       maxZoom: 16,
@@ -29,13 +35,34 @@ export function TilesLayer({ region, bounds, onError }: Props) {
       maxNativeZoom: 12,
       noWrap: true,
       bounds,
+      errorTileUrl: EMPTY_TILE,
       attribution: 'AppSample',
     });
-    const fail = () => onError(true);
-    layer.on('tileerror', fail);
+
+    const handleLoadTile = () => {
+      loaded += 1;
+      onError(false);
+    };
+    const handleTileError = () => {
+      errors += 1;
+      if (loaded === 0 && errors >= 4) {
+        onError(true);
+      }
+    };
+    const handleAllLoaded = () => {
+      if (loaded === 0 && errors > 0) {
+        onError(true);
+      }
+    };
+
+    layer.on('tileload', handleLoadTile);
+    layer.on('tileerror', handleTileError);
+    layer.on('load', handleAllLoaded);
     layer.addTo(map);
     return () => {
-      layer.off('tileerror', fail);
+      layer.off('tileload', handleLoadTile);
+      layer.off('tileerror', handleTileError);
+      layer.off('load', handleAllLoaded);
       layer.remove();
     };
   }, [map, region, bounds, onError]);

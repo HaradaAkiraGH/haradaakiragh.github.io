@@ -4,8 +4,6 @@
 import { useMemo, useState } from 'react';
 import {
   Calculator,
-  Sparkles,
-  Swords,
   Plus,
   Trash2,
   RotateCcw,
@@ -15,8 +13,18 @@ import { CHARACTERS, getCharacterById } from '../data/characters';
 import { ImagePlaceholder } from '../components/ui/ImagePlaceholder';
 import { useLocalStorage } from '../hooks/useLocalStorage';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
+import { SegmentedTabs } from '../components/ui/SegmentedTabs';
+import { PageHeader } from '../components/ui/PageHeader';
 import { DamageCalculator } from '../components/calculator/DamageCalculator';
-import { scoreEcho, DEFAULT_SLOTS, SUBSTATS, type SavedEchoItem, type SubstatSlot } from '../utils/echoScore';
+import {
+  scoreEcho,
+  DEFAULT_SLOTS,
+  MAIN_STATS_BY_COST,
+  pickMainStatForCost,
+  SUBSTATS,
+  type SavedEchoItem,
+  type SubstatSlot,
+} from '../utils/echoScore';
 
 export const CalculatorPage = () => {
   useDocumentMeta({
@@ -29,7 +37,7 @@ export const CalculatorPage = () => {
   // Состояние Echo Scorer
   const [selectedCharId, setSelectedCharId] = useState('camellya');
   const [echoCost, setEchoCost] = useState<4 | 3 | 1>(4);
-  const [mainStat, setMainStat] = useState('Crit DMG 44%');
+  const [mainStat, setMainStat] = useState<string>(MAIN_STATS_BY_COST[4][0]);
   const [slots, setSlots] = useState<SubstatSlot[]>(DEFAULT_SLOTS);
   const [savedEchoes, setSavedEchoes] = useLocalStorage<SavedEchoItem[]>('ww_saved_echoes_v1', []);
 
@@ -37,6 +45,14 @@ export const CalculatorPage = () => {
     () => getCharacterById(selectedCharId) ?? CHARACTERS[0],
     [selectedCharId],
   );
+
+  const validMainStats = MAIN_STATS_BY_COST[echoCost];
+  const resolvedMainStat = validMainStats.includes(mainStat) ? mainStat : validMainStats[0];
+
+  const handleCostChange = (cost: 4 | 3 | 1) => {
+    setEchoCost(cost);
+    setMainStat((prev) => pickMainStatForCost(cost, prev, selectedChar.role));
+  };
 
   const echoResult = useMemo(() => scoreEcho(slots, selectedChar.role), [slots, selectedChar.role]);
 
@@ -58,7 +74,7 @@ export const CalculatorPage = () => {
       id: `${Date.now()}`,
       charId: selectedChar.id,
       cost: echoCost,
-      mainStat,
+      mainStat: resolvedMainStat,
       score: echoResult.score,
       cv: echoResult.cv,
       grade: echoResult.grade,
@@ -71,44 +87,27 @@ export const CalculatorPage = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-5xl">
-      {/* Шапка и переключатель режимов */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-3xl font-bold text-ivory flex items-center gap-2.5">
-            <Calculator className="text-accent-light" /> Инженерный терминал: Оценщик Эхо и Урон
-          </h2>
-          <p className="text-gray-400 text-sm mt-1">
-            Проверь ценность выпавшего Эхо под конкретного резонатора или рассчитай пиковый урон
-          </p>
+    <div className="space-y-6 max-w-5xl pb-8">
+      <div className="glass-panel p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="space-y-1.5 min-w-0">
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-[#e0b892]">
+            <Calculator size={13} aria-hidden="true" /> Инженерный терминал
+          </span>
+          <PageHeader
+            title="Оценщик Эхо и урон"
+            description="Проверь ценность выпавшего Эхо под конкретного резонатора или рассчитай пиковый урон"
+          />
         </div>
 
-        <div className="flex gap-2 p-1 rounded-2xl bg-black/40 border border-white/10 shrink-0">
-          <button
-            type="button"
-            onClick={() => setActiveTab('scorer')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition-all ${
-              activeTab === 'scorer'
-                ? 'bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b]'
-                : 'text-gray-400 hover:text-white'
-            }`}
-          >
-            <Sparkles size={14} />
-            <span>Оценщик Эхо (Echo Scorer)</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('damage')}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-extrabold transition-all ${
-              activeTab === 'damage'
-                ? 'bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b]'
-                : 'text-gray-400 hover:text-white'
-            }`}
-          >
-            <Swords size={14} />
-            <span>Калькулятор урона</span>
-          </button>
-        </div>
+        <SegmentedTabs
+          label="Режим калькулятора"
+          value={activeTab}
+          onChange={setActiveTab}
+          options={[
+            { value: 'scorer', label: 'Оценщик Эхо' },
+            { value: 'damage', label: 'Расчёт урона' },
+          ]}
+        />
       </div>
 
       {/* ==================== ВКЛАДКА 1: ECHO SCORER ==================== */}
@@ -117,13 +116,13 @@ export const CalculatorPage = () => {
           {/* Левая панель ввода */}
           <div className="glass-panel p-5 sm:p-6 space-y-5">
             {/* Выбор персонажа и параметров куска Эхо */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <label className="block">
-                <span className="block text-xs font-bold text-gray-300 mb-1.5">Резонатор</span>
+            <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr),auto,minmax(0,1.15fr)] gap-4 items-end">
+              <label className="block min-w-0">
+                <span className="block ui-label uppercase mb-1.5">Резонатор</span>
                 <select
                   value={selectedCharId}
                   onChange={(e) => setSelectedCharId(e.target.value)}
-                  className="w-full bg-bg-secondary border border-glass-border rounded-xl px-3 py-2.5 text-sm text-ivory focus-ring"
+                  className="w-full h-11 bg-bg-secondary border border-glass-border rounded-xl px-3 text-sm text-ivory focus-ring truncate"
                 >
                   {CHARACTERS.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -133,40 +132,39 @@ export const CalculatorPage = () => {
                 </select>
               </label>
 
-              <label className="block">
-                <span className="block text-xs font-bold text-gray-300 mb-1.5">Cost Эхо</span>
-                <div className="grid grid-cols-3 gap-1.5">
+              <div className="block">
+                <span className="block ui-label uppercase mb-1.5">Cost Эхо</span>
+                <div role="group" aria-label="Cost Эхо" className="grid grid-cols-3 gap-1.5 h-11 p-1 rounded-xl border border-glass-border bg-bg-secondary">
                   {([4, 3, 1] as const).map((cost) => (
                     <button
                       key={cost}
                       type="button"
-                      onClick={() => setEchoCost(cost)}
-                      className={`py-2 rounded-xl text-xs font-extrabold border transition-all ${
+                      aria-pressed={echoCost === cost}
+                      onClick={() => handleCostChange(cost)}
+                      className={`px-3 rounded-lg text-xs font-bold transition-colors focus-ring whitespace-nowrap ${
                         echoCost === cost
-                          ? 'bg-accent/25 border-accent text-accent-light'
-                          : 'bg-white/[0.04] border-white/10 text-gray-400 hover:text-white'
+                          ? 'bg-ivory text-bg'
+                          : 'text-gray-400 hover:text-ivory'
                       }`}
                     >
                       Cost {cost}
                     </button>
                   ))}
                 </div>
-              </label>
+              </div>
 
-              <label className="block">
-                <span className="block text-xs font-bold text-gray-300 mb-1.5">Основной стат</span>
+              <label className="block min-w-0">
+                <span className="block ui-label uppercase mb-1.5">Основной стат</span>
                 <select
-                  value={mainStat}
+                  value={resolvedMainStat}
                   onChange={(e) => setMainStat(e.target.value)}
-                  className="w-full bg-bg-secondary border border-glass-border rounded-xl px-3 py-2.5 text-sm text-ivory focus-ring"
+                  className="w-full h-11 bg-bg-secondary border border-glass-border rounded-xl px-3 text-sm text-ivory focus-ring"
                 >
-                  <option value="Crit Rate 22%">Crit Rate 22%</option>
-                  <option value="Crit DMG 44%">Crit DMG 44%</option>
-                  <option value="Element DMG 30%">Element DMG 30%</option>
-                  <option value="Energy Regen 32%">Energy Regen 32%</option>
-                  <option value="ATK 30% / 18%">ATK% (30% / 18%)</option>
-                  <option value="Healing Bonus 26%">Healing Bonus 26%</option>
-                  <option value="HP% / DEF%">HP% / DEF%</option>
+                  {validMainStats.map((stat) => (
+                    <option key={stat} value={stat}>
+                      {stat}
+                    </option>
+                  ))}
                 </select>
               </label>
             </div>
@@ -228,7 +226,7 @@ export const CalculatorPage = () => {
 
           {/* Правая колонка: Итоговый вердикт и сохранённые Эхо */}
           <div className="space-y-4">
-            <div className="glass-panel p-6 text-center space-y-4 solaris-crest">
+            <div className="glass-panel p-6 text-center space-y-4">
               <div className="flex items-center justify-center gap-3">
                 <ImagePlaceholder
                   id={selectedChar.id}
@@ -272,7 +270,7 @@ export const CalculatorPage = () => {
               <button
                 type="button"
                 onClick={saveCurrentEcho}
-                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b] text-xs font-extrabold flex items-center justify-center gap-2 hover:brightness-105 transition-all"
+                className="ui-primary w-full"
               >
                 <Plus size={15} />
                 <span>Сохранить на полку Эхо</span>
@@ -303,13 +301,14 @@ export const CalculatorPage = () => {
                           </p>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          <span className="px-2 py-0.5 rounded bg-accent/20 text-accent-light font-black">
+                          <span className="px-2 py-0.5 rounded-md border border-glass-border bg-white/[0.06] text-ivory font-bold">
                             {item.grade} ({item.score})
                           </span>
                           <button
                             type="button"
+                            aria-label="Удалить сохранённое Эхо"
                             onClick={() => removeSavedEcho(item.id)}
-                            className="text-gray-500 hover:text-rose-400"
+                            className="p-1 rounded-lg text-gray-500 hover:text-rose-400 focus-ring"
                           >
                             <Trash2 size={13} />
                           </button>

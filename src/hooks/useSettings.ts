@@ -4,7 +4,7 @@ import { PaletteId } from '../utils/palette';
 
 export interface SiteSettings {
   reduceMotion: boolean;   // отключить все анимации и переходы
-  showMetaBadge: boolean;  // бейдж META S на карточках
+  showMetaBadge: boolean;  // бейдж тира T0–T3 на карточках
   palette: PaletteId;      // акцент-палитра интерфейса
 }
 

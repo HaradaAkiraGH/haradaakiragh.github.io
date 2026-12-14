@@ -28,19 +28,19 @@ export function BestiaryGrid({ activeCategory, search, shelves, filteredEntries,
             key={sh.category}
             type="button"
             onClick={() => selectCategory(sh.category)}
-            className={`group relative rounded-3xl overflow-hidden border border-white/10 bg-[#0b0d14] text-left transition-all duration-300 hover:-translate-y-1 shadow-[0_20px_55px_rgba(0,0,0,0.75)] ${meta.borderGlow} focus-ring`}
+            className="glass-panel-hover group relative overflow-hidden text-left focus-ring"
           >
             <div className="relative h-56 sm:h-64 w-full overflow-hidden">
               <img
                 src={meta.coverArt}
                 alt={sh.category}
-                className="w-full h-full object-cover object-center opacity-40 group-hover:scale-105 group-hover:opacity-55 transition-all duration-700"
+                className="w-full h-full object-cover object-center opacity-35 group-hover:scale-105 group-hover:opacity-50 transition-all duration-700"
                 draggable={false}
               />
               <div
                 className={`absolute inset-0 bg-gradient-to-br ${meta.bannerGrad} mix-blend-multiply`}
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0b0d14] via-[#0b0d14]/65 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/70 to-transparent" />
 
               <div className="absolute top-4 left-5 right-5 flex items-center justify-between gap-2">
                 <span
@@ -87,7 +87,7 @@ export function BestiaryGrid({ activeCategory, search, shelves, filteredEntries,
               </div>
             </div>
 
-            <div className="px-5 py-3.5 bg-[#0e1018] border-t border-white/[0.06] flex items-center justify-between text-xs">
+            <div className="px-5 py-3.5 bg-bg-secondary/90 border-t border-white/[0.08] flex items-center justify-between text-xs">
               <div className="flex items-center gap-3">
                 {sh.fives > 0 && (
                   <span className="text-amber-300 font-bold">5★: {sh.fives}</span>
@@ -97,7 +97,7 @@ export function BestiaryGrid({ activeCategory, search, shelves, filteredEntries,
                 )}
                 <span className="text-gray-400">Всего записей: {sh.count || '…'}</span>
               </div>
-              <span className="font-extrabold text-accent-light group-hover:translate-x-1 transition-transform">
+              <span className="font-semibold text-[#e0b892] group-hover:translate-x-1 transition-transform">
                 Открыть полку →
               </span>
             </div>
@@ -107,7 +107,7 @@ export function BestiaryGrid({ activeCategory, search, shelves, filteredEntries,
     </div>
   ) : (
     /* ==================== РЕЖИМ 2: СЕТКА ПРЕДМЕТОВ ==================== */
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3.5">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
       {filteredEntries.map((e) => {
         const subcat = e.props?.['Подкатегория'] || e.category;
         const usedBy = e.props?.['Персонажи'] || e.props?.['Источник'] || '';
@@ -117,13 +117,13 @@ export function BestiaryGrid({ activeCategory, search, shelves, filteredEntries,
             key={`${e.category}-${e.id}`}
             type="button"
             onClick={() => setDetail(e)}
-            className="group catalog-item p-4 text-left flex items-start gap-3.5 focus-ring"
+            className="group catalog-item p-4 text-left flex items-start gap-3.5 hover:border-[rgb(var(--rim)/40%)] focus-ring"
           >
             <BestiaryItemIcon entry={e} size="md" />
 
             <div className="flex-1 min-w-0">
               <div className="flex items-center justify-between gap-1.5">
-                <span className="text-[10px] font-extrabold uppercase tracking-wider text-accent-light truncate">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#e0b892] truncate">
                   {subcat}
                 </span>
                 {e.rarity !== null && (
@@ -133,7 +133,7 @@ export function BestiaryGrid({ activeCategory, search, shelves, filteredEntries,
                 )}
               </div>
 
-              <h3 className="font-extrabold text-sm text-white group-hover:text-accent-light transition-colors line-clamp-1 mt-0.5">
+              <h3 className="font-bold text-sm text-ivory group-hover:text-white transition-colors line-clamp-2 mt-0.5">
                 {e.name}
               </h3>
 

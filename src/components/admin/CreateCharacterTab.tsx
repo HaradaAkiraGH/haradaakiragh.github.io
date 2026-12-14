@@ -293,7 +293,7 @@ export function CreateCharacterTab({
             type="button"
             onClick={handleCreateNewCharacter}
             disabled={busy}
-            className="flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-[#caa07d] via-[#e5c5a8] to-[#f7ece6] text-[#09090b] text-sm font-black shadow-lg hover:brightness-105 transition-all disabled:opacity-50 cursor-pointer"
+            className="ui-primary text-sm disabled:opacity-50 cursor-pointer"
           >
             <UserPlus size={17} />
             <span>{busy ? 'Создание карточки...' : 'Создать карточку персонажа'}</span>

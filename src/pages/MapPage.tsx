@@ -10,6 +10,7 @@ import { Plus, Minus, Maximize, Crosshair, Copy, Check, SlidersHorizontal, X, Cl
 import { MAP_MARKERS } from '../data/map';
 import { MARKER_TYPES } from '../utils/constants';
 import { useLocalStorage } from '../hooks/useLocalStorage';
+import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { MapMarkerType } from '../data/types';
 import { huanglongBounds, GameCRS } from '../utils/mapCoordinates';
 import { TilesLayer } from '../components/map/TilesLayer';
@@ -23,7 +24,7 @@ interface RegionConfig {
 }
 const REGIONS: Record<'Huanglong' | 'Rinata', RegionConfig> = {
   Huanglong: { label: 'Хуанлон', bounds: huanglongBounds, center: [-0.5, -0.5] },
-  Rinata: { label: 'Рината', bounds: [[-6, -6], [6, 6]], center: [-0.5, -0.5] },
+  Rinata: { label: 'Ринасцита', bounds: huanglongBounds, center: [-0.5, -0.5] },
 };
 type RegionId = keyof typeof REGIONS;
 
@@ -50,7 +51,7 @@ const MapRefSetter = ({ onMap }: { onMap: (m: L.Map) => void }) => {
   return null;
 };
 const ZoomButtons = ({ map, region, editMode, setEditMode }: { map: L.Map | null; region: RegionId; editMode: boolean; setEditMode: (v: boolean) => void }) => {
-  const btn = 'w-9 h-9 rounded-lg bg-bg-secondary/90 border border-glass-border text-white hover:border-accent/50 flex items-center justify-center focus-ring';
+  const btn = 'w-9 h-9 rounded-xl bg-bg-secondary/95 border border-glass-border text-ivory hover:border-[rgb(var(--rim)/40%)] flex items-center justify-center transition-colors focus-ring';
   return (
     <div className="absolute top-3 right-3 z-[500] flex flex-col gap-2">
       <button className={btn} onClick={() => setEditMode(!editMode)} title="Режим расстановки: клик по карте даст координаты" aria-label="Режим расстановки маркеров">
@@ -75,6 +76,11 @@ const markerIcon = (type: MapMarkerType, isDone: boolean) =>
   });
 
 export const MapPage = () => {
+  useDocumentMeta({
+    title: 'Интерактивная карта Соларис-3',
+    description: 'Маркеры Хуанлона и Ринасциты: сундуки, мировые боссы, Эхо и ресурсы.',
+  });
+
   const [collected, setCollected] = useLocalStorage<string[]>('ww_map_collected', []);
   const [region, setRegion] = useState<RegionId>('Huanglong');
   const [activeTypes, setActiveTypes] = useState<MapMarkerType[]>(ALL_TYPES);
@@ -118,12 +124,12 @@ export const MapPage = () => {
           zoomSnap={0.25}
           crs={GameCRS}
           zoomControl={false}
-          className="w-full h-full absolute inset-0 z-0 !bg-[#161a23] [&_.leaflet-popup-content-wrapper]:bg-gray-900 [&_.leaflet-popup-tip]:bg-gray-900"
+          className="w-full h-full absolute inset-0 z-0 !bg-bg [&_.leaflet-popup-content-wrapper]:!bg-bg-secondary [&_.leaflet-popup-content-wrapper]:!border [&_.leaflet-popup-content-wrapper]:!border-glass-border [&_.leaflet-popup-content-wrapper]:!rounded-2xl [&_.leaflet-popup-tip]:!bg-bg-secondary"
         >
           <RegionController region={region} />
           <MapClickCatcher onPick={(lat, lng) => { if (editMode) setPicked([lat, lng]); }} />
           <MapRefSetter onMap={setMap} />
-          <TilesLayer key={attempt} region={region} bounds={REGIONS[region].bounds} onError={setFailed} />
+          <TilesLayer key={`${region}-${attempt}`} region={region} bounds={REGIONS[region].bounds} onError={setFailed} />
           {visible.map((m) => {
             const isDone = collected.includes(m.id);
             return (
@@ -141,8 +147,8 @@ export const MapPage = () => {
                     )}
                     <button
                       onClick={() => toggleCollected(m.id)}
-                      className={`w-full px-2 py-2 rounded-lg text-sm font-medium transition-colors ${
-                        isDone ? 'bg-gray-700 text-gray-300 hover:bg-gray-600' : 'bg-purple-600 text-white hover:bg-purple-500'
+                      className={`w-full px-3 py-2 rounded-full text-xs font-bold transition-colors ${
+                        isDone ? 'bg-white/10 text-gray-300 hover:bg-white/15' : 'bg-ivory text-bg hover:bg-white'
                       }`}
                     >
                       {isDone ? 'Собрано — нажать, чтобы снять' : 'Отметить собранным'}
@@ -154,9 +160,9 @@ export const MapPage = () => {
           })}
         </MapContainer>
         {failed && (
-          <div role="alert" className="absolute z-10 left-1/2 -translate-x-1/2 top-12 w-56 p-4 text-center text-sm rounded-xl border border-glass-border bg-gray-900 text-ivory">
+          <div role="alert" className="glass-panel absolute z-10 left-1/2 -translate-x-1/2 top-12 w-64 p-4 text-center text-sm text-ivory">
             Не удалось загрузить карту региона «{REGIONS[region].label}».
-            <button type="button" className="block mx-auto mt-2 py-2 px-4 rounded-lg bg-accent/20 focus-ring"
+            <button type="button" className="ui-secondary mx-auto mt-3 min-h-9 px-4 text-xs"
               onClick={() => { setFailed(false); setAttempt((n) => n + 1); }}>
               Повторить
             </button>
@@ -178,11 +184,13 @@ export const MapPage = () => {
             </button>
           </div>
           <div>
-            <p className="text-xs text-gray-500 uppercase font-semibold mb-2">Регион</p>
-            <div className="flex gap-2">
+            <p className="ui-label uppercase mb-2">Регион</p>
+            <div className="flex gap-1 p-1 rounded-xl border border-glass-border bg-bg-secondary">
               {(Object.keys(REGIONS) as RegionId[]).map((r) => (
                 <button
                   key={r}
+                  type="button"
+                  aria-pressed={region === r}
                   onClick={() => {
                     if (region !== r) {
                       setFailed(false);
@@ -191,8 +199,8 @@ export const MapPage = () => {
                     }
                     if (window.innerWidth < 1024) setHudOpen(false);
                   }}
-                  className={`flex-1 py-2 rounded-lg text-sm border transition-all focus-ring ${
-                    region === r ? 'bg-accent/20 border-accent/40 text-ivory shadow-glow-sm' : 'bg-glass border-glass-border text-gray-400 hover:text-ivory'
+                  className={`flex-1 py-2 rounded-lg text-xs font-bold transition-colors focus-ring ${
+                    region === r ? 'bg-ivory text-bg' : 'text-gray-400 hover:text-ivory'
                   }`}
                 >
                   {REGIONS[r].label}
@@ -224,7 +232,7 @@ export const MapPage = () => {
           <div className="mt-auto pt-4 border-t border-glass-border">
             <p className="text-sm text-gray-400 mb-2">Собрано в регионе: <span className="text-ivory font-semibold">{regionCollected}</span> / {regionMarkers.length}</p>
             <div className="h-2 rounded-full bg-bg-secondary overflow-hidden">
-              <div className="h-full bg-gradient-to-r from-accent to-accent-light transition-all duration-300" style={{ width: `${regionMarkers.length ? (regionCollected / regionMarkers.length) * 100 : 0}%` }} />
+              <div className="h-full bg-gradient-to-r from-[rgb(var(--rim))] to-ivory transition-all duration-300" style={{ width: `${regionMarkers.length ? (regionCollected / regionMarkers.length) * 100 : 0}%` }} />
             </div>
           </div>
         </div>

@@ -12,7 +12,7 @@ const QUICK_ROUTES = [
   { label: 'Каталог персонажей', path: '/characters', hint: 'Резонаторы и сборки' },
   { label: 'Бестиарий Соларис-3', path: '/bestiary', hint: 'оружие, эхо, враги' },
   { label: 'Трекер круток', path: '/pulls', hint: 'История и гарант' },
-  { label: 'Интерактивная карта', path: '/map', hint: 'Хуанлон и Рината' },
+  { label: 'Интерактивная карта', path: '/map', hint: 'Хуанлон и Ринасцита' },
   { label: 'Мета и тир-лист', path: '/meta', hint: 'Башня и Wastes' },
   { label: 'Калькулятор урона', path: '/calculator', hint: 'расчёт DPS цикла' },
 ];

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { apiGetBestiary, apiCreateBestiary, BestiaryEntry } from '../../utils/api';
-import { BUILTIN_MATERIALS, getBuiltinMaterialsAsEntries } from '../../data/materialsCatalog';
+import { getBestiaryCounts } from '../../utils/bestiaryCounts';
 import type { AdminActions } from './types';
 
 export function useAdminBestiary({ token, notify, setBusy }: AdminActions) {
@@ -21,10 +21,8 @@ export function useAdminBestiary({ token, notify, setBusy }: AdminActions) {
       .catch(() => {});
   }, []);
 
-  const allBestiaryMerged = useMemo(() => {
-    const builtin = getBuiltinMaterialsAsEntries();
-    return [...bestiaryEntries, ...builtin];
-  }, [bestiaryEntries]);
+  const counts = useMemo(() => getBestiaryCounts(bestiaryEntries), [bestiaryEntries]);
+  const allBestiaryMerged = counts.mergedEntries;
 
   const handleAddBestiaryEntry = async () => {
     if (!token || !newBestiaryItem.name.trim()) {
@@ -59,19 +57,12 @@ export function useAdminBestiary({ token, notify, setBusy }: AdminActions) {
     }
   };
 
-  const handleSync163Materials = async () => {
+  const handleSyncBuiltinMaterials = async () => {
     if (!token) return;
     setBusy(true);
     try {
-      const existingNames = new Set(
-        bestiaryEntries
-          .filter((e) => e.category === 'Материалы')
-          .map((e) => e.name.toLowerCase()),
-      );
-      const toUpload = BUILTIN_MATERIALS.filter(
-        (m) => !existingNames.has(m.name.toLowerCase()),
-      );
-      let count = 0;
+      const toUpload = counts.pendingBuiltinMaterials;
+      let uploaded = 0;
       for (const m of toUpload) {
         await apiCreateBestiary(token, {
           category: 'Материалы',
@@ -82,15 +73,15 @@ export function useAdminBestiary({ token, notify, setBusy }: AdminActions) {
           props: { Подкатегория: m.subcategory, ...m.props },
           tags: `${m.subcategory.toLowerCase()}, ${m.tags}`,
         });
-        count++;
+        uploaded++;
       }
       const r = await apiGetBestiary();
       setBestiaryEntries(r.entries ?? []);
       notify(
         'ok',
-        count > 0
-          ? `В базу Supabase выгружено ${count} новых материалов!`
-          : 'Все 163 материала уже синхронизированы с БД.',
+        uploaded > 0
+          ? `В базу Supabase выгружено ${uploaded} новых материалов!`
+          : `Все ${counts.builtinCount} базовых материалов уже синхронизированы с БД.`,
       );
     } catch (e: any) {
       notify('err', e instanceof Error ? e.message : 'Ошибка синхронизации');
@@ -102,13 +93,14 @@ export function useAdminBestiary({ token, notify, setBusy }: AdminActions) {
   return {
     token,
     allBestiaryMerged,
+    counts,
     setBestiaryEntries,
     bestiarySearch,
     setBestiarySearch,
     newBestiaryItem,
     setNewBestiaryItem,
     handleAddBestiaryEntry,
-    handleSync163Materials,
+    handleSyncBuiltinMaterials,
   };
 }
 

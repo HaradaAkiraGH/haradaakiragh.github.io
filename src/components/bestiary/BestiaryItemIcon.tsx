@@ -47,15 +47,20 @@ export const BestiaryItemIcon = ({
       ? 'w-11 h-11 rounded-xl'
       : 'w-16 h-16 rounded-2xl';
 
+  const resolvedImg =
+    entry.image?.startsWith('/images/') || entry.image?.startsWith('/icons/')
+      ? `${import.meta.env.BASE_URL}${entry.image.slice(1)}`
+      : entry.image;
+
   return (
     <div
       className={`relative ${dims} bg-gradient-to-br ${rStyle.bg} border ${rStyle.border} flex items-center justify-center shrink-0 overflow-hidden shadow-inner transition-colors`}
     >
-      {entry.image && entry.image !== failedImage ? (
+      {resolvedImg && resolvedImg !== failedImage ? (
         <img
-          src={entry.image}
+          src={resolvedImg}
           alt={entry.name}
-          onError={() => setFailedImage(entry.image)}
+          onError={() => setFailedImage(resolvedImg)}
           className="w-full h-full object-cover scale-[1.18] group-hover:scale-[1.28] drop-shadow-[0_4px_10px_rgba(0,0,0,0.85)] transition-transform duration-300"
           draggable={false}
         />

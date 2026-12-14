@@ -1,7 +1,7 @@
 import type { BestiaryEntry } from '../utils/api';
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
-import { getBuiltinMaterialsAsEntries } from '../data/materialsCatalog';
+import { getBestiaryCounts } from '../utils/bestiaryCounts';
 import { useBestiaryEntries } from './useBestiaryEntries';
 
 const categoryIds = new Map([
@@ -24,20 +24,8 @@ export function useBestiaryCatalog() {
   const [rarityFilter, setRarityFilter] = useState<'all' | 5 | 4 | 3 | 2>('all');
   const [search, setSearch] = useState('');
 
-  const allEntries = useMemo(() => {
-    const builtin = getBuiltinMaterialsAsEntries();
-    const existingNames = new Set(
-      serverEntries.map((e) => `${e.category.toLowerCase()}|${e.name.toLowerCase()}`),
-    );
-    const merged = [...serverEntries];
-    for (const b of builtin) {
-      const key = `${b.category.toLowerCase()}|${b.name.toLowerCase()}`;
-      if (!existingNames.has(key)) {
-        merged.push(b);
-      }
-    }
-    return merged;
-  }, [serverEntries]);
+  const counts = useMemo(() => getBestiaryCounts(serverEntries), [serverEntries]);
+  const allEntries = counts.mergedEntries;
 
   const shelves = useMemo(() => {
     const map = new Map<string, BestiaryEntry[]>();
@@ -65,7 +53,7 @@ export function useBestiaryCatalog() {
   }, [allEntries, loading]);
 
   const activeCategory = shelves.find(({ category }) => categoryId(category) === catId)?.category ?? null;
-  const materialCount = shelves.find(({ category }) => category === 'Материалы')?.count ?? 0;
+  const materialCount = counts.materialsCount;
   const selectCategory = (category: string | null) => {
     setSubFilter('all');
     const path = category ? `/bestiary/${encodeURIComponent(categoryId(category))}` : '/bestiary';
@@ -95,8 +83,10 @@ export function useBestiaryCatalog() {
   }, [allEntries, activeCategory, rarityFilter, subFilter, search]);
 
   return {
-    pathname, serverEntries, loading, error, reload, shelves, materialCount, activeCategory, selectCategory,
-    unavailable: Boolean(catId && !activeCategory), total: allEntries.length, filteredEntries,
+    pathname, serverEntries, loading, error, reload, shelves, materialCount,
+    builtinCount: counts.builtinCount, pendingBuiltinCount: counts.pendingBuiltinCount,
+    activeCategory, selectCategory,
+    unavailable: Boolean(catId && !activeCategory), total: counts.totalCount, filteredEntries,
     subFilter, setSubFilter, rarityFilter, setRarityFilter, search, setSearch,
   };
 }
