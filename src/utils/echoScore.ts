@@ -1,10 +1,13 @@
 import type { Character } from '../data/types';
 import {
   evaluateMainStat,
+  formatMainStatLabel,
   getEchoCharacterProfile,
   type EchoCharacterProfile,
   type MainStatVerdict,
 } from './echoProfiles';
+
+export { formatMainStatLabel };
 
 /* ---------- Справочник 13 сабстатов Эхо с точными игровыми роллами WuWa ---------- */
 export interface SubstatDef {
@@ -17,19 +20,19 @@ export interface SubstatDef {
 }
 
 export const SUBSTATS: readonly SubstatDef[] = [
-  { id: 'cr', label: 'Crit Rate', shortLabel: 'Crit Rate', rolls: [6.3, 6.9, 7.5, 8.1, 8.7, 9.3, 9.9, 10.5], defaultIdx: 4, unit: '%' },
-  { id: 'cd', label: 'Crit DMG', shortLabel: 'Crit DMG', rolls: [12.6, 13.8, 15.0, 16.2, 17.4, 18.6, 19.8, 21.0], defaultIdx: 4, unit: '%' },
-  { id: 'atk_pct', label: 'ATK %', shortLabel: 'ATK%', rolls: [6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], defaultIdx: 3, unit: '%' },
-  { id: 'er', label: 'Energy Regen', shortLabel: 'ER%', rolls: [6.8, 7.6, 8.4, 9.2, 10.0, 10.8, 11.6, 12.4], defaultIdx: 3, unit: '%' },
-  { id: 'basic_dmg', label: 'Basic Attack DMG', shortLabel: 'Basic%', rolls: [6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], defaultIdx: 3, unit: '%' },
-  { id: 'heavy_dmg', label: 'Heavy Attack DMG', shortLabel: 'Heavy%', rolls: [6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], defaultIdx: 3, unit: '%' },
-  { id: 'skill_dmg', label: 'Resonance Skill DMG', shortLabel: 'Skill%', rolls: [6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], defaultIdx: 3, unit: '%' },
-  { id: 'lib_dmg', label: 'Resonance Liberation DMG', shortLabel: 'Lib%', rolls: [6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], defaultIdx: 3, unit: '%' },
+  { id: 'cr', label: 'Крит. шанс', shortLabel: 'Крит. шанс', rolls: [6.3, 6.9, 7.5, 8.1, 8.7, 9.3, 9.9, 10.5], defaultIdx: 4, unit: '%' },
+  { id: 'cd', label: 'Крит. урон', shortLabel: 'Крит. урон', rolls: [12.6, 13.8, 15.0, 16.2, 17.4, 18.6, 19.8, 21.0], defaultIdx: 4, unit: '%' },
+  { id: 'atk_pct', label: 'Сила атаки %', shortLabel: 'АТК%', rolls: [6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], defaultIdx: 3, unit: '%' },
+  { id: 'er', label: 'Восст. энергии', shortLabel: 'ER%', rolls: [6.8, 7.6, 8.4, 9.2, 10.0, 10.8, 11.6, 12.4], defaultIdx: 3, unit: '%' },
+  { id: 'basic_dmg', label: 'Базовая атака %', shortLabel: 'Баз.%', rolls: [6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], defaultIdx: 3, unit: '%' },
+  { id: 'heavy_dmg', label: 'Тяжёлая атака %', shortLabel: 'Тяж.%', rolls: [6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], defaultIdx: 3, unit: '%' },
+  { id: 'skill_dmg', label: 'Урон навыка %', shortLabel: 'Навык%', rolls: [6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], defaultIdx: 3, unit: '%' },
+  { id: 'lib_dmg', label: 'Высвобождение %', shortLabel: 'Ульта%', rolls: [6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], defaultIdx: 3, unit: '%' },
   { id: 'hp_pct', label: 'HP %', shortLabel: 'HP%', rolls: [6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], defaultIdx: 3, unit: '%' },
-  { id: 'def_pct', label: 'DEF %', shortLabel: 'DEF%', rolls: [8.1, 9.0, 10.0, 10.9, 11.8, 12.8, 13.8, 14.7], defaultIdx: 3, unit: '%' },
-  { id: 'atk_flat', label: 'Flat ATK', shortLabel: 'ATK', rolls: [30, 35, 40, 45, 50, 55, 60], defaultIdx: 2, unit: '' },
-  { id: 'hp_flat', label: 'Flat HP', shortLabel: 'HP', rolls: [320, 360, 390, 430, 470, 510, 540, 580], defaultIdx: 3, unit: '' },
-  { id: 'def_flat', label: 'Flat DEF', shortLabel: 'DEF', rolls: [40, 45, 50, 55, 60, 65, 70], defaultIdx: 2, unit: '' },
+  { id: 'def_pct', label: 'Защита %', shortLabel: 'DEF%', rolls: [8.1, 9.0, 10.0, 10.9, 11.8, 12.8, 13.8, 14.7], defaultIdx: 3, unit: '%' },
+  { id: 'atk_flat', label: 'Плоская АТК', shortLabel: 'АТК', rolls: [30, 35, 40, 45, 50, 55, 60], defaultIdx: 2, unit: '' },
+  { id: 'hp_flat', label: 'Плоское HP', shortLabel: 'HP', rolls: [320, 360, 390, 430, 470, 510, 540, 580], defaultIdx: 3, unit: '' },
+  { id: 'def_flat', label: 'Плоская защита', shortLabel: 'DEF', rolls: [40, 45, 50, 55, 60, 65, 70], defaultIdx: 2, unit: '' },
 ];
 
 export const SUBSTAT_MAP = new Map(SUBSTATS.map((s) => [s.id, s]));
@@ -79,6 +82,12 @@ export const MAIN_STATS_BY_COST: Record<4 | 3 | 1, readonly string[]> = {
   1: ['ATK 18%', 'HP 22.8%', 'DEF 22.8%'],
 };
 
+export const COST_FIXED_STAT: Record<4 | 3 | 1, string> = {
+  4: '+150 Силы атаки',
+  3: '+100 Силы атаки',
+  1: '+2280 HP',
+};
+
 export function pickMainStatForCost(cost: 4 | 3 | 1, current: string, profile?: EchoCharacterProfile): string {
   const options = MAIN_STATS_BY_COST[cost];
   if (options.includes(current)) return current;
@@ -97,24 +106,26 @@ export const DEFAULT_SLOTS: SubstatSlot[] = [
   { statId: 'er', value: 9.2 },
 ];
 
-export function buildWeightsForCharacter(char: Character, profile: EchoCharacterProfile): Record<string, number> {
+export function buildWeightsForCharacter(profile: EchoCharacterProfile): Record<string, number> {
   const baseScaled = (id: 'atk' | 'hp' | 'def') => (profile.scaleBase === id ? 1.25 : 0.14);
   const flatScaled = (id: 'atk' | 'hp' | 'def') => (profile.scaleBase === id ? 0.55 : 0.08);
   const erWeight = profile.erNeed === 'high' ? 1.55 : profile.erNeed === 'medium' ? 1.15 : 0.85;
 
+  const isSupportHeal = profile.preferHealOn4;
+
   const focusBonus = (key: DamageFocusKey) => {
     if (profile.dmgFocus === key) return 1.2;
-    if (profile.dmgFocus === 'mixed' && char.role !== 'Healer') return 0.65;
-    return char.role === 'Healer' ? 0.12 : 0.25;
+    if (profile.dmgFocus === 'mixed' && !isSupportHeal) return 0.65;
+    return isSupportHeal ? 0.12 : 0.25;
   };
 
-  if (char.role === 'Healer') {
+  if (isSupportHeal) {
     return {
       er: 1.9,
       hp_pct: profile.scaleBase === 'hp' ? 1.65 : 0.45,
       atk_pct: profile.scaleBase === 'atk' ? 1.55 : 0.25,
-      def_pct: profile.scaleBase === 'def' ? 1.55 : 0.2,
-      cd: profile.scaleBase === 'hp' ? 1.05 : 0.45,
+      def_pct: profile.scaleBase === 'def' ? 1.65 : 0.2,
+      cd: profile.scaleBase === 'hp' || profile.scaleBase === 'def' ? 1.05 : 0.45,
       cr: 0.7,
       hp_flat: profile.scaleBase === 'hp' ? 0.65 : 0.15,
       atk_flat: profile.scaleBase === 'atk' ? 0.65 : 0.12,
@@ -122,7 +133,7 @@ export function buildWeightsForCharacter(char: Character, profile: EchoCharacter
       basic_dmg: 0.15,
       heavy_dmg: 0.15,
       skill_dmg: 0.2,
-      lib_dmg: 0.25,
+      lib_dmg: profile.dmgFocus === 'lib_dmg' ? 0.65 : 0.25,
     };
   }
 
@@ -195,12 +206,12 @@ export function evaluateEcho(
   mainStat: string,
 ): EchoEvaluation {
   const profile = getEchoCharacterProfile(char);
-  const weights = buildWeightsForCharacter(char, profile);
+  const weights = buildWeightsForCharacter(profile);
   const top5Sum = Object.values(weights)
     .sort((a, b) => b - a)
     .slice(0, 5)
     .reduce((acc, v) => acc + v, 0) || 1;
-  const mainVerdict = evaluateMainStat(profile, cost, mainStat, char.role);
+  const mainVerdict = evaluateMainStat(profile, cost, mainStat, char.role, char.element);
 
   let weightedSum = 0;
   let critValue = 0;
@@ -253,7 +264,7 @@ export function evaluateEcho(
 
 export function makePresetSlots(char: Character, tier: 'ideal' | 'good' | 'mid'): SubstatSlot[] {
   const profile = getEchoCharacterProfile(char);
-  const weights = buildWeightsForCharacter(char, profile);
+  const weights = buildWeightsForCharacter(profile);
   const topIds = Object.entries(weights)
     .sort(([, a], [, b]) => b - a)
     .map(([id]) => id);
@@ -311,9 +322,9 @@ export function summarizeLoadout(items: SavedEchoItem[], char: Character): Loado
     if (item.mainStat.includes('ATK 33%')) atkPct += 33;
     else if (item.mainStat.includes('ATK 30%')) atkPct += 30;
     else if (item.mainStat.includes('ATK 18%')) atkPct += 18;
-    if (item.cost === 1) flatAtk += 100;
-    else if (item.cost === 3) flatAtk += 100;
+    if (item.cost === 3) flatAtk += 100;
     else if (item.cost === 4) flatAtk += 150;
+    // Cost 1 даёт фиксированные +2280 HP, а не Flat ATK
 
     for (const sl of item.slots ?? []) {
       if (sl.statId === 'cr') cr += sl.value;

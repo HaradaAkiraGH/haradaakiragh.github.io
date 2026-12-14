@@ -2,7 +2,9 @@ import { Award, Layers, Plus, Swords, Trash2, Check, AlertTriangle, ArrowUpRight
 import type { Character } from '../../data/types';
 import { getCharacterById } from '../../data/characters';
 import {
+  COST_FIXED_STAT,
   SUBSTAT_MAP,
+  formatMainStatLabel,
   type DamagePrefill,
   type EchoEvaluation,
   type LoadoutSummary,
@@ -63,17 +65,20 @@ export function EchoVerdictPanel({
             className="w-12 h-12 rounded-xl border border-glass-border object-cover object-top shrink-0"
           />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold text-ivory truncate">{character.name}</p>
-            <p className="text-xs text-gray-400 truncate">
-              Cost {echoCost} · {mainStat}
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
+              <p className="text-sm font-bold text-ivory truncate">{character.name}</p>
+              <span
+                className={`px-2 py-0.5 rounded-full border text-[10px] font-bold shrink-0 ${MAIN_BADGE_TONE[evaluation.mainVerdict.tier]}`}
+                title={evaluation.mainVerdict.hint}
+              >
+                {evaluation.mainVerdict.label}
+              </span>
+            </div>
+            <p className="text-xs text-gray-400 mt-0.5 leading-snug">
+              Cost {echoCost} · {formatMainStatLabel(mainStat, character.element)}{' '}
+              <span className="text-gray-500">({COST_FIXED_STAT[echoCost]})</span>
             </p>
           </div>
-          <span
-            className={`px-2 py-0.5 rounded-full border text-[10px] font-bold shrink-0 ${MAIN_BADGE_TONE[evaluation.mainVerdict.tier]}`}
-            title={evaluation.mainVerdict.hint}
-          >
-            {evaluation.mainVerdict.label}
-          </span>
         </div>
 
         <div className={`py-4 px-5 rounded-2xl border ${evaluation.color}`}>
@@ -239,7 +244,7 @@ export function EchoVerdictPanel({
                         )}
                       </div>
                       <p className="text-[11px] text-gray-400 truncate">
-                        {item.mainStat} · CV {item.cv}%
+                        {formatMainStatLabel(item.mainStat, ch?.element)} · CV {item.cv}%
                       </p>
                       {subSummary && (
                         <p className="text-[10px] text-gray-500 truncate mt-0.5">{subSummary}</p>

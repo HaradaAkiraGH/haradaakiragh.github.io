@@ -21,6 +21,7 @@ import {
   SUBSTAT_MAP,
   buildWeightsForCharacter,
   evaluateEcho,
+  formatMainStatLabel,
   makePresetSlots,
   pickMainStatForCost,
   snapRollValue,
@@ -41,6 +42,7 @@ export const CalculatorPage = () => {
   const [echoCost, setEchoCost] = useState<4 | 3 | 1>(4);
   const [mainStat, setMainStat] = useState<string>(MAIN_STATS_BY_COST[4][0]);
   const [slots, setSlots] = useState<SubstatSlot[]>(DEFAULT_SLOTS);
+  const [echoDirty, setEchoDirty] = useState(false);
   const [savedEchoes, setSavedEchoes] = useLocalStorage<SavedEchoItem[]>('ww_saved_echoes_v1', []);
   const [loadoutsByChar, setLoadoutsByChar] = useLocalStorage<Record<string, string[]>>('ww_echo_loadouts_v1', {});
   const [damagePrefill, setDamagePrefill] = useState<{ data: DamagePrefill; key: number } | null>(null);
@@ -50,7 +52,7 @@ export const CalculatorPage = () => {
     [selectedCharId],
   );
   const profile = useMemo(() => getEchoCharacterProfile(selectedChar), [selectedChar]);
-  const weights = useMemo(() => buildWeightsForCharacter(selectedChar, profile), [selectedChar, profile]);
+  const weights = useMemo(() => buildWeightsForCharacter(profile), [profile]);
 
   const validMainStats = MAIN_STATS_BY_COST[echoCost];
   const resolvedMainStat = validMainStats.includes(mainStat) ? mainStat : validMainStats[0];
@@ -58,15 +60,15 @@ export const CalculatorPage = () => {
   const mainStatOptions: StatOption[] = useMemo(
     () =>
       validMainStats.map((stat) => {
-        const verdict = evaluateMainStat(profile, echoCost, stat, selectedChar.role);
+        const verdict = evaluateMainStat(profile, echoCost, stat, selectedChar.role, selectedChar.element);
         return {
           value: stat,
-          label: stat,
+          label: formatMainStatLabel(stat, selectedChar.element),
           tag: verdict.tier === 'optimal' ? 'BiS' : verdict.tier === 'acceptable' ? 'Ок' : undefined,
           tagTone: verdict.tier === 'optimal' ? 'best' : 'useful',
         };
       }),
-    [echoCost, profile, selectedChar.role, validMainStats],
+    [echoCost, profile, selectedChar.element, selectedChar.role, validMainStats],
   );
 
   const evaluation = useMemo(
@@ -84,6 +86,14 @@ export const CalculatorPage = () => {
     [currentLoadoutItems, selectedChar],
   );
 
+  const handleCharChange = (nextId: string) => {
+    setSelectedCharId(nextId);
+    const nextChar = getCharacterById(nextId);
+    if (!echoDirty && nextChar) {
+      setSlots(makePresetSlots(nextChar, 'good'));
+    }
+  };
+
   const handleCostChange = (cost: 4 | 3 | 1) => {
     setEchoCost(cost);
     setMainStat((prev) => pickMainStatForCost(cost, prev, profile));
@@ -92,6 +102,7 @@ export const CalculatorPage = () => {
   const updateSlotStat = (idx: number, nextStatId: string) => {
     const def = SUBSTAT_MAP.get(nextStatId);
     if (!def) return;
+    setEchoDirty(true);
     setSlots((prev) => {
       if (prev.some((slot) => slot.statId === nextStatId)) return prev;
       return prev.map((item, i) => (i === idx ? { statId: def.id, value: def.rolls[def.defaultIdx] } : item));
@@ -99,6 +110,7 @@ export const CalculatorPage = () => {
   };
 
   const updateSlotValue = (idx: number, nextVal: number) => {
+    setEchoDirty(true);
     setSlots((prev) => prev.map((item, i) => (i === idx ? { ...item, value: snapRollValue(item.statId, nextVal) } : item)));
   };
 
@@ -113,15 +125,32 @@ export const CalculatorPage = () => {
     grade: evaluation.grade,
   });
 
+  const findMatchingSaved = () => {
+    const slotKey = slots.map((s) => `${s.statId}:${s.value}`).join('|');
+    return savedEchoes.find(
+      (item) =>
+        item.charId === selectedChar.id &&
+        item.cost === echoCost &&
+        item.mainStat === resolvedMainStat &&
+        (item.slots ?? []).map((s) => `${s.statId}:${s.value}`).join('|') === slotKey,
+    );
+  };
+
   const handleSaveEcho = () => {
+    const existing = findMatchingSaved();
+    if (existing) return existing;
     const item = buildSavedItem();
     setSavedEchoes([item, ...savedEchoes.slice(0, 19)]);
     return item;
   };
 
   const handleAddToLoadout = () => {
-    const item = buildSavedItem();
-    setSavedEchoes([item, ...savedEchoes.slice(0, 19)]);
+    const existing = findMatchingSaved();
+    const item = existing ?? buildSavedItem();
+    if (!existing) {
+      setSavedEchoes([item, ...savedEchoes.slice(0, 19)]);
+    }
+    if (currentLoadoutIds.includes(item.id)) return;
     setLoadoutsByChar({
       ...loadoutsByChar,
       [selectedChar.id]: [...currentLoadoutIds.slice(0, 4), item.id],
@@ -141,6 +170,7 @@ export const CalculatorPage = () => {
     setEchoCost(item.cost);
     setMainStat(item.mainStat);
     if (item.slots?.length === 5) {
+      setEchoDirty(true);
       setSlots(item.slots.map((s) => ({ statId: s.statId, value: snapRollValue(s.statId, s.value) })));
     }
   };
@@ -189,10 +219,10 @@ export const CalculatorPage = () => {
         <div className="grid grid-cols-1 lg:grid-cols-[1fr,360px] gap-6 items-start">
           <div className="space-y-6 min-w-0">
             <div className="glass-panel relative z-20 p-5 sm:p-6 space-y-5">
-              <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr),auto,minmax(0,1.05fr)] gap-4 items-end">
+              <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr),auto,minmax(0,1.15fr)] gap-4 items-end">
                 <div className="min-w-0">
                   <span className="block ui-label uppercase mb-1.5">Резонатор</span>
-                  <ResonatorPicker value={selectedCharId} onChange={setSelectedCharId} />
+                  <ResonatorPicker value={selectedCharId} onChange={handleCharChange} />
                 </div>
 
                 <div className="block">
@@ -244,7 +274,10 @@ export const CalculatorPage = () => {
                       <button
                         key={preset.id}
                         type="button"
-                        onClick={() => setSlots(makePresetSlots(selectedChar, preset.id))}
+                        onClick={() => {
+                          setEchoDirty(false);
+                          setSlots(makePresetSlots(selectedChar, preset.id));
+                        }}
                         className="px-2.5 py-1 rounded-full border border-glass-border bg-white/[0.04] hover:border-[rgb(var(--rim)/40%)] text-[11px] font-semibold text-gray-300 hover:text-ivory transition-colors focus-ring"
                       >
                         {preset.label}
@@ -252,7 +285,10 @@ export const CalculatorPage = () => {
                     ))}
                     <button
                       type="button"
-                      onClick={() => setSlots(DEFAULT_SLOTS)}
+                      onClick={() => {
+                        setEchoDirty(false);
+                        setSlots(makePresetSlots(selectedChar, 'good'));
+                      }}
                       className="px-2.5 py-1 rounded-full text-[11px] text-gray-400 hover:text-ivory inline-flex items-center gap-1 focus-ring"
                     >
                       <RotateCcw size={12} /> Сброс

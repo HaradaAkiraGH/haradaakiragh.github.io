@@ -70,7 +70,7 @@ export function StatSelect({ value, options, onChange, ariaLabel, compact }: Pro
         <ul
           role="listbox"
           aria-label={ariaLabel}
-          className="absolute left-0 right-0 min-w-[210px] z-50 mt-1.5 max-h-60 overflow-y-auto rounded-2xl bg-bg-secondary border border-glass-border shadow-2xl p-1.5 space-y-1 animate-scale-in"
+          className="absolute left-0 right-0 min-w-full sm:min-w-[215px] z-50 mt-1.5 max-h-60 overflow-y-auto rounded-2xl bg-bg-secondary border border-glass-border shadow-2xl p-1.5 space-y-1 animate-scale-in"
         >
           {options.map((opt) => {
             const active = opt.value === value;

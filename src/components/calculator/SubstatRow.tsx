@@ -57,7 +57,7 @@ export function SubstatRow({
 
   return (
     <div className="p-3.5 rounded-2xl bg-bg-secondary/75 border border-glass-border space-y-2.5">
-      <div className="grid grid-cols-1 sm:grid-cols-[225px,1fr,auto] gap-3 items-center">
+      <div className="grid grid-cols-1 sm:grid-cols-[255px,1fr,auto] gap-3 items-center">
         <StatSelect
           compact
           ariaLabel={`Сабстат ${idx + 1}`}
