@@ -4,7 +4,8 @@ import { useAuth } from '../../hooks/useAuth';
 import { PlayerProfile } from '../../data/types';
 import { MAP_MARKERS } from '../../data/map';
 import { apiGetProfile, apiSaveProfile, apiGetPulls, API_ENABLED } from '../../utils/api';
-import { savePullsCache, getCachedResonanceChains, getCachedLuckSummary } from '../../utils/pullMatch';
+import { syncPullHistory } from '../../utils/pullAnalytics';
+import { getCachedResonanceChains, getCachedLuckSummary } from '../../utils/pullMatch';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { AVATAR_FRAMES, PROFILE_TITLES } from './presets';
 import { compressImageFile } from '../../utils/profileImage';
@@ -30,9 +31,9 @@ export const useProfile = () => {
   const [pullChains, setPullChains] = useState<Record<string, number>>(() =>
     getCachedResonanceChains(),
   );
-  const [luckSummary] = useState(() => getCachedLuckSummary());
+  const [luckSummary, setLuckSummary] = useState(() => getCachedLuckSummary());
 
-  // Вкладки правой панели
+  // Вкладки профиля
   const [activeSection, setActiveSection] = useState<
     'main' | 'showcase' | 'favorites' | 'achievements'
   >('main');
@@ -96,9 +97,10 @@ export const useProfile = () => {
   // Подгружаем профиль и крутки с сервера для автоматического подсчёта S0–S6
   useEffect(() => {
     if (!API_ENABLED || !token) return;
+    let cancelled = false;
     apiGetProfile(token)
       .then((srv) => {
-        if (srv.roster && srv.roster.length > 0) {
+        if (!cancelled && srv.roster && srv.roster.length > 0) {
           setProfile((prev) => ({
             ...prev,
             uid: srv.uid || prev.uid,
@@ -115,12 +117,13 @@ export const useProfile = () => {
 
     apiGetPulls(token)
       .then((pullsData) => {
-        if (pullsData.pulls && pullsData.pulls.length > 0) {
-          savePullsCache(pullsData.pulls);
+        if (!cancelled && pullsData.pulls) {
+          setLuckSummary(syncPullHistory(pullsData.pulls).summary);
           setPullChains(getCachedResonanceChains());
         }
       })
       .catch(() => {});
+    return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 

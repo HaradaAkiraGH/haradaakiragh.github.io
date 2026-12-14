@@ -1,5 +1,5 @@
 import type { PullEntry } from './api';
-import { matchCharacter, isStandardFiveStar } from './pullMatch';
+import { matchCharacter, isStandardFiveStar, saveLuckSummaryCache, savePullsCache } from './pullMatch';
 
 export const RARITY_COLORS: Record<number, string> = {
   3: 'text-sky-400',
@@ -133,3 +133,19 @@ export function analyzePulls(pulls: PullEntry[]) {
 }
 
 export type PullAnalytics = NonNullable<ReturnType<typeof analyzePulls>>;
+
+// Обновляем обе сводки только при получении истории или подтверждённом сбросе.
+export function syncPullHistory(pulls: PullEntry[]) {
+  const analytics = analyzePulls(pulls);
+  const summary = analytics && {
+    totalPulls: analytics.totalPulls,
+    fiveStarCount: analytics.fiveStarCount,
+    avgPity: analytics.avgPity,
+    winRate5050: analytics.winRate5050,
+    luckGrade: analytics.luckGrade,
+    updatedAt: new Date().toISOString(),
+  };
+  savePullsCache(pulls);
+  saveLuckSummaryCache(summary);
+  return { analytics, summary };
+}

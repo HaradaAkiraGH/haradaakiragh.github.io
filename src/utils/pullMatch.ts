@@ -240,9 +240,10 @@ export const savePullsCache = (pulls: PullEntry[]): void => {
   }
 };
 
-export const saveLuckSummaryCache = (summary: LuckSummaryCache): void => {
+export const saveLuckSummaryCache = (summary: LuckSummaryCache | null): void => {
   try {
-    localStorage.setItem(LUCK_CACHE_KEY, JSON.stringify(summary));
+    if (summary) localStorage.setItem(LUCK_CACHE_KEY, JSON.stringify(summary));
+    else localStorage.removeItem(LUCK_CACHE_KEY);
   } catch {
     // игнорируем ошибки хранилища
   }

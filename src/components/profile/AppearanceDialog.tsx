@@ -33,7 +33,7 @@ export function AppearanceDialog({
               exit={{ opacity: 0, scale: 0.95, y: 12 }}
               transition={{ duration: 0.2 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-4xl max-h-[88vh] overflow-y-auto rounded-3xl bg-[#0e0f17] border border-white/15 shadow-[0_25px_90px_rgba(0,0,0,0.9)] p-6 sm:p-8"
+              className="w-full max-w-4xl max-h-[88vh] overflow-y-auto rounded-3xl bg-bg-secondary border border-white/15 shadow-[0_25px_90px_rgba(0,0,0,0.9)] p-4 sm:p-7"
             >
               <div className="flex items-center justify-between gap-4 pb-5 border-b border-white/10">
                 <div className="flex flex-wrap gap-2">
@@ -49,9 +49,9 @@ export function AppearanceDialog({
                       key={t.id}
                       type="button"
                       onClick={() => setAppearanceModal(t.id)}
-                      className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all ${
+                      className={`px-3 py-2 rounded-full text-xs sm:text-sm font-bold transition-all ${
                         appearanceModal === t.id
-                          ? 'bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b] shadow'
+                          ? 'bg-ivory text-bg'
                           : 'bg-white/[0.05] text-gray-300 hover:text-white border border-white/10'
                       }`}
                     >
@@ -62,7 +62,7 @@ export function AppearanceDialog({
                 <button
                   type="button"
                   onClick={() => setAppearanceModal(null)}
-                  className="p-2 rounded-xl bg-white/5 text-gray-400 hover:text-white"
+                  aria-label="Закрыть" className="p-2 rounded-full bg-white/5 text-gray-300 hover:text-white"
                 >
                   <X size={18} />
                 </button>
@@ -93,7 +93,7 @@ export function AppearanceDialog({
                           onClick={() => setCustom({ ...custom, frameId: frame.id })}
                           className={`group relative rounded-2xl overflow-hidden border text-left transition-all ${
                             active
-                              ? 'border-purple-400 ring-2 ring-purple-500/40'
+                              ? 'border-accent ring-2 ring-accent/40'
                               : 'border-white/10 hover:border-white/25'
                           }`}
                         >
@@ -107,20 +107,20 @@ export function AppearanceDialog({
                               size="md"
                             />
                             {active && (
-                              <span className="absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-purple-600 text-white flex items-center justify-center shadow">
+                              <span className="absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-ivory text-bg flex items-center justify-center shadow">
                                 <Check size={14} />
                               </span>
                             )}
                           </div>
                           <div
                             className={`p-3 ${
-                              active ? 'bg-purple-950/60' : 'bg-[#141520]'
+                              active ? 'bg-accent/10' : 'bg-[#141520]'
                             } border-t border-white/5`}
                           >
                             <p className="font-bold text-xs text-white truncate">{frame.name}</p>
                             <p
                               className={`text-[11px] mt-0.5 ${
-                                active ? 'text-purple-300 font-semibold' : 'text-gray-400'
+                                active ? 'text-orange-200 font-semibold' : 'text-gray-400'
                               }`}
                             >
                               {active ? 'В профиле' : frame.rarity}
@@ -153,7 +153,7 @@ export function AppearanceDialog({
                           onClick={() => setCustom({ ...custom, titleId: active ? '' : t.id })}
                           className={`p-4 rounded-2xl border flex items-center justify-between gap-3 transition-all ${
                             active
-                              ? 'bg-purple-950/35 border-amber-300/70 shadow-[0_0_20px_rgba(230,201,168,0.2)]'
+                              ? 'bg-accent/10 border-accent/70 shadow-[0_0_20px_rgba(230,201,168,0.2)]'
                               : 'bg-[#141520] border-white/10 hover:border-white/25'
                           }`}
                         >
@@ -187,7 +187,7 @@ export function AppearanceDialog({
                         <button
                           type="button"
                           onClick={() => avatarFileInputRef.current?.click()}
-                          className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b] text-xs font-extrabold"
+                          className="ui-primary focus-ring text-xs"
                         >
                           <Upload size={14} />
                           <span>Загрузить файл с ПК</span>
@@ -198,7 +198,7 @@ export function AppearanceDialog({
                         value={custom.avatarUrl}
                         onChange={(e) => setCustom({ ...custom, avatarUrl: e.target.value })}
                         placeholder="Или вставь прямую ссылку на картинку / GIF..."
-                        className="w-full bg-[#0b0d14] border border-white/15 rounded-xl px-3.5 py-2 text-xs text-ivory"
+                        className="w-full bg-bg border border-white/15 rounded-xl px-3.5 py-2 text-xs text-ivory"
                       />
                     </div>
                   </div>
@@ -209,7 +209,8 @@ export function AppearanceDialog({
                     </p>
                     <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2.5 max-h-64 overflow-y-auto p-1">
                       {CHARACTERS.map((c) => {
-                        const url = IMAGES[c.id];
+                        const path = IMAGES[c.id];
+                        const url = path?.startsWith('/images/') ? import.meta.env.BASE_URL + path.slice(1) : path;
                         if (!url) return null;
                         const selected = custom.avatarUrl === url;
                         return (
@@ -219,7 +220,7 @@ export function AppearanceDialog({
                             onClick={() => setCustom({ ...custom, avatarUrl: url })}
                             className={`relative rounded-xl overflow-hidden aspect-square border-2 transition-all ${
                               selected
-                                ? 'border-amber-300 scale-105 shadow-lg'
+                                ? 'border-accent scale-105 shadow-lg'
                                 : 'border-white/10 hover:border-white/40'
                             }`}
                             title={c.name}
@@ -247,7 +248,7 @@ export function AppearanceDialog({
                       <button
                         type="button"
                         onClick={() => bannerFileInputRef.current?.click()}
-                        className="flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b] text-xs font-extrabold"
+                        className="ui-primary focus-ring text-xs"
                       >
                         <Upload size={14} />
                         <span>Загрузить фон с ПК</span>
@@ -258,7 +259,7 @@ export function AppearanceDialog({
                       value={custom.bannerUrl}
                       onChange={(e) => setCustom({ ...custom, bannerUrl: e.target.value })}
                       placeholder="Или вставь прямую ссылку на изображение шапки..."
-                      className="w-full bg-[#0b0d14] border border-white/15 rounded-xl px-3.5 py-2 text-xs text-ivory"
+                      className="w-full bg-bg border border-white/15 rounded-xl px-3.5 py-2 text-xs text-ivory"
                     />
                   </div>
 
@@ -276,7 +277,7 @@ export function AppearanceDialog({
                             onClick={() => setCustom({ ...custom, bannerUrl: b.url })}
                             className={`relative h-28 rounded-2xl overflow-hidden border-2 text-left transition-all ${
                               active
-                                ? 'border-amber-300 shadow-lg'
+                                ? 'border-accent shadow-lg'
                                 : 'border-white/10 hover:border-white/30'
                             }`}
                           >

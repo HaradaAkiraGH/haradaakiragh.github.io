@@ -28,14 +28,14 @@ export function ProfileSettings({
               exit={{ opacity: 0, scale: 0.95, y: 12 }}
               transition={{ duration: 0.2 }}
               onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-3xl bg-[#0e0f17] border border-white/15 shadow-[0_25px_90px_rgba(0,0,0,0.9)] p-6 sm:p-8 space-y-5"
+              className="w-full max-w-2xl max-h-[88vh] overflow-y-auto rounded-3xl bg-bg-secondary border border-white/15 shadow-[0_25px_90px_rgba(0,0,0,0.9)] p-4 sm:p-7 space-y-5"
             >
               <div className="flex items-center justify-between pb-4 border-b border-white/10">
                 <h3 className="text-lg font-extrabold text-white">Настройки профиля</h3>
                 <button
                   type="button"
                   onClick={() => setSettingsModalOpen(false)}
-                  className="p-2 rounded-xl bg-white/5 text-gray-400 hover:text-white"
+                  aria-label="Закрыть" className="p-2 rounded-full bg-white/5 text-gray-300 hover:text-white"
                 >
                   <X size={18} />
                 </button>
@@ -125,7 +125,7 @@ export function ProfileSettings({
                 <button
                   type="button"
                   onClick={() => setSettingsModalOpen(false)}
-                  className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b] font-extrabold text-xs sm:text-sm"
+                  className="ui-primary focus-ring text-xs"
                 >
                   Готово
                 </button>
