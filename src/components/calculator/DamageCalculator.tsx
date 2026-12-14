@@ -1,13 +1,38 @@
 import { useMemo, useState } from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, Sparkles, RotateCcw } from 'lucide-react';
+import type { DamagePrefill } from '../../utils/echoScore';
 
-export function DamageCalculator() {
+interface Props {
+  prefill?: { data: DamagePrefill; key: number } | null;
+}
+
+export function DamageCalculator({ prefill }: Props) {
   // Состояние Калькулятора урона
   const [baseAtk, setBaseAtk] = useState(2350);
   const [critRatePct, setCritRatePct] = useState(72);
   const [critDmgPct, setCritDmgPct] = useState(265);
   const [elemBonusPct, setElemBonusPct] = useState(82);
   const [skillMultPct, setSkillMultPct] = useState(420);
+  const [appliedPrefillKey, setAppliedPrefillKey] = useState<number | null>(null);
+  const [activePresetLabel, setActivePresetLabel] = useState<string | null>(null);
+
+  if (prefill && prefill.key !== appliedPrefillKey) {
+    setAppliedPrefillKey(prefill.key);
+    setBaseAtk(prefill.data.baseAtk);
+    setCritRatePct(prefill.data.critRatePct);
+    setCritDmgPct(prefill.data.critDmgPct);
+    setElemBonusPct(prefill.data.elemBonusPct);
+    setActivePresetLabel(prefill.data.sourceLabel);
+  }
+
+  const resetDefaults = () => {
+    setBaseAtk(2350);
+    setCritRatePct(72);
+    setCritDmgPct(265);
+    setElemBonusPct(82);
+    setSkillMultPct(420);
+    setActivePresetLabel(null);
+  };
 
   // Расчёт урона для вкладки 2
   const damageResult = useMemo(() => {
@@ -24,7 +49,23 @@ export function DamageCalculator() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-[1fr,340px] gap-6 items-start">
       <div className="glass-panel p-5 sm:p-6 space-y-4">
-        <h3 className="text-lg font-bold text-ivory">Параметры атаки резонатора</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h3 className="text-lg font-bold text-ivory">Параметры атаки резонатора</h3>
+          <button
+            type="button"
+            onClick={resetDefaults}
+            className="text-xs text-gray-400 hover:text-ivory inline-flex items-center gap-1 focus-ring rounded-lg px-2 py-1"
+          >
+            <RotateCcw size={12} /> Сбросить
+          </button>
+        </div>
+
+        {activePresetLabel && (
+          <div className="px-3.5 py-2 rounded-xl border border-[rgb(var(--rim)/35%)] bg-[rgb(var(--rim)/10%)] text-xs text-[#f2d2b4] flex items-center gap-2">
+            <Sparkles size={13} className="shrink-0" />
+            <span>Подставлены статы комплекта: <strong>{activePresetLabel}</strong></span>
+          </div>
+        )}
 
         <label className="block">
           <div className="flex justify-between text-xs mb-1">

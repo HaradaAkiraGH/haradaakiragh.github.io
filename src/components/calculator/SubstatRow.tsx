@@ -1,0 +1,141 @@
+import {
+  SUBSTATS,
+  SUBSTAT_MAP,
+  getRollIndex,
+  type SlotBreakdown,
+  type SubstatSlot,
+} from '../../utils/echoScore';
+import { StatSelect, type StatOption } from './StatSelect';
+
+interface Props {
+  idx: number;
+  slot: SubstatSlot;
+  allSlots: SubstatSlot[];
+  breakdown: SlotBreakdown;
+  weights: Record<string, number>;
+  onChangeStat: (idx: number, nextStatId: string) => void;
+  onChangeValue: (idx: number, nextVal: number) => void;
+}
+
+const RELEVANCE_STYLE = {
+  key: 'border-[rgb(var(--rim)/40%)] bg-[rgb(var(--rim)/12%)] text-[#e8bd98]',
+  useful: 'border-emerald-400/35 bg-emerald-500/12 text-emerald-300',
+  filler: 'border-glass-border bg-white/[0.04] text-gray-400',
+};
+
+export function SubstatRow({
+  idx,
+  slot,
+  allSlots,
+  breakdown,
+  weights,
+  onChangeStat,
+  onChangeValue,
+}: Props) {
+  const def = SUBSTAT_MAP.get(slot.statId) ?? SUBSTATS[0];
+  const rollIdx = getRollIndex(def.id, slot.value);
+  const maxRollIdx = def.rolls.length - 1;
+  const midRollIdx = Math.floor(maxRollIdx / 2);
+
+  const options: StatOption[] = SUBSTATS.filter(
+    (s) => !allSlots.some((other, i) => i !== idx && other.statId === s.id),
+  ).map((s) => {
+    const w = weights[s.id] ?? 0.15;
+    return {
+      value: s.id,
+      label: s.label,
+      tag: w >= 1.1 ? 'Ключ' : w >= 0.55 ? 'Полезно' : undefined,
+      tagTone: w >= 1.1 ? 'best' : 'useful',
+    };
+  });
+
+  const quickTiers = [
+    { label: 'Мин', targetIdx: 0 },
+    { label: 'Ср', targetIdx: midRollIdx },
+    { label: 'Топ', targetIdx: maxRollIdx },
+  ];
+
+  return (
+    <div className="p-3.5 rounded-2xl bg-bg-secondary/75 border border-glass-border space-y-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-[225px,1fr,auto] gap-3 items-center">
+        <StatSelect
+          compact
+          ariaLabel={`Сабстат ${idx + 1}`}
+          value={slot.statId}
+          options={options}
+          onChange={(id) => onChangeStat(idx, id)}
+        />
+
+        <div className="min-w-0 flex items-center gap-3">
+          <input
+            type="range"
+            aria-label={`Ролл ${def.label}`}
+            min={0}
+            max={maxRollIdx}
+            step={1}
+            value={rollIdx}
+            onChange={(e) => onChangeValue(idx, def.rolls[Number(e.target.value)])}
+            className="w-full"
+          />
+          <span className="font-mono text-sm font-bold text-ivory tabular-nums w-14 text-right shrink-0">
+            {def.rolls[rollIdx]}
+            {def.unit}
+          </span>
+        </div>
+
+        <div className="flex items-center justify-between sm:justify-end gap-2">
+          <span
+            className={`px-2 py-0.5 rounded-full border text-[11px] font-bold tabular-nums shrink-0 ${RELEVANCE_STYLE[breakdown.relevance]}`}
+            title="Вклад сабстата в оценку Эхо"
+          >
+            +{breakdown.contribution} pt
+          </span>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] pt-1 border-t border-white/[0.05]">
+        <div className="flex items-center gap-2 text-gray-400">
+          <span
+            className={
+              breakdown.rollTier === 'max'
+                ? 'text-[#e8bd98] font-semibold'
+                : breakdown.rollTier === 'high'
+                ? 'text-emerald-300 font-medium'
+                : ''
+            }
+          >
+            {breakdown.rollLabel} ({rollIdx + 1}/{def.rolls.length})
+          </span>
+          <span aria-hidden="true">·</span>
+          <span>
+            {breakdown.relevance === 'key'
+              ? 'Ключевой для героя'
+              : breakdown.relevance === 'useful'
+              ? 'Полезный доп. стат'
+              : 'Мало пользы герою'}
+          </span>
+        </div>
+
+        <div className="flex items-center gap-1">
+          {quickTiers.map((tier) => {
+            const active = rollIdx === tier.targetIdx;
+            return (
+              <button
+                key={tier.label}
+                type="button"
+                onClick={() => onChangeValue(idx, def.rolls[tier.targetIdx])}
+                className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors focus-ring ${
+                  active
+                    ? 'bg-ivory text-bg'
+                    : 'bg-white/[0.04] text-gray-400 hover:text-ivory'
+                }`}
+              >
+                {tier.label}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}

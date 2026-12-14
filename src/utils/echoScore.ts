@@ -1,27 +1,61 @@
-/* ---------- Справочник сабстатов Эхо и их реальных роллов в Wuthering Waves ---------- */
-interface SubstatDef {
+import type { Character } from '../data/types';
+import {
+  evaluateMainStat,
+  getEchoCharacterProfile,
+  type EchoCharacterProfile,
+  type MainStatVerdict,
+} from './echoProfiles';
+
+/* ---------- Справочник 13 сабстатов Эхо с точными игровыми роллами WuWa ---------- */
+export interface SubstatDef {
   id: string;
   label: string;
-  min: number;
-  max: number;
-  step: number;
-  defaultVal: number;
+  shortLabel: string;
+  rolls: readonly number[];
+  defaultIdx: number;
   unit: string;
 }
 
-export const SUBSTATS: SubstatDef[] = [
-  { id: 'cr', label: 'Crit Rate', min: 6.3, max: 10.5, step: 0.3, defaultVal: 8.4, unit: '%' },
-  { id: 'cd', label: 'Crit DMG', min: 12.6, max: 21.0, step: 0.6, defaultVal: 16.8, unit: '%' },
-  { id: 'atk_pct', label: 'ATK %', min: 6.4, max: 11.6, step: 0.4, defaultVal: 8.6, unit: '%' },
-  { id: 'er', label: 'Energy Regen', min: 6.8, max: 12.4, step: 0.4, defaultVal: 9.2, unit: '%' },
-  { id: 'skill_dmg', label: 'Resonance Skill DMG', min: 6.4, max: 11.6, step: 0.4, defaultVal: 8.6, unit: '%' },
-  { id: 'lib_dmg', label: 'Resonance Liberation DMG', min: 6.4, max: 11.6, step: 0.4, defaultVal: 8.6, unit: '%' },
-  { id: 'heavy_dmg', label: 'Heavy Attack DMG', min: 6.4, max: 11.6, step: 0.4, defaultVal: 8.6, unit: '%' },
-  { id: 'basic_dmg', label: 'Basic Attack DMG', min: 6.4, max: 11.6, step: 0.4, defaultVal: 8.6, unit: '%' },
-  { id: 'hp_pct', label: 'HP %', min: 6.4, max: 11.6, step: 0.4, defaultVal: 8.6, unit: '%' },
-  { id: 'def_pct', label: 'DEF %', min: 8.1, max: 14.7, step: 0.5, defaultVal: 10.9, unit: '%' },
-  { id: 'atk_flat', label: 'Flat ATK', min: 30, max: 60, step: 10, defaultVal: 40, unit: '' },
+export const SUBSTATS: readonly SubstatDef[] = [
+  { id: 'cr', label: 'Crit Rate', shortLabel: 'Crit Rate', rolls: [6.3, 6.9, 7.5, 8.1, 8.7, 9.3, 9.9, 10.5], defaultIdx: 4, unit: '%' },
+  { id: 'cd', label: 'Crit DMG', shortLabel: 'Crit DMG', rolls: [12.6, 13.8, 15.0, 16.2, 17.4, 18.6, 19.8, 21.0], defaultIdx: 4, unit: '%' },
+  { id: 'atk_pct', label: 'ATK %', shortLabel: 'ATK%', rolls: [6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], defaultIdx: 3, unit: '%' },
+  { id: 'er', label: 'Energy Regen', shortLabel: 'ER%', rolls: [6.8, 7.6, 8.4, 9.2, 10.0, 10.8, 11.6, 12.4], defaultIdx: 3, unit: '%' },
+  { id: 'basic_dmg', label: 'Basic Attack DMG', shortLabel: 'Basic%', rolls: [6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], defaultIdx: 3, unit: '%' },
+  { id: 'heavy_dmg', label: 'Heavy Attack DMG', shortLabel: 'Heavy%', rolls: [6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], defaultIdx: 3, unit: '%' },
+  { id: 'skill_dmg', label: 'Resonance Skill DMG', shortLabel: 'Skill%', rolls: [6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], defaultIdx: 3, unit: '%' },
+  { id: 'lib_dmg', label: 'Resonance Liberation DMG', shortLabel: 'Lib%', rolls: [6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], defaultIdx: 3, unit: '%' },
+  { id: 'hp_pct', label: 'HP %', shortLabel: 'HP%', rolls: [6.4, 7.1, 7.9, 8.6, 9.4, 10.1, 10.9, 11.6], defaultIdx: 3, unit: '%' },
+  { id: 'def_pct', label: 'DEF %', shortLabel: 'DEF%', rolls: [8.1, 9.0, 10.0, 10.9, 11.8, 12.8, 13.8, 14.7], defaultIdx: 3, unit: '%' },
+  { id: 'atk_flat', label: 'Flat ATK', shortLabel: 'ATK', rolls: [30, 35, 40, 45, 50, 55, 60], defaultIdx: 2, unit: '' },
+  { id: 'hp_flat', label: 'Flat HP', shortLabel: 'HP', rolls: [320, 360, 390, 430, 470, 510, 540, 580], defaultIdx: 3, unit: '' },
+  { id: 'def_flat', label: 'Flat DEF', shortLabel: 'DEF', rolls: [40, 45, 50, 55, 60, 65, 70], defaultIdx: 2, unit: '' },
 ];
+
+export const SUBSTAT_MAP = new Map(SUBSTATS.map((s) => [s.id, s]));
+
+export function snapRollValue(statId: string, raw: number): number {
+  const def = SUBSTAT_MAP.get(statId);
+  if (!def) return raw;
+  let best = def.rolls[0];
+  let bestDiff = Math.abs(raw - best);
+  for (const r of def.rolls) {
+    const diff = Math.abs(raw - r);
+    if (diff < bestDiff) {
+      bestDiff = diff;
+      best = r;
+    }
+  }
+  return best;
+}
+
+export function getRollIndex(statId: string, value: number): number {
+  const def = SUBSTAT_MAP.get(statId);
+  if (!def) return 0;
+  const snapped = snapRollValue(statId, value);
+  const idx = def.rolls.indexOf(snapped);
+  return idx === -1 ? def.defaultIdx : idx;
+}
 
 export interface SubstatSlot {
   statId: string;
@@ -33,45 +67,24 @@ export interface SavedEchoItem {
   charId: string;
   cost: 4 | 3 | 1;
   mainStat: string;
+  slots?: SubstatSlot[];
   score: number;
   cv: number;
   grade: string;
 }
 
 export const MAIN_STATS_BY_COST: Record<4 | 3 | 1, readonly string[]> = {
-  4: [
-    'Crit DMG 44%',
-    'Crit Rate 22%',
-    'ATK 33%',
-    'HP 33%',
-    'DEF 41.8%',
-    'Healing Bonus 26.4%',
-  ],
-  3: [
-    'Element DMG 30%',
-    'Energy Regen 32%',
-    'ATK 30%',
-    'HP 30%',
-    'DEF 38%',
-  ],
-  1: [
-    'ATK 18%',
-    'HP 22.8%',
-    'DEF 22.8%',
-  ],
+  4: ['Crit DMG 44%', 'Crit Rate 22%', 'ATK 33%', 'HP 33%', 'DEF 41.8%', 'Healing Bonus 26.4%'],
+  3: ['Element DMG 30%', 'Energy Regen 32%', 'ATK 30%', 'HP 30%', 'DEF 38%'],
+  1: ['ATK 18%', 'HP 22.8%', 'DEF 22.8%'],
 };
 
-export function pickMainStatForCost(cost: 4 | 3 | 1, current: string, role?: string): string {
+export function pickMainStatForCost(cost: 4 | 3 | 1, current: string, profile?: EchoCharacterProfile): string {
   const options = MAIN_STATS_BY_COST[cost];
   if (options.includes(current)) return current;
-  if (role === 'Healer') {
-    if (cost === 4) return 'Healing Bonus 26.4%';
-    if (cost === 3) return 'Energy Regen 32%';
-    return 'HP 22.8%';
-  }
-  if (role === 'Defender') {
-    if (cost === 3) return 'DEF 38%';
-    if (cost === 1) return 'DEF 22.8%';
+  if (profile) {
+    const rec = cost === 4 ? profile.recommendedCost4[0] : cost === 3 ? profile.recommendedCost3[0] : profile.recommendedCost1[0];
+    if (rec && options.includes(rec)) return rec;
   }
   return options[0];
 }
@@ -80,141 +93,251 @@ export const DEFAULT_SLOTS: SubstatSlot[] = [
   { statId: 'cr', value: 8.7 },
   { statId: 'cd', value: 17.4 },
   { statId: 'atk_pct', value: 8.6 },
+  { statId: 'basic_dmg', value: 8.6 },
   { statId: 'er', value: 9.2 },
-  { statId: 'lib_dmg', value: 8.6 },
 ];
 
-/* Веса статов в зависимости от роли персонажа */
-function getWeightsForRole(role: string): Record<string, number> {
-  if (role === 'Healer') {
+export function buildWeightsForCharacter(char: Character, profile: EchoCharacterProfile): Record<string, number> {
+  const baseScaled = (id: 'atk' | 'hp' | 'def') => (profile.scaleBase === id ? 1.25 : 0.14);
+  const flatScaled = (id: 'atk' | 'hp' | 'def') => (profile.scaleBase === id ? 0.55 : 0.08);
+  const erWeight = profile.erNeed === 'high' ? 1.55 : profile.erNeed === 'medium' ? 1.15 : 0.85;
+
+  const focusBonus = (key: DamageFocusKey) => {
+    if (profile.dmgFocus === key) return 1.2;
+    if (profile.dmgFocus === 'mixed' && char.role !== 'Healer') return 0.65;
+    return char.role === 'Healer' ? 0.12 : 0.25;
+  };
+
+  if (char.role === 'Healer') {
     return {
-      er: 1.8,
-      hp_pct: 1.6,
-      atk_pct: 1.1,
-      def_pct: 0.7,
-      cr: 0.6,
-      cd: 0.3,
-      lib_dmg: 0.5,
-      skill_dmg: 0.5,
-      heavy_dmg: 0.3,
-      basic_dmg: 0.3,
-      atk_flat: 0.3,
+      er: 1.9,
+      hp_pct: profile.scaleBase === 'hp' ? 1.65 : 0.45,
+      atk_pct: profile.scaleBase === 'atk' ? 1.55 : 0.25,
+      def_pct: profile.scaleBase === 'def' ? 1.55 : 0.2,
+      cd: profile.scaleBase === 'hp' ? 1.05 : 0.45,
+      cr: 0.7,
+      hp_flat: profile.scaleBase === 'hp' ? 0.65 : 0.15,
+      atk_flat: profile.scaleBase === 'atk' ? 0.65 : 0.12,
+      def_flat: profile.scaleBase === 'def' ? 0.65 : 0.1,
+      basic_dmg: 0.15,
+      heavy_dmg: 0.15,
+      skill_dmg: 0.2,
+      lib_dmg: 0.25,
     };
   }
-  if (role === 'Defender') {
-    return {
-      def_pct: 1.7,
-      hp_pct: 1.5,
-      er: 1.5,
-      cr: 1.0,
-      cd: 0.6,
-      atk_pct: 0.8,
-      skill_dmg: 0.7,
-      lib_dmg: 0.7,
-      heavy_dmg: 0.5,
-      basic_dmg: 0.4,
-      atk_flat: 0.2,
-    };
-  }
-  if (role === 'Support' || role === 'Sub DPS') {
-    return {
-      cr: 2.0,
-      cd: 1.0,
-      er: 1.35,
-      atk_pct: 1.15,
-      skill_dmg: 0.95,
-      lib_dmg: 1.0,
-      heavy_dmg: 0.75,
-      basic_dmg: 0.75,
-      atk_flat: 0.35,
-      hp_pct: 0.2,
-      def_pct: 0.2,
-    };
-  }
-  // Main DPS
+
   return {
-    cr: 2.0,
-    cd: 1.0,
-    atk_pct: 1.25,
-    er: 0.95,
-    skill_dmg: 0.95,
-    lib_dmg: 0.95,
-    heavy_dmg: 0.9,
-    basic_dmg: 0.9,
-    atk_flat: 0.4,
-    hp_pct: 0.15,
-    def_pct: 0.15,
+    cr: 1.9,
+    cd: 1.15,
+    atk_pct: baseScaled('atk'),
+    hp_pct: baseScaled('hp'),
+    def_pct: baseScaled('def'),
+    er: erWeight,
+    basic_dmg: focusBonus('basic_dmg'),
+    heavy_dmg: focusBonus('heavy_dmg'),
+    skill_dmg: focusBonus('skill_dmg'),
+    lib_dmg: focusBonus('lib_dmg'),
+    atk_flat: flatScaled('atk'),
+    hp_flat: flatScaled('hp'),
+    def_flat: flatScaled('def'),
   };
 }
 
-function getGradeMeta(score: number) {
-  if (score >= 48) {
-    return {
-      grade: 'SSS',
-      title: 'Божественный шедевр Соларис-3',
-      color: 'text-amber-300 border-amber-400/60 bg-amber-500/20 shadow-[0_0_25px_rgba(251,191,36,0.35)]',
-    };
-  }
-  if (score >= 40) {
-    return {
-      grade: 'SS',
-      title: 'Эндгейм-совершенство',
-      color: 'text-rose-300 border-rose-400/50 bg-rose-500/20',
-    };
-  }
-  if (score >= 32) {
-    return {
-      grade: 'S',
-      title: 'Отличное боевое Эхо',
-      color: 'text-purple-300 border-purple-400/50 bg-purple-500/20',
-    };
-  }
-  if (score >= 24) {
-    return {
-      grade: 'A',
-      title: 'Хорошая рабочая база',
-      color: 'text-cyan-300 border-cyan-400/50 bg-cyan-500/15',
-    };
-  }
-  if (score >= 16) {
-    return {
-      grade: 'B',
-      title: 'Временный вариант',
-      color: 'text-emerald-300 border-emerald-400/40 bg-emerald-500/10',
-    };
-  }
-  return {
-    grade: 'C',
-    title: 'На перековку (корм)',
-    color: 'text-gray-400 border-white/15 bg-white/5',
-  };
+type DamageFocusKey = 'basic_dmg' | 'heavy_dmg' | 'skill_dmg' | 'lib_dmg';
+
+export interface GradeMeta {
+  grade: 'SSS' | 'SS' | 'S' | 'A' | 'B' | 'C';
+  minScore: number;
+  title: string;
+  color: string;
 }
 
-export function scoreEcho(slots: SubstatSlot[], role: string) {
-  const weights = getWeightsForRole(role);
-  let totalScore = 0;
+export const GRADE_TIERS: readonly GradeMeta[] = [
+  { grade: 'SSS', minScore: 48, title: 'Божественный шедевр Соларис-3', color: 'text-amber-200 border-amber-400/55 bg-amber-500/15' },
+  { grade: 'SS', minScore: 41, title: 'Эндгейм-совершенство', color: 'text-rose-200 border-rose-400/45 bg-rose-500/15' },
+  { grade: 'S', minScore: 34, title: 'Отличное боевое Эхо', color: 'text-purple-200 border-purple-400/45 bg-purple-500/15' },
+  { grade: 'A', minScore: 26, title: 'Хорошая рабочая база', color: 'text-cyan-200 border-cyan-400/40 bg-cyan-500/12' },
+  { grade: 'B', minScore: 18, title: 'Временный вариант', color: 'text-emerald-200 border-emerald-400/35 bg-emerald-500/10' },
+  { grade: 'C', minScore: 0, title: 'На перековку (корм)', color: 'text-gray-300 border-glass-border bg-white/[0.04]' },
+];
+
+export function getGradeMeta(score: number): GradeMeta {
+  return GRADE_TIERS.find((g) => score >= g.minScore) ?? GRADE_TIERS[GRADE_TIERS.length - 1];
+}
+
+export interface SlotBreakdown {
+  statId: string;
+  value: number;
+  rollTier: 'min' | 'mid' | 'high' | 'max';
+  rollLabel: string;
+  rollPercent: number;
+  relevance: 'key' | 'useful' | 'filler';
+  contribution: number;
+}
+
+export interface EchoEvaluation {
+  score: number;
+  rawSubScore: number;
+  cv: number;
+  grade: GradeMeta['grade'];
+  title: string;
+  color: string;
+  mainVerdict: MainStatVerdict;
+  slots: SlotBreakdown[];
+  nextGradeLabel: string | null;
+  pointsToNext: number;
+}
+
+export function evaluateEcho(
+  slots: SubstatSlot[],
+  char: Character,
+  cost: 4 | 3 | 1,
+  mainStat: string,
+): EchoEvaluation {
+  const profile = getEchoCharacterProfile(char);
+  const weights = buildWeightsForCharacter(char, profile);
+  const top5Sum = Object.values(weights)
+    .sort((a, b) => b - a)
+    .slice(0, 5)
+    .reduce((acc, v) => acc + v, 0) || 1;
+  const mainVerdict = evaluateMainStat(profile, cost, mainStat, char.role);
+
+  let weightedSum = 0;
   let critValue = 0;
 
-  for (const sl of slots) {
-    const def = SUBSTATS.find((s) => s.id === sl.statId);
-    if (!def) continue;
-    const w = weights[sl.statId] ?? 0.2;
+  const breakdown: SlotBreakdown[] = slots.map((sl) => {
+    const def = SUBSTAT_MAP.get(sl.statId) ?? SUBSTATS[0];
+    const snapped = snapRollValue(def.id, sl.value);
+    const rollIdx = Math.max(0, def.rolls.indexOf(snapped));
+    const rollPercent = def.rolls.length > 1 ? Math.round((rollIdx / (def.rolls.length - 1)) * 100) : 100;
+    const rollTier: SlotBreakdown['rollTier'] =
+      rollIdx === def.rolls.length - 1 ? 'max' : rollPercent >= 65 ? 'high' : rollPercent >= 30 ? 'mid' : 'min';
+    const rollLabel = rollTier === 'max' ? 'Макс ролл' : rollTier === 'high' ? 'Высокий' : rollTier === 'mid' ? 'Средний' : 'Низкий';
 
-    if (sl.statId === 'cr') critValue += sl.value * 2;
-    if (sl.statId === 'cd') critValue += sl.value;
+    if (def.id === 'cr') critValue += snapped * 2;
+    if (def.id === 'cd') critValue += snapped;
 
-    // Нормализуем вклад стата относительно максимального ролла (до ~12 очков за идеальный крит-ролл)
-    const ratio = Math.min(1.2, Math.max(0, sl.value / def.max));
-    totalScore += ratio * 10 * w;
-  }
+    const w = weights[def.id] ?? 0.15;
+    const maxRoll = def.rolls[def.rolls.length - 1];
+    const ratio = Math.min(1, Math.max(0, snapped / maxRoll));
+    weightedSum += w * ratio;
 
-  const roundedScore = Math.round(totalScore * 10) / 10;
+    const relevance: SlotBreakdown['relevance'] = w >= 1.1 ? 'key' : w >= 0.55 ? 'useful' : 'filler';
+    const contrib = Math.round(((w * ratio) / top5Sum) * 60 * mainVerdict.factor * 10) / 10;
+
+    return { statId: def.id, value: snapped, rollTier, rollLabel, rollPercent, relevance, contribution: contrib };
+  });
+
+  const rawSubScore = Math.round((weightedSum / top5Sum) * 60 * 10) / 10;
+  const finalScore = Math.round(rawSubScore * mainVerdict.factor * 10) / 10;
   const roundedCv = Math.round(critValue * 10) / 10;
-  const meta = getGradeMeta(roundedScore);
+  const meta = getGradeMeta(finalScore);
+
+  const curIdx = GRADE_TIERS.findIndex((g) => g.grade === meta.grade);
+  const higherTier = curIdx > 0 ? GRADE_TIERS[curIdx - 1] : null;
+  const pointsToNext = higherTier ? Math.max(0.1, Math.round((higherTier.minScore - finalScore) * 10) / 10) : 0;
 
   return {
-    score: roundedScore,
+    score: finalScore,
+    rawSubScore,
     cv: roundedCv,
-    ...meta,
+    grade: meta.grade,
+    title: meta.title,
+    color: meta.color,
+    mainVerdict,
+    slots: breakdown,
+    nextGradeLabel: higherTier?.grade ?? null,
+    pointsToNext,
+  };
+}
+
+export function makePresetSlots(char: Character, tier: 'ideal' | 'good' | 'mid'): SubstatSlot[] {
+  const profile = getEchoCharacterProfile(char);
+  const weights = buildWeightsForCharacter(char, profile);
+  const topIds = Object.entries(weights)
+    .sort(([, a], [, b]) => b - a)
+    .map(([id]) => id);
+
+  const chosen =
+    tier === 'mid'
+      ? [topIds[0], topIds[2], topIds[3], 'hp_flat', 'def_flat']
+      : topIds.slice(0, 5);
+
+  return chosen.map((id, i) => {
+    const def = SUBSTAT_MAP.get(id) ?? SUBSTATS[0];
+    const maxIdx = def.rolls.length - 1;
+    const rollIdx =
+      tier === 'ideal' ? maxIdx : tier === 'good' ? Math.max(1, maxIdx - (i % 2 === 0 ? 1 : 2)) : Math.max(0, Math.floor(maxIdx / 2) - 1);
+    return { statId: def.id, value: def.rolls[rollIdx] };
+  });
+}
+
+export interface DamagePrefill {
+  baseAtk: number;
+  critRatePct: number;
+  critDmgPct: number;
+  elemBonusPct: number;
+  sourceLabel: string;
+}
+
+export interface LoadoutSummary {
+  totalCost: number;
+  overCost: boolean;
+  totalScore: number;
+  avgScore: number;
+  avgGrade: GradeMeta;
+  totalCv: number;
+  weakestId: string | null;
+  damagePrefill: DamagePrefill;
+}
+
+export function summarizeLoadout(items: SavedEchoItem[], char: Character): LoadoutSummary {
+  const totalCost = items.reduce((s, x) => s + x.cost, 0);
+  const totalScore = Math.round(items.reduce((s, x) => s + x.score, 0) * 10) / 10;
+  const avgScore = items.length ? Math.round((totalScore / items.length) * 10) / 10 : 0;
+  const totalCv = Math.round(items.reduce((s, x) => s + x.cv, 0) * 10) / 10;
+  const weakest = items.length > 1 ? [...items].sort((a, b) => a.score - b.score)[0]?.id ?? null : null;
+
+  let cr = 5;
+  let cd = 150;
+  let atkPct = 12;
+  let flatAtk = 0;
+  let elemPct = 10; // бафф 2pc Sonata по умолчанию
+
+  for (const item of items) {
+    if (item.mainStat.includes('Crit Rate')) cr += 22;
+    if (item.mainStat.includes('Crit DMG')) cd += 44;
+    if (item.mainStat.includes('Element DMG')) elemPct += 30;
+    if (item.mainStat.includes('ATK 33%')) atkPct += 33;
+    else if (item.mainStat.includes('ATK 30%')) atkPct += 30;
+    else if (item.mainStat.includes('ATK 18%')) atkPct += 18;
+    if (item.cost === 1) flatAtk += 100;
+    else if (item.cost === 3) flatAtk += 100;
+    else if (item.cost === 4) flatAtk += 150;
+
+    for (const sl of item.slots ?? []) {
+      if (sl.statId === 'cr') cr += sl.value;
+      else if (sl.statId === 'cd') cd += sl.value;
+      else if (sl.statId === 'atk_pct') atkPct += sl.value;
+      else if (sl.statId === 'atk_flat') flatAtk += sl.value;
+      else if (sl.statId.endsWith('_dmg')) elemPct += sl.value * 0.5;
+    }
+  }
+
+  return {
+    totalCost,
+    overCost: totalCost > 12,
+    totalScore,
+    avgScore,
+    avgGrade: getGradeMeta(avgScore),
+    totalCv,
+    weakestId: weakest,
+    damagePrefill: {
+      baseAtk: Math.min(4500, Math.max(800, Math.round((900 * (1 + atkPct / 100) + flatAtk) / 25) * 25)),
+      critRatePct: Math.min(100, Math.max(5, Math.round(cr))),
+      critDmgPct: Math.min(380, Math.max(150, Math.round(cd / 2) * 2)),
+      elemBonusPct: Math.min(200, Math.max(0, Math.round(elemPct / 2) * 2)),
+      sourceLabel: items.length > 0 ? `${char.name} · комплект ${items.length}/5 Эхо` : char.name,
+    },
   };
 }
