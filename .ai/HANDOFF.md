@@ -19,6 +19,9 @@
   - «Командный тир-лист» сгруппирован по `.tier-row` (`T0`, `T0.5`, `T1`) для Башни и Пустошей; исправлен цвет не-T0 бейджей команд.
   - На `/news` добавлены активные баннеры Фазы II 3.8 (`Yangyang Xuanling`, `Suisui`, `Hiyuki`), архив Фазы I, публикации за декабрь 2026 (вкл. стрим 4.0) и статус `Патч 3.8`.
 
+- **Домен `stellarwiki.ru` (подготовка кода)**:
+  - В `supabase/functions/auth-api/index.ts`, `server/index.ts` и `src/utils/buildCard.ts` добавлен домен `stellarwiki.ru` (+ `www.stellarwiki.ru`, заголовок `Vary: Origin`, прежний `haradaakiragh.github.io` сохранён в белом списке).
+
 ## Проверки и безопасность
 - `npx oxlint src` (`147` файлов): `0` ошибок, `0` предупреждений. `npm run build`: без ошибок.
 - Все изменённые файлы `< 400` строк; `/login` и `public/` не изменялись.

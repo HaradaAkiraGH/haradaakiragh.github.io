@@ -3,13 +3,20 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import bcrypt from 'npm:bcryptjs@2.4.3';
 import jwt from 'npm:jsonwebtoken@9.0.2';
-const ALLOWED = ['http://localhost:5173', 'http://localhost:5174', 'https://haradaakiragh.github.io'];
+const ALLOWED = [
+  'http://localhost:5173',
+  'http://localhost:5174',
+  'https://haradaakiragh.github.io',
+  'https://stellarwiki.ru',
+  'https://www.stellarwiki.ru',
+];
 const corsHeaders = (req: Request): Record<string, string> => {
   const origin = req.headers.get('origin') ?? '';
   return {
-    'Access-Control-Allow-Origin': ALLOWED.includes(origin) ? origin : ALLOWED[2],
+    'Access-Control-Allow-Origin': ALLOWED.includes(origin) ? origin : 'https://stellarwiki.ru',
     'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+    Vary: 'Origin',
   };
 };
 const json = (data: unknown, status = 200, headers: Record<string, string> = {}) =>

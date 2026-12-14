@@ -145,7 +145,7 @@ export async function downloadBuildCard({
   ctx.fillText('STELLAR WIKI · FLEX CARD', 1165, 64);
   ctx.fillStyle = '#64748b';
   ctx.font = '500 13px Manrope, sans-serif';
-  ctx.fillText('haradaakiragh.github.io', 1165, 86);
+  ctx.fillText('stellarwiki.ru', 1165, 86);
   ctx.textAlign = 'left';
 
   // 6. Плашка Оружия и Эхо-набора

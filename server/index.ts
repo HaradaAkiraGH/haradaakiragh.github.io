@@ -15,6 +15,8 @@ app.use(cors({
     'http://localhost:5173',
     'http://localhost:5174',
     'https://haradaakiragh.github.io',
+    'https://stellarwiki.ru',
+    'https://www.stellarwiki.ru',
   ],
 }));
 app.use(express.json());
