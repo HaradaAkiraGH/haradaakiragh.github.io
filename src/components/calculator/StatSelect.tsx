@@ -53,10 +53,10 @@ export function StatSelect({ value, options, onChange, ariaLabel, compact }: Pro
         aria-expanded={open}
         aria-label={ariaLabel}
         className={`w-full rounded-xl bg-bg-secondary border border-glass-border hover:border-[rgb(var(--rim)/40%)] flex items-center justify-between gap-2 text-left transition-colors focus-ring ${
-          compact ? 'min-h-10 px-3 py-1.5 text-xs font-semibold' : 'min-h-11 px-3 py-2 text-sm font-semibold'
+          compact ? 'min-h-10 px-3 py-1.5 text-xs font-semibold' : 'h-11 px-3.5 text-sm font-semibold'
         } text-ivory`}
       >
-        <span className="leading-snug">{current?.label ?? '—'}</span>
+        <span className={compact ? 'leading-snug' : 'truncate'}>{current?.label ?? '—'}</span>
         <span className="flex items-center gap-1.5 shrink-0">
           {current?.tag && (
             <span className={`px-1.5 py-0.5 rounded-md border text-[10px] font-bold leading-none ${TAG_CLASS[current.tagTone ?? 'muted']}`}>

@@ -73,7 +73,7 @@ export function ResonatorPicker({ value, onChange }: Props) {
       </button>
 
       {open && (
-        <div className="absolute left-0 min-w-[265px] right-0 z-50 mt-2 rounded-2xl bg-bg-secondary border border-glass-border shadow-2xl p-2 space-y-2 animate-scale-in">
+        <div className="absolute left-0 right-0 z-50 mt-2 rounded-2xl bg-bg-secondary border border-glass-border shadow-2xl p-2 space-y-2 animate-scale-in">
           <div className="flex items-center gap-2 px-2.5 py-2 rounded-xl bg-bg border border-glass-border">
             <Search size={14} className="text-gray-400 shrink-0" />
             <input

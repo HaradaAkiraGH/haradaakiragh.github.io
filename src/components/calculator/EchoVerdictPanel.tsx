@@ -1,4 +1,4 @@
-import { Award, Layers, Plus, Swords, Trash2, Check, AlertTriangle, ArrowUpRight } from 'lucide-react';
+import { Award, Layers, Plus, Scale, Swords, Trash2, Check, AlertTriangle, ArrowUpRight } from 'lucide-react';
 import type { Character } from '../../data/types';
 import { getCharacterById } from '../../data/characters';
 import {
@@ -21,8 +21,12 @@ interface Props {
   loadoutItems: SavedEchoItem[];
   loadoutIds: string[];
   loadoutSummary: LoadoutSummary;
+  hasPastEcho: boolean;
+  pastEchoId?: string;
   onSaveEcho: () => void;
   onAddToLoadout: () => void;
+  onPinPastEcho: () => void;
+  onPinShelfAsPast: (item: SavedEchoItem) => void;
   onLoadEcho: (item: SavedEchoItem) => void;
   onToggleLoadout: (id: string) => void;
   onRemoveEcho: (id: string) => void;
@@ -44,8 +48,12 @@ export function EchoVerdictPanel({
   loadoutItems,
   loadoutIds,
   loadoutSummary,
+  hasPastEcho,
+  pastEchoId,
   onSaveEcho,
   onAddToLoadout,
+  onPinPastEcho,
+  onPinShelfAsPast,
   onLoadEcho,
   onToggleLoadout,
   onRemoveEcho,
@@ -136,6 +144,10 @@ export function EchoVerdictPanel({
             <Layers size={14} className="text-[#e0b892]" />
             <span>В комплект {character.name} ({loadoutItems.length}/5)</span>
           </button>
+          <button type="button" onClick={onPinPastEcho} className="ui-secondary w-full min-h-10 text-xs">
+            <Scale size={14} className="text-[#e0b892]" />
+            <span>{hasPastEcho ? 'Обновить «Прошлое» для сравнения' : 'Сравнить с новым («Прошлое»)'}</span>
+          </button>
         </div>
       </div>
 
@@ -213,6 +225,7 @@ export function EchoVerdictPanel({
             {savedEchoes.map((item) => {
               const ch = getCharacterById(item.charId);
               const inLoadout = loadoutIds.includes(item.id);
+              const isPinnedPast = pastEchoId === item.id;
               const isWeakest = inLoadout && loadoutSummary.weakestId === item.id;
               const subSummary = (item.slots ?? [])
                 .slice(0, 3)
@@ -255,6 +268,19 @@ export function EchoVerdictPanel({
                       <span className="px-2 py-0.5 rounded-md border border-glass-border bg-white/[0.06] text-ivory font-bold tabular-nums">
                         {item.grade} ({item.score})
                       </span>
+                      <button
+                        type="button"
+                        onClick={() => onPinShelfAsPast(item)}
+                        aria-label="Сравнить как прошлое Эхо"
+                        title={isPinnedPast ? 'Зафиксировано как «Прошлое»' : 'Сделать «Прошлым» для сравнения'}
+                        className={`p-1.5 rounded-lg border transition-colors focus-ring ${
+                          isPinnedPast
+                            ? 'border-[rgb(var(--rim)/55%)] bg-[rgb(var(--rim)/18%)] text-[#f2d2b4]'
+                            : 'bg-white/[0.04] text-gray-400 border-glass-border hover:text-ivory'
+                        }`}
+                      >
+                        <Scale size={12} />
+                      </button>
                       <button
                         type="button"
                         onClick={() => onToggleLoadout(item.id)}

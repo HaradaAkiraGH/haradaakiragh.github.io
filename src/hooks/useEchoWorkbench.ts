@@ -1,0 +1,264 @@
+import { useMemo, useState } from 'react';
+import { CHARACTERS, getCharacterById } from '../data/characters';
+import { useLocalStorage } from './useLocalStorage';
+import type { StatOption } from '../components/calculator/StatSelect';
+import { evaluateMainStat, getEchoCharacterProfile } from '../utils/echoProfiles';
+import { compareEchoes, serializeSnapshotKey, type EchoSnapshot } from '../utils/echoCompare';
+import {
+  DEFAULT_SLOTS,
+  MAIN_STATS_BY_COST,
+  SUBSTAT_MAP,
+  buildWeightsForCharacter,
+  evaluateEcho,
+  formatMainStatLabel,
+  makePresetSlots,
+  pickMainStatForCost,
+  snapRollValue,
+  summarizeLoadout,
+  type SavedEchoItem,
+  type SubstatSlot,
+} from '../utils/echoScore';
+
+function normalizeCost1MainStat(cost: 4 | 3 | 1, stat: string): string {
+  return cost === 1 && stat === 'DEF 22.8%' ? 'DEF 18%' : stat;
+}
+
+export function useEchoWorkbench() {
+  const [selectedCharId, setSelectedCharId] = useState('camellya');
+  const [echoCost, setEchoCost] = useState<4 | 3 | 1>(4);
+  const [mainStat, setMainStat] = useState<string>(MAIN_STATS_BY_COST[4][0]);
+  const [slots, setSlots] = useState<SubstatSlot[]>(DEFAULT_SLOTS);
+  const [echoDirty, setEchoDirty] = useState(false);
+
+  const [savedEchoes, setSavedEchoes] = useLocalStorage<SavedEchoItem[]>('ww_saved_echoes_v1', []);
+  const [loadoutsByChar, setLoadoutsByChar] = useLocalStorage<Record<string, string[]>>('ww_echo_loadouts_v1', {});
+  const [pastEcho, setPastEcho] = useLocalStorage<EchoSnapshot | null>('ww_echo_compare_past_v1', null);
+
+  const selectedChar = useMemo(
+    () => getCharacterById(selectedCharId) ?? CHARACTERS[0],
+    [selectedCharId],
+  );
+  const profile = useMemo(() => getEchoCharacterProfile(selectedChar), [selectedChar]);
+  const weights = useMemo(() => buildWeightsForCharacter(profile), [profile]);
+
+  const validMainStats = MAIN_STATS_BY_COST[echoCost];
+  const resolvedMainStat = validMainStats.includes(mainStat) ? mainStat : validMainStats[0];
+
+  const mainStatOptions: StatOption[] = useMemo(
+    () =>
+      validMainStats.map((stat) => {
+        const verdict = evaluateMainStat(profile, echoCost, stat, selectedChar.role, selectedChar.element);
+        return {
+          value: stat,
+          label: formatMainStatLabel(stat, selectedChar.element),
+          tag: verdict.tier === 'optimal' ? 'BiS' : verdict.tier === 'acceptable' ? 'Ок' : undefined,
+          tagTone: verdict.tier === 'optimal' ? 'best' : 'useful',
+        };
+      }),
+    [echoCost, profile, selectedChar.element, selectedChar.role, validMainStats],
+  );
+
+  const evaluation = useMemo(
+    () => evaluateEcho(slots, selectedChar, echoCost, resolvedMainStat),
+    [slots, selectedChar, echoCost, resolvedMainStat],
+  );
+
+  const currentLoadoutIds = useMemo(() => loadoutsByChar[selectedChar.id] ?? [], [loadoutsByChar, selectedChar.id]);
+  const currentLoadoutItems = useMemo(
+    () => currentLoadoutIds.map((id) => savedEchoes.find((x) => x.id === id)).filter(Boolean) as SavedEchoItem[],
+    [currentLoadoutIds, savedEchoes],
+  );
+  const loadoutSummary = useMemo(
+    () => summarizeLoadout(currentLoadoutItems, selectedChar),
+    [currentLoadoutItems, selectedChar],
+  );
+
+  const currentSnapshot: EchoSnapshot = useMemo(
+    () => ({
+      sourceCharId: selectedChar.id,
+      cost: echoCost,
+      mainStat: resolvedMainStat,
+      slots: slots.map((s) => ({ ...s })),
+    }),
+    [echoCost, resolvedMainStat, selectedChar.id, slots],
+  );
+  const comparison = useMemo(
+    () => (pastEcho ? compareEchoes(pastEcho, currentSnapshot, selectedChar) : null),
+    [currentSnapshot, pastEcho, selectedChar],
+  );
+  const compareIdentical = useMemo(
+    () => (pastEcho ? serializeSnapshotKey(pastEcho) === serializeSnapshotKey(currentSnapshot) : false),
+    [currentSnapshot, pastEcho],
+  );
+
+  const handleCharChange = (nextId: string) => {
+    setSelectedCharId(nextId);
+    const nextChar = getCharacterById(nextId);
+    if (!echoDirty && nextChar) {
+      setSlots(makePresetSlots(nextChar, 'good'));
+    }
+  };
+
+  const handleCostChange = (cost: 4 | 3 | 1) => {
+    setEchoCost(cost);
+    setMainStat((prev) => pickMainStatForCost(cost, prev, profile));
+  };
+
+  const updateSlotStat = (idx: number, nextStatId: string) => {
+    const def = SUBSTAT_MAP.get(nextStatId);
+    if (!def) return;
+    setEchoDirty(true);
+    setSlots((prev) => {
+      const existingIdx = prev.findIndex((slot, i) => i !== idx && slot.statId === nextStatId);
+      if (existingIdx !== -1) {
+        const next = [...prev];
+        const current = next[idx];
+        next[idx] = next[existingIdx];
+        next[existingIdx] = current;
+        return next;
+      }
+      return prev.map((item, i) => (i === idx ? { statId: def.id, value: def.rolls[def.defaultIdx] } : item));
+    });
+  };
+
+  const updateSlotValue = (idx: number, nextVal: number) => {
+    setEchoDirty(true);
+    setSlots((prev) => prev.map((item, i) => (i === idx ? { ...item, value: snapRollValue(item.statId, nextVal) } : item)));
+  };
+
+  const applyPreset = (tier: 'ideal' | 'good' | 'mid') => {
+    setEchoDirty(false);
+    setSlots(makePresetSlots(selectedChar, tier));
+  };
+
+  const buildSavedItem = (): SavedEchoItem => ({
+    id: `${Date.now()}`,
+    charId: selectedChar.id,
+    cost: echoCost,
+    mainStat: resolvedMainStat,
+    slots: slots.map((s) => ({ ...s })),
+    score: evaluation.score,
+    cv: evaluation.cv,
+    grade: evaluation.grade,
+  });
+
+  const findMatchingSaved = () => {
+    const slotKey = slots.map((s) => `${s.statId}:${s.value}`).join('|');
+    return savedEchoes.find(
+      (item) =>
+        item.charId === selectedChar.id &&
+        item.cost === echoCost &&
+        normalizeCost1MainStat(item.cost, item.mainStat) === resolvedMainStat &&
+        (item.slots ?? []).map((s) => `${s.statId}:${s.value}`).join('|') === slotKey,
+    );
+  };
+
+  const handleSaveEcho = () => {
+    const existing = findMatchingSaved();
+    if (existing) return existing;
+    const item = buildSavedItem();
+    setSavedEchoes([item, ...savedEchoes.slice(0, 19)]);
+    return item;
+  };
+
+  const handleAddToLoadout = () => {
+    const existing = findMatchingSaved();
+    const item = existing ?? buildSavedItem();
+    if (!existing) {
+      setSavedEchoes([item, ...savedEchoes.slice(0, 19)]);
+    }
+    if (currentLoadoutIds.includes(item.id)) return;
+    setLoadoutsByChar({
+      ...loadoutsByChar,
+      [selectedChar.id]: [...currentLoadoutIds.slice(0, 4), item.id],
+    });
+  };
+
+  const handleToggleLoadout = (id: string) => {
+    const exists = currentLoadoutIds.includes(id);
+    const next = exists ? currentLoadoutIds.filter((x) => x !== id) : [...currentLoadoutIds.slice(0, 4), id];
+    setLoadoutsByChar({ ...loadoutsByChar, [selectedChar.id]: next });
+  };
+
+  const handleLoadEcho = (item: SavedEchoItem) => {
+    if (getCharacterById(item.charId)) setSelectedCharId(item.charId);
+    setEchoCost(item.cost);
+    setMainStat(normalizeCost1MainStat(item.cost, item.mainStat));
+    if (item.slots?.length === 5) {
+      setEchoDirty(true);
+      setSlots(item.slots.map((s) => ({ statId: s.statId, value: snapRollValue(s.statId, s.value) })));
+    }
+  };
+
+  const handleRemoveEcho = (id: string) => {
+    setSavedEchoes(savedEchoes.filter((x) => x.id !== id));
+    const cleaned: Record<string, string[]> = {};
+    for (const [k, list] of Object.entries(loadoutsByChar)) {
+      cleaned[k] = list.filter((x) => x !== id);
+    }
+    setLoadoutsByChar(cleaned);
+    if (pastEcho?.id === id) setPastEcho({ ...pastEcho, id: undefined });
+  };
+
+  const handlePinCurrentAsPast = () => setPastEcho({ ...currentSnapshot });
+
+  const handlePinShelfAsPast = (item: SavedEchoItem) => {
+    setPastEcho({
+      id: item.id,
+      sourceCharId: item.charId,
+      cost: item.cost,
+      mainStat: normalizeCost1MainStat(item.cost, item.mainStat),
+      slots:
+        item.slots?.length === 5
+          ? item.slots.map((s) => ({ statId: s.statId, value: snapRollValue(s.statId, s.value) }))
+          : DEFAULT_SLOTS.map((s) => ({ ...s })),
+    });
+  };
+
+  const handleSwapPastAndCurrent = () => {
+    if (!pastEcho) return;
+    const prevPast = pastEcho;
+    setPastEcho({ ...currentSnapshot });
+    setEchoDirty(true);
+    setEchoCost(prevPast.cost);
+    setMainStat(normalizeCost1MainStat(prevPast.cost, prevPast.mainStat));
+    setSlots(prevPast.slots.map((s) => ({ statId: s.statId, value: snapRollValue(s.statId, s.value) })));
+  };
+
+  const clearPastEcho = () => setPastEcho(null);
+
+  return {
+    selectedChar,
+    selectedCharId,
+    profile,
+    weights,
+    echoCost,
+    resolvedMainStat,
+    setMainStat,
+    mainStatOptions,
+    slots,
+    evaluation,
+    savedEchoes,
+    currentLoadoutIds,
+    currentLoadoutItems,
+    loadoutSummary,
+    pastEcho,
+    currentSnapshot,
+    comparison,
+    compareIdentical,
+    handleCharChange,
+    handleCostChange,
+    updateSlotStat,
+    updateSlotValue,
+    applyPreset,
+    handleSaveEcho,
+    handleAddToLoadout,
+    handleToggleLoadout,
+    handleLoadEcho,
+    handleRemoveEcho,
+    handlePinCurrentAsPast,
+    handlePinShelfAsPast,
+    handleSwapPastAndCurrent,
+    clearPastEcho,
+  };
+}
