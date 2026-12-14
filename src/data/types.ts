@@ -1,3 +1,5 @@
+import type { PrydwenCharEntry } from './prydwenMeta';
+
 // Все типы данных проекта
 export type ElementType = 'Spectro' | 'Havoc' | 'Fusion' | 'Glacio' | 'Electro' | 'Aero';
 export type WeaponType = 'Sword' | 'Broadblade' | 'Pistol' | 'Gauntlets' | 'Rectifier';
@@ -40,6 +42,8 @@ export interface Character {
   weapon: WeaponType;
   role: CharacterRole;
   metaRating: { tower: Tier; realm: Tier };
+  prydwenMeta?: Partial<PrydwenCharEntry>;
+  lore?: string;
   strengths: string[];
   weaknesses: string[];
   echoSets: EchoSet[];

@@ -4,7 +4,7 @@ import { App } from './App';
 import './index.css';
 import { applyReduceMotion } from './hooks/useSettings';
 import { applyPalette } from './utils/palette';
-import { loadCharacterOverrides } from './data/overrides';
+import { initAdminRuntimeSync } from './utils/adminStorage';
 
 // Применяем сохранённые настройки до первой отрисовки
 try {
@@ -19,7 +19,7 @@ try {
 // Таймаут 2.5с: если API недоступен, сайт откроется на базовых данных.
 const boot = async () => {
   await Promise.race([
-    loadCharacterOverrides(),
+    initAdminRuntimeSync(),
     new Promise((resolve) => setTimeout(resolve, 2500)),
   ]);
 };

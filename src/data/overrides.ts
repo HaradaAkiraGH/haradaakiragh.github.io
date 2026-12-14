@@ -1,26 +1,25 @@
-// Серверные правки карточек: применяются ДО первой отрисовки,
-// поверх базовых данных из characters.ts + details/wave*.ts.
-// Нет сети или база пустая — сайт молча работает на бандле.
-import { CHARACTERS } from './characters';
-import { API_BASE } from '../utils/api';
+import { apiGetCharacterOverrides } from '../utils/api';
 
-export async function loadCharacterOverrides(): Promise<number> {
-  try {
-    const res = await fetch(`${API_BASE}/characters/overrides`);
-    if (!res.ok) return 0;
-    const body = await res.json().catch(() => null);
-    const list = body?.overrides;
-    if (!Array.isArray(list)) return 0;
-    let applied = 0;
-    for (const row of list) {
-      const char = CHARACTERS.find((c) => c.id === row?.id);
-      if (char && row.data && typeof row.data === 'object' && !Array.isArray(row.data)) {
-        Object.assign(char, row.data);
-        applied++;
-      }
-    }
-    return applied;
-  } catch {
-    return 0;
+type Patch = Record<string, unknown>;
+type OverrideMap = Record<string, Patch>;
+interface OverrideRow {
+  characterId?: string;
+  character_id?: string;
+  id?: string;
+  data?: Patch;
+  patch?: Patch;
+}
+
+// Один адаптер для первоначальной загрузки и повторного чтения из редактора.
+export async function loadCharacterOverrides(): Promise<OverrideMap> {
+  const response: { overrides?: OverrideRow[]; edits?: OverrideMap } = await apiGetCharacterOverrides();
+  if (!Array.isArray(response.overrides)) return response.edits ?? {};
+
+  const map: OverrideMap = {};
+  for (const row of response.overrides) {
+    const id = row?.characterId || row?.character_id || row?.id;
+    const patch = row?.data || row?.patch || { ...row };
+    if (id && typeof patch === 'object' && !Array.isArray(patch)) map[id] = patch;
   }
+  return map;
 }

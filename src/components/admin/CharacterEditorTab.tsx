@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Save, RotateCcw, Search, ExternalLink } from 'lucide-react';
 import { ELEMENTS, WEAPON_LABELS } from '../../utils/constants';
 import type { ElementType, WeaponType } from '../../data/types';
-import { PRYDWEN_CHAR_META } from '../../data/prydwenMeta';
+import { getTowerTier } from '../../utils/characterTier';
 import { ImagePlaceholder } from '../ui/ImagePlaceholder';
 import type { EditorModel } from '../../hooks/admin/useCharacterEditor';
 import { GeneralEditor } from './GeneralEditor';
@@ -86,7 +86,6 @@ export function CharacterEditorTab(props: EditorModel & { busy: boolean }) {
             const isCustom = customCharsList.some((x) => x.id === c.id);
             const isEdited =
               Boolean(localOverridesMap[c.id]) || Boolean(serverEdits[c.id]);
-            const pMeta = PRYDWEN_CHAR_META[c.id];
 
             return (
               <button
@@ -109,7 +108,7 @@ export function CharacterEditorTab(props: EditorModel & { busy: boolean }) {
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-extrabold truncate">{c.name}</p>
                   <p className="text-[10px] text-gray-400 truncate">
-                    {ELEMENTS[c.element].label} · {pMeta?.toa ?? 'T1'}
+                    {ELEMENTS[c.element].label} · {getTowerTier(c) ?? '—'}
                   </p>
                 </div>
                 {isCustom ? (

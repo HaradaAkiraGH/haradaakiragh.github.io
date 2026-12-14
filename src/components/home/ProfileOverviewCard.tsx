@@ -24,7 +24,8 @@ export function ProfileOverviewCard({ characterCount, luck, mapPercent, isAdmin,
   const title = PROFILE_TITLES.find((item) => item.id === titleId)?.name;
 
   return (
-    <section aria-labelledby="home-profile-heading" className="home-panel home-profile">
+    <section aria-labelledby="home-profile-heading" className="home-panel home-profile"
+      data-empty={!profile.uid && !profile.unionLevel && !avatarUrl && !bannerUrl && !title && !luck && !mapPercent}>
       {bannerUrl && (
         <img src={bannerUrl} alt="" className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-40 w-full object-cover opacity-30 [mask-image:linear-gradient(black,transparent)]" />
       )}

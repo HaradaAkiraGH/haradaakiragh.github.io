@@ -1,0 +1,74 @@
+.meta-heading, .meta-switches { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.meta-heading { justify-content: space-between; }
+.meta-switches > div { background: rgb(var(--bg-primary)); border-radius: 99px; }
+.meta-switches button { flex: auto; white-space: nowrap; border-radius: 99px; }
+.meta-filters { display: grid; gap: 14px; border-top: 1px solid var(--panel-line); padding-top: 18px; margin-top: 20px; }
+.meta-filters .mechanic { padding: 6px 10px; transition: background .2s, color .2s; }
+.meta-filters .mechanic:hover { border-color: var(--warm); }
+.meta-filters .mechanic[aria-pressed='true'] { background: rgb(var(--ivory)); color: rgb(var(--bg-primary)); }
+
+.tier-row {
+  display: grid;
+  grid-template-columns: 80px repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--panel-line);
+  border-radius: var(--panel-radius);
+  background: rgb(15 16 20 / 96%);
+  box-shadow: var(--panel-shadow);
+  overflow: hidden;
+}
+
+.tier-row > h2 {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 9px;
+  padding: 20px 4px;
+  font: 700 25px/1.1 var(--font-heading);
+  letter-spacing: -.04em;
+  background: rgb(255 255 255 / 4%);
+}
+
+.tier-row > h2 span, .team-tier {
+  padding: 4px 9px;
+  font: 600 12px/1.25 var(--font-body);
+  border-radius: 9px;
+  color: #dfdfe5;
+  background: rgb(255 255 255 / 6%);
+}
+
+.tier-row[data-tier='T0'] > h2, .team-tier {
+  background: linear-gradient(160deg, rgb(var(--rim) / 16%), transparent);
+  color: #ffd1a6;
+}
+
+.team-tier { font-size: 16px; border: 1px solid rgb(var(--rim) / 25%); flex-shrink: 0; }
+.tier-row[data-tier='none'] h2 { font-size: 14px; text-align: center; }
+.tier-column { padding: 16px; border-left: 1px solid var(--panel-line); }
+.tier-column:only-of-type { grid-column: 2 / -1; }
+.tier-column h3 { font-size: 13px; font-weight: 600; margin-bottom: 14px; color: #d8d8df; }
+.tier-members { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 17px 10px; }
+.echo-popularity { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,265px),1fr)); gap: 12px; }
+.echo-popularity article { padding: 16px; background: #18191e; border-radius: 16px; border: 1px solid var(--panel-line); }
+.echo-popularity h3 { font-weight: 700; display: flex; justify-content: space-between; gap: 10px; }
+.echo-popularity span { color: var(--warm); flex: none; font-size: 13px; }
+.echo-popularity p { margin-top: 8px; color: #c5c6cf; font-size: 13px; }
+.echo-popularity p:last-child { padding-top: 8px; border-top: 1px solid var(--panel-line); color: rgb(var(--ivory)); }
+
+@container (max-width: 755px) {
+  .tier-row { display: block; }
+  .tier-row > h2 { flex-direction: row; padding: 14px 18px; font-size: 22px; }
+  .tier-column { padding: 16px; border-inline: none; border-top: 1px solid var(--panel-line); }
+  .tier-column[data-empty=true] { display: none; }
+  .meta-switches { width: 100%; gap: 7px; }
+  .meta-switches > div { width: 100%; }
+  .meta-switches button { flex: 1; white-space: normal; padding-inline: 5px; }
+}
+
+@container (max-width: 465px) {
+  .meta-filters .filter-line:first-child { display: grid; grid-template-columns: 1fr 1fr; }
+  .meta-filters .filter-line:first-child span { display: none; }
+  .meta-filters .filter-line[aria-label='Механики'] { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+  .meta-filters .filter-line[aria-label='Механики'] > span { display: none; }
+  .meta-filters .mechanic { padding-inline: 1px; justify-content: center; min-height: 32px; align-items: center; }
+  .tier-members { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}

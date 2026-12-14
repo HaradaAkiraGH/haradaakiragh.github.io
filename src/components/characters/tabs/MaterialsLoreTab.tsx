@@ -1,64 +1,40 @@
-import { characterTitle } from '../../../utils/characterTitle';
 import { BookOpen, Gem } from 'lucide-react';
-import type { Character } from '../../../data/types';
+import type { Character, MaterialCategory } from '../../../data/types';
+
+type Material = MaterialCategory & { name?: string; count?: number };
 
 export function MaterialsLoreTab({ character }: { character: Character }) {
-  const charAny = character as any;
-
-  const title = characterTitle(character.title);
-  // Материалы
-  const materialsList: any[] = Array.isArray(charAny.materials)
-    ? charAny.materials
-    : [];
-
-  const loreText =
-    typeof charAny.lore === 'string' && charAny.lore.trim().length > 0
-      ? charAny.lore.trim()
-      : '';
+  const lore = typeof character.lore === 'string' ? character.lore.trim() : '';
+  const groups = Array.isArray(character.materials) ? character.materials : [];
+  const materials = groups.flatMap((category: Material) =>
+    category.items?.map(item => ({ ...item, type: category.type })) ??
+    [{ type: category.type, name: category.name, quantity: category.count, location: '' }],
+  );
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      <div className="glass-panel p-6 space-y-4">
-        <h2 className="text-xl font-black text-white flex items-center gap-2">
-          <BookOpen size={20} className="text-accent-light" />
-          <span>Биография и Лор резонатора</span>
-        </h2>
-        <p className="text-sm text-gray-200 leading-relaxed whitespace-pre-line bg-[#090a10]/85 p-5 rounded-2xl border border-white/10">
-          {loreText ||
-            `Архивная запись Соларис-3 о резонаторе ${character.name}${title ? ` (${title})` : ''}. Ты можешь дополнить биографию в панели администратора.`}
+    <div className="space-y-4 animate-fade-in">
+      <section className="spec-panel space-y-4">
+        <h2 className="flex items-center gap-2 font-bold"><BookOpen size={20} />Биография и лор</h2>
+        <p className="max-w-prose whitespace-pre-line text-sm leading-relaxed text-gray-200">
+          {lore || `В архиве пока нет биографии ${character.name}.`}
         </p>
-      </div>
-
-      {materialsList.length > 0 && (
-        <div className="glass-panel p-6 space-y-4">
-          <h2 className="text-xl font-black text-white flex items-center gap-2">
-            <Gem size={20} className="text-accent-light" />
-            <span>Ресурсы для полного вознесения (Lv. 90 и Форте 10)</span>
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-            {materialsList.map((m: any, idx: number) => (
-              <div
-                key={idx}
-                className="p-4 rounded-2xl bg-[#090a10]/90 border border-white/10 flex items-center justify-between gap-3"
-              >
-                <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-accent-light block">
-                    {m.type || 'Ресурс'}
-                  </span>
-                  <span className="text-sm font-extrabold text-white mt-0.5 block">
-                    {m.name}
-                  </span>
-                </div>
-                {m.count && (
-                  <span className="px-3 py-1 rounded-xl bg-white/[0.07] text-xs font-black text-amber-300">
-                    ×{m.count}
-                  </span>
-                )}
+      </section>
+      <section className="spec-panel space-y-4">
+        <h2 className="flex items-center gap-2 font-bold"><Gem size={20} />Вознесение до 90 уровня и Форте 10</h2>
+        {!materials.length && <p className="text-sm text-gray-300">Нет данных</p>}
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {materials.map((item, index) => (
+            <div key={index} className="guide-item flex items-center justify-between gap-3">
+              <div>
+                <span className="text-xs text-gray-300">{item.type || 'Ресурс'}</span>
+                <h3 className="font-bold">{item.name}</h3>
+                {item.location && <p className="text-xs text-gray-300">{item.location}</p>}
               </div>
-            ))}
-          </div>
+              {item.quantity != null && <span className="mechanic">×{item.quantity}</span>}
+            </div>
+          ))}
         </div>
-      )}
+      </section>
     </div>
   );
 }

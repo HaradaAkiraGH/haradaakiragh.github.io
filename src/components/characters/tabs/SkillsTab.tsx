@@ -14,9 +14,9 @@ export function SkillsTab({ character }: { character: Character }) {
     : [];
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-4 animate-fade-in">
       {skillPriorityList.length > 0 && (
-        <div className="glass-panel p-6 space-y-3">
+        <div className="spec-panel space-y-3">
           <h2 className="text-lg font-black text-white">
             Приоритет прокачки навыков Форте
           </h2>
@@ -24,19 +24,19 @@ export function SkillsTab({ character }: { character: Character }) {
             {skillPriorityList.map((sp: any, idx: number) => (
               <div
                 key={idx}
-                className="p-3.5 rounded-2xl bg-[#090a10]/85 border border-white/10 flex items-center justify-between"
+                className="guide-item flex items-center justify-between"
               >
                 <div>
                   <span className="text-xs font-extrabold text-white block">
                     {sp.name || sp.skill}
                   </span>
                   {sp.level && (
-                    <span className="text-[11px] text-gray-400">
+                    <span className="text-[11px] text-gray-300">
                       Рекомендуемый ур.: {sp.level}
                     </span>
                   )}
                 </div>
-                <span className="text-amber-300 text-xs font-black">
+                <span className="text-rim text-xs font-black">
                   {'★'.repeat(Number(sp.priority) || 5)}
                 </span>
               </div>
@@ -45,19 +45,20 @@ export function SkillsTab({ character }: { character: Character }) {
         </div>
       )}
 
-      <div className="glass-panel p-6 space-y-4">
+      <div className="spec-panel space-y-4">
         <h2 className="text-xl font-black text-white flex items-center gap-2">
-          <Sparkles size={20} className="text-accent-light" />
+          <Sparkles size={20} className="text-[#efbd93]" />
           <span>Активные навыки и Контур Форте</span>
         </h2>
+        {!skillsList.length && <p className="text-sm text-gray-300">Нет данных</p>}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {skillsList.map((sk: any, idx: number) => (
             <div
               key={idx}
-              className="p-4 rounded-2xl bg-[#090a10]/90 border border-white/10 space-y-2"
+              className="guide-item space-y-2"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="px-2.5 py-0.5 rounded-lg bg-accent/20 text-accent-light text-[10px] font-black uppercase tracking-wider">
+                <span className="px-2.5 py-0.5 rounded-lg bg-glass text-[#efbd93] text-[10px] font-black uppercase tracking-wider">
                   {sk.type || 'Skill'}
                 </span>
               </div>
@@ -70,24 +71,25 @@ export function SkillsTab({ character }: { character: Character }) {
         </div>
       </div>
 
-      <div className="glass-panel p-6 space-y-4">
+      <div className="spec-panel space-y-4">
         <h2 className="text-xl font-black text-white flex items-center gap-2">
-          <Shield size={20} className="text-amber-300" />
-          <span>Резонансные цепи (Созвездия S1–S6)</span>
+          <Shield size={20} className="text-rim" />
+          <span>Резонансные цепи S1–S6</span>
         </h2>
+        {!constellationsList.length && <p className="text-sm text-gray-300">Нет данных</p>}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {constellationsList.map((con: any, idx: number) => (
             <div
               key={idx}
-              className="p-4 rounded-2xl bg-[#090a10]/90 border border-white/10 flex items-start gap-3.5"
+              className="guide-item flex items-start gap-3.5"
             >
-              <span className="px-3 py-1.5 rounded-xl bg-amber-400 text-[#09090b] text-xs font-black shrink-0">
+              <span className="px-3 py-1.5 rounded-xl bg-ivory text-bg text-xs font-black shrink-0">
                 S{con.level ?? idx + 1}
               </span>
               <div className="space-y-1">
                 <h3 className="text-sm font-black text-white">{con.name}</h3>
                 <p className="text-xs text-gray-300 leading-relaxed">
-                  {con.description}
+                  {con.description || con.effect}
                 </p>
               </div>
             </div>

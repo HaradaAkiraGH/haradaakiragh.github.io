@@ -251,7 +251,10 @@ export const saveLuckSummaryCache = (summary: LuckSummaryCache): void => {
 export const getCachedResonanceChains = (): Record<string, number> => {
   try {
     const raw = localStorage.getItem(CHAINS_CACHE_KEY);
-    return raw ? (JSON.parse(raw) as Record<string, number>) : {};
+    const chains: Record<string, number> = raw ? JSON.parse(raw) : {};
+    return Object.fromEntries(Object.entries(chains).filter(([, value]) =>
+      Number.isInteger(value) && value >= 0 && value <= 6,
+    ));
   } catch {
     return {};
   }

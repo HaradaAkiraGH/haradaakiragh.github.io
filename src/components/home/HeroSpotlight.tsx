@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Calculator, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getCharacterById } from '../../data/characters';
-import { PRYDWEN_CHAR_META } from '../../data/prydwenMeta';
+import { getCharacterMeta } from '../../utils/characterTier';
 import type { ElementType } from '../../data/types';
 import { ELEMENTS, WEAPON_ICONS, WEAPON_LABELS } from '../../utils/constants';
 import { getCachedResonanceChains } from '../../utils/pullMatch';
@@ -54,9 +54,7 @@ export function HeroSpotlight() {
 
   const select = (next: number) => setIndex((next + count) % count);
   const element = ELEMENTS[character.element];
-  const meta = Object.hasOwn(PRYDWEN_CHAR_META, character.id) ? PRYDWEN_CHAR_META[character.id] : undefined;
-  const towerTier = meta?.toa ?? character.metaRating.tower;
-  const wastesTier = meta?.wastes ?? character.metaRating.realm;
+  const { toa: towerTier, wastes: wastesTier } = getCharacterMeta(character);
   const title = characterTitle(character.title);
   const chain = chains[character.id];
 
@@ -105,8 +103,8 @@ export function HeroSpotlight() {
               {WEAPON_LABELS[character.weapon]}
             </span>
             <div className="flex flex-wrap gap-1.5">
-              {towerTier !== '-' && <span className="spotlight-tier">Башня <b>{towerTier}</b></span>}
-              {wastesTier !== '-' && <span className="spotlight-tier">Wastes <b>{wastesTier}</b></span>}
+              {towerTier && <span className="spotlight-tier">Башня <b>{towerTier}</b></span>}
+              {wastesTier && <span className="spotlight-tier">Пустоши <b>{wastesTier}</b></span>}
               {typeof chain === 'number' && <span className="spotlight-tier" title="В коллекции">S{chain}</span>}
             </div>
           </div>

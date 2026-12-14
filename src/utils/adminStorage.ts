@@ -1,12 +1,12 @@
 // Движок динамического контента Админки:
 // 1) Хранение и синхронизация горизонтальных плиток Главной страницы (HomeTileItem[])
 // 2) Хранение 3 форматов изображений персонажа (card, icon, splash) + их координат смещения (X%, Y%, Scale%)
-// 3) Синхронизация тиров T0–T3 и тегов механик с глобальной таблицей PRYDWEN_CHAR_META
+// 3) Применение облачных и локальных правок без изменения справочника Prydwen.
 import { CHARACTERS } from '../data/characters';
 import { IMAGES } from '../data/images';
-import { PRYDWEN_CHAR_META, PrydwenTier, PrydwenRoleCol } from '../data/prydwenMeta';
 import type { Character } from '../data/types';
-import { apiGetCharacterOverrides, API_ENABLED } from './api';
+import { API_ENABLED } from './api';
+import { loadCharacterOverrides } from '../data/overrides';
 import { HOME_TILES_CLOUD_ID, saveHomeTiles } from './homeTilesStorage';
 
 export {
@@ -36,7 +36,8 @@ const CUSTOM_ART_POS_KEY = 'ww_admin_custom_art_pos_v1';
 const ORIGINAL_CHARS_SNAPSHOT: Map<string, Character> = new Map(
   CHARACTERS.map((c) => [c.id, JSON.parse(JSON.stringify(c)) as Character]),
 );
-const ORIGINAL_IMAGES_SNAPSHOT: Record<string, string> = { ...IMAGES };
+export const ORIGINAL_IMAGES_SNAPSHOT: Readonly<Record<string, string>> = { ...IMAGES };
+let cloudCharacters: Record<string, Record<string, unknown>> = {};
 
 export const CHARACTER_ICONS: Record<string, string> = {};
 export const CHARACTER_SPLASHES: Record<string, string> = {};
@@ -105,16 +106,12 @@ export const getCustomArtPosMap = (): Record<string, CharacterArtTransforms> => 
 };
 
 export const getCharacterArtUrls = (charId: string): CharacterArtBundle => {
-  const cards = getCustomImagesMap();
-  const icons = getCustomIconsMap();
-  const splashes = getCustomSplashesMap();
-  const posMap = getCustomArtPosMap();
-
-  const cardUrl = cards[charId] || IMAGES[charId] || '';
-  const iconUrl = icons[charId] || CHARACTER_ICONS[charId] || '';
-  const splashUrl = splashes[charId] || CHARACTER_SPLASHES[charId] || '';
-
-  const savedTransforms = posMap[charId] || CHARACTER_ART_TRANSFORMS[charId];
+  // Карты артов заполняются при старте и при каждой записи из редактора.
+  // Не разбираем повторно четыре JSON с изображениями на каждый портрет.
+  const cardUrl = IMAGES[charId] || '';
+  const iconUrl = CHARACTER_ICONS[charId] || '';
+  const splashUrl = CHARACTER_SPLASHES[charId] || '';
+  const savedTransforms = CHARACTER_ART_TRANSFORMS[charId];
   const transforms: CharacterArtTransforms = {
     card: { ...DEFAULT_ART_TRANSFORMS.card, ...(savedTransforms?.card ?? {}) },
     icon: { ...DEFAULT_ART_TRANSFORMS.icon, ...(savedTransforms?.icon ?? {}) },
@@ -239,6 +236,7 @@ export const removeLocalCharOverride = (charId: string): void => {
   try {
     const map = getLocalCharOverrides();
     delete map[charId];
+    delete cloudCharacters[charId];
     localStorage.setItem(CHAR_OVERRIDES_KEY, JSON.stringify(map));
 
     saveCharacterArtBundle(charId, {
@@ -277,6 +275,17 @@ export const syncAdminContentToRuntime = (
     }
   }
 
+  if (serverEdits) {
+    cloudCharacters = { ...serverEdits };
+    delete cloudCharacters[HOME_TILES_CLOUD_ID];
+  }
+
+  // Повторная синхронизация не должна оставлять удалённые URL, зум и смещения.
+  for (const map of [IMAGES, CHARACTER_ICONS, CHARACTER_SPLASHES, CHARACTER_ART_TRANSFORMS]) {
+    for (const key of Object.keys(map)) delete map[key];
+  }
+  Object.assign(IMAGES, ORIGINAL_IMAGES_SNAPSHOT);
+
   CHARACTERS.length = 0;
   for (const [, orig] of ORIGINAL_CHARS_SNAPSHOT.entries()) {
     CHARACTERS.push(JSON.parse(JSON.stringify(orig)) as Character);
@@ -291,10 +300,15 @@ export const syncAdminContentToRuntime = (
     }
   }
 
-  const mergedEdits: Record<string, Record<string, unknown>> = {
-    ...(serverEdits ?? {}),
-    ...(localOverrides as Record<string, Record<string, unknown>>),
-  };
+  const mergedEdits = { ...cloudCharacters };
+  for (const [id, local] of Object.entries(localOverrides)) {
+    const remote = cloudCharacters[id];
+    const merged = { ...remote, ...local };
+    if (local?.prydwenMeta && remote?.prydwenMeta) {
+      merged.prydwenMeta = { ...(remote.prydwenMeta as Character['prydwenMeta']), ...local.prydwenMeta };
+    }
+    mergedEdits[id] = merged;
+  }
 
   for (const [charId, patch] of Object.entries(mergedEdits)) {
     if (charId === HOME_TILES_CLOUD_ID || charId === '__home_tiles_config__') continue;
@@ -312,32 +326,6 @@ export const syncAdminContentToRuntime = (
     }
     if (rec.__artTransforms && typeof rec.__artTransforms === 'object') {
       CHARACTER_ART_TRANSFORMS[charId] = rec.__artTransforms as CharacterArtTransforms;
-    }
-
-    if (rec.prydwenMeta || rec.metaRating) {
-      const existingPrydwen = PRYDWEN_CHAR_META[charId] ?? {
-        toa: 'T1' as PrydwenTier,
-        wastes: 'T1' as PrydwenTier,
-        column: 'Main DPS' as PrydwenRoleCol,
-        tags: [],
-      };
-      const toaTier = (rec.prydwenMeta?.toa ||
-        rec.metaRating?.tower ||
-        existingPrydwen.toa) as PrydwenTier;
-      const wastesTier = (rec.prydwenMeta?.wastes ||
-        rec.metaRating?.realm ||
-        existingPrydwen.wastes) as PrydwenTier;
-      const col = (rec.prydwenMeta?.column || existingPrydwen.column) as PrydwenRoleCol;
-      const tags = Array.isArray(rec.prydwenMeta?.tags)
-        ? rec.prydwenMeta.tags
-        : existingPrydwen.tags;
-
-      PRYDWEN_CHAR_META[charId] = {
-        toa: toaTier,
-        wastes: wastesTier,
-        column: col,
-        tags,
-      };
     }
 
     const idx = CHARACTERS.findIndex((c) => c.id === charId);
@@ -364,24 +352,17 @@ export const syncAdminContentToRuntime = (
 
 async function loadCloudOverrides(): Promise<void> {
   try {
-    const res: any = await apiGetCharacterOverrides();
-    if (Array.isArray(res?.overrides)) {
-      const map: Record<string, Record<string, unknown>> = {};
-      for (const item of res.overrides) {
-        const cid = item.characterId || item.character_id || item.id;
-        if (cid) map[cid] = item.data || item.patch || item;
-      }
-      syncAdminContentToRuntime(map);
-    } else if (res?.edits) {
-      syncAdminContentToRuntime(res.edits);
-    }
+    syncAdminContentToRuntime(await loadCharacterOverrides());
   } catch {
     // работаем на локальном кэше
   }
 }
 
-let cloudSync: Promise<void> | undefined;
-export const initAdminRuntimeSync = async (): Promise<void> => {
-  syncAdminContentToRuntime();
-  if (API_ENABLED) await (cloudSync ??= loadCloudOverrides());
-};
+let initialSync: Promise<void> | undefined;
+export function initAdminRuntimeSync(): Promise<void> {
+  if (!initialSync) {
+    syncAdminContentToRuntime();
+    initialSync = API_ENABLED ? loadCloudOverrides() : Promise.resolve();
+  }
+  return initialSync;
+}

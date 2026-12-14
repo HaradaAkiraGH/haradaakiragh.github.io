@@ -1,7 +1,9 @@
+import type { ReactNode } from 'react';
+
 interface Props<T extends string> {
   label: string;
   value: T;
-  options: ReadonlyArray<{ value: T; label: string }>;
+  options: ReadonlyArray<{ value: T; label: ReactNode }>;
   onChange: (value: T) => void;
 }
 

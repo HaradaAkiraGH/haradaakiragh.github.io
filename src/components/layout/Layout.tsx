@@ -1,6 +1,6 @@
 // Общий каркас сайта: плавная синхронизация сворачивания сайдбара + автоподгрузка новых героев из админки
 import { useEffect, useState } from 'react';
-import { Outlet, useMatch } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import './navigation.css';
 import { Sidebar } from './Sidebar';
 import { MobileNav } from './MobileNav';
@@ -11,7 +11,9 @@ import { loadBestiary } from '../../hooks/useBestiaryEntries';
 import { initAdminRuntimeSync } from '../../utils/adminStorage';
 
 export const Layout = () => {
-  const isHome = Boolean(useMatch('/home'));
+  const { pathname } = useLocation();
+  const isHome = pathname === '/home';
+  const wide = isHome || pathname.startsWith('/characters') || pathname === '/meta';
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [collapsed, setCollapsed] = useLocalStorage<boolean>('ww_sidebar_collapsed', false);
   const [, setSyncTick] = useState(0);
@@ -50,7 +52,7 @@ export const Layout = () => {
           collapsed ? 'md:pl-[104px]' : 'md:pl-[268px]'
         }`}
       >
-        <div className={`mx-auto min-w-0 p-4 ${isHome ? 'max-w-[1540px] md:p-6' : 'max-w-7xl md:p-8 animate-fade-in'}`}>
+        <div className={`mx-auto min-w-0 p-4 ${wide ? 'max-w-[1540px] md:p-6' : 'max-w-7xl md:p-8'} ${isHome ? '' : 'animate-fade-in'}`}>
           <Outlet />
         </div>
       </main>

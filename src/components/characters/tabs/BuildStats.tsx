@@ -51,7 +51,7 @@ export function BuildStats({ character, previewLevel, setPreviewLevel }: BuildPr
     useMemo(() => {
       if (Array.isArray(charAny.targetStats) && charAny.targetStats.length > 0) {
         return charAny.targetStats.map((t: any) => ({
-          name: t.name || t.stat || 'Стат',
+          name: t.name || t.label || t.stat || 'Стат',
           value: t.value || '—',
           note: t.note || '',
         }));
@@ -64,111 +64,50 @@ export function BuildStats({ character, previewLevel, setPreviewLevel }: BuildPr
       ];
     }, [charAny.targetStats]);
 
-  return (
-    <div className="glass-panel p-6 space-y-5 solaris-crest">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-white/[0.08]">
-        <div>
-          <h2 className="text-xl font-black text-white flex items-center gap-2">
-            <Sliders size={20} className="text-accent-light" />
-            <span>Характеристики и Целевые показатели (Ур. {previewLevel})</span>
-          </h2>
-          <p className="text-xs text-gray-400 mt-0.5">
-            Передвигай ползунок с шагом 10 уровней, чтобы посмотреть рост характеристик резонатора
-          </p>
-        </div>
+  const stats = [
+    ['Базовое HP', scaledStats.hp.toLocaleString('ru-RU')],
+    ['Атака', scaledStats.atk.toLocaleString('ru-RU')],
+    ['Защита', scaledStats.def.toLocaleString('ru-RU')],
+    ['Восст. энергии', `${scaledStats.energyRegen}%`],
+  ];
 
-        {/* Ползунок уровней 10 - 90 (шаг 10) */}
-        <div className="w-full md:w-80 p-3.5 rounded-2xl bg-[#090b12]/90 border border-white/10 space-y-2">
-          <div className="flex items-center justify-between text-xs font-extrabold">
-            <span className="text-gray-400">Уровень персонажа:</span>
-            <span className="px-2.5 py-0.5 rounded-lg bg-accent/25 text-accent-light font-mono">
-              Lv. {previewLevel} / 90
-            </span>
+  return (
+    <section className="spec-panel space-y-5">
+      <div className="stat-heading">
+        <h2 className="flex items-center gap-2 font-bold"><Sliders size={19} />Характеристики</h2>
+        <div className="level-control">
+          <div className="flex items-center justify-between">
+            <label htmlFor="character-level">Уровень персонажа</label>
+            <strong>{previewLevel} / 90</strong>
           </div>
-          <input
-            type="range"
-            min={10}
-            max={90}
-            step={10}
-            value={previewLevel}
-            onChange={(e) => setPreviewLevel(Number(e.target.value))}
-            className="w-full accent-[#caa07d] cursor-pointer"
-          />
-          <div className="flex justify-between text-[10px] font-mono text-gray-500 px-0.5">
-            {[10, 20, 30, 40, 50, 60, 70, 80, 90].map((lvl) => (
-              <button
-                key={lvl}
-                type="button"
-                onClick={() => setPreviewLevel(lvl)}
-                className={`hover:text-white cursor-pointer ${
-                  previewLevel === lvl ? 'text-accent-light font-black' : ''
-                }`}
-              >
-                {lvl}
-              </button>
+          <input id="character-level" type="range" min={10} max={90} step={10} value={previewLevel}
+            onChange={event => setPreviewLevel(Number(event.target.value))} className="block w-full" />
+          <div className="flex justify-between">
+            {Object.keys(LEVEL_MULTIPLIERS).map(level => (
+              <button type="button" key={level} aria-pressed={Number(level) === previewLevel}
+                onClick={() => setPreviewLevel(Number(level))}>{level}</button>
             ))}
           </div>
         </div>
       </div>
-
-      {/* 4 плитки базовых статов на выбранном уровне */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-        <div className="p-4 rounded-2xl bg-[#090a10]/85 border border-white/[0.08]">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block">
-            Базовое HP (Lv.{previewLevel})
-          </span>
-          <strong className="text-2xl font-black text-emerald-300 tabular-nums mt-1 block">
-            {scaledStats.hp.toLocaleString('ru-RU')}
-          </strong>
-        </div>
-        <div className="p-4 rounded-2xl bg-[#090a10]/85 border border-white/[0.08]">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block">
-            Базовая Атака (Lv.{previewLevel})
-          </span>
-          <strong className="text-2xl font-black text-amber-300 tabular-nums mt-1 block">
-            {scaledStats.atk.toLocaleString('ru-RU')}
-          </strong>
-        </div>
-        <div className="p-4 rounded-2xl bg-[#090a10]/85 border border-white/[0.08]">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block">
-            Базовая Защита (Lv.{previewLevel})
-          </span>
-          <strong className="text-2xl font-black text-sky-300 tabular-nums mt-1 block">
-            {scaledStats.def.toLocaleString('ru-RU')}
-          </strong>
-        </div>
-        <div className="p-4 rounded-2xl bg-[#090a10]/85 border border-white/[0.08]">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block">
-            Восст. энергии (ER)
-          </span>
-          <strong className="text-2xl font-black text-purple-300 tabular-nums mt-1 block">
-            {scaledStats.energyRegen}%
-          </strong>
-        </div>
-      </div>
-
-      {/* Целевые показатели статов на 90 ур. (финальная сборка с Эхо и оружием) */}
-      <div className="pt-2 space-y-3">
-        <h3 className="text-xs font-black uppercase tracking-wider text-accent-light">
-          Целевые показатели статов в готовом билде (Lv. 90 с Эхо)
-        </h3>
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          {targetStatsList.map((st, idx) => (
-            <div
-              key={idx}
-              className="p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 flex flex-col justify-between"
-            >
-              <span className="text-xs font-bold text-gray-400">{st.name}</span>
-              <span className="text-lg font-black text-white mt-1">{st.value}</span>
-              {st.note && (
-                <span className="text-[11px] text-accent-light/90 mt-1">
-                  {st.note}
-                </span>
-              )}
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
+      <dl className="stat-grid">
+        {stats.map(([label, value]) => (
+          <div key={label} className="guide-item">
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <h3 className="font-semibold">Целевые показатели с Эхо на 90 уровне</h3>
+      <dl className="stat-grid targets">
+        {targetStatsList.map((st, idx) => (
+          <div key={idx} className="guide-item">
+            <dt>{st.name}</dt>
+            <dd>{st.value}</dd>
+            {st.note && <dd className="stat-note">{st.note}</dd>}
+          </div>
+        ))}
+      </dl>
+    </section>
   );
 }

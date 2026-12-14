@@ -146,6 +146,9 @@
 
 @media (max-width: 639px) {
   .home-profile { gap: 16px; }
+  .home-profile[data-empty='true'] { gap: 11px; padding-block: 15px; --meter-size: 72px; }
+  .home-profile[data-empty='true'] .profile-metrics { padding-block: 10px; }
+  .home-profile[data-empty='true'] .profile-facts { gap: 8px; }
   .profile-avatar { width: 48px; height: 48px; }
   .profile-metrics { padding-block: 14px; }
   .home-kicker { font-size: 10px; }

@@ -20,8 +20,8 @@ const DEFAULT_PROFILE: PlayerProfile = {
 export const BuildSharer = ({ character }: { character: Character }) => {
   const [profile] = useLocalStorage<PlayerProfile>('ww_profile', DEFAULT_PROFILE);
 
-  const defaultWeapon = character.weapons[0]?.name ?? '';
-  const defaultEcho = character.echoSets[0]?.name ?? '';
+  const defaultWeapon = character.weapons?.[0]?.name ?? '';
+  const defaultEcho = character.echoSets?.[0]?.name ?? '';
 
   const [level, setLevel] = useState(90);
   const [chain, setChain] = useState<number>(() => getCharacterResonanceChain(character.id) ?? 0);
@@ -76,14 +76,14 @@ export const BuildSharer = ({ character }: { character: Character }) => {
   };
 
   return (
-    <div className="p-5 rounded-2xl bg-black/35 border border-white/10 space-y-5 mt-6">
+    <div className="spec-panel space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h4 className="text-base font-extrabold text-ivory flex items-center gap-2">
             <Sparkles size={17} className="text-accent-light" />
             <span>Поделиться билдом</span>
           </h4>
-          <p className="text-xs text-gray-400 mt-0.5">
+          <p className="text-xs text-gray-300 mt-0.5">
             Настрой свои статы и скачай готовую карточку персонажа в PNG или поделись ссылкой
           </p>
         </div>
@@ -93,7 +93,7 @@ export const BuildSharer = ({ character }: { character: Character }) => {
             type="button"
             onClick={downloadPngCard}
             disabled={generatingPng}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#caa07d] to-[#f7ece6] text-[#09090b] text-xs font-extrabold hover:brightness-105 transition-all focus-ring disabled:opacity-50"
+            className="ui-secondary focus-ring disabled:opacity-50"
           >
             <Download size={15} />
             <span>{generatingPng ? 'Рендерим PNG...' : 'Скачать PNG-карточку'}</span>
@@ -102,16 +102,16 @@ export const BuildSharer = ({ character }: { character: Character }) => {
           <button
             type="button"
             onClick={copyShareLink}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/15 text-xs font-bold text-ivory transition-all focus-ring"
+            className="ui-primary focus-ring"
           >
             {copiedLink ? (
               <>
-                <Check size={15} className="text-emerald-400" />
-                <span className="text-emerald-300">Ссылка скопирована!</span>
+                <Check size={15} className="text-bg" />
+                <span className="text-bg">Ссылка скопирована!</span>
               </>
             ) : (
               <>
-                <Share2 size={15} className="text-accent-light" />
+                <Share2 size={15} />
                 <span>Скопировать ссылку</span>
               </>
             )}
@@ -123,7 +123,7 @@ export const BuildSharer = ({ character }: { character: Character }) => {
       {/* Настройки карточки */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
         <label className="block">
-          <span className="block text-[11px] text-gray-400 mb-1 flex items-center gap-1">
+          <span className="block text-[11px] text-gray-300 mb-1 flex items-center gap-1">
             <Sliders size={11} /> Уровень
           </span>
           <input
@@ -132,16 +132,16 @@ export const BuildSharer = ({ character }: { character: Character }) => {
             max={90}
             value={level}
             onChange={(e) => setLevel(Number(e.target.value))}
-            className="w-full bg-bg-secondary border border-glass-border rounded-xl px-3 py-2 text-xs text-ivory"
+            className="w-full min-w-0 bg-bg-elevated border border-glass-border rounded-xl px-3 py-2 text-xs text-ivory"
           />
         </label>
 
         <label className="block">
-          <span className="block text-[11px] text-gray-400 mb-1">Цепь резонанса (S0–S6)</span>
+          <span className="block text-[11px] text-gray-300 mb-1">Цепь резонанса (S0–S6)</span>
           <select
             value={chain}
             onChange={(e) => setChain(Number(e.target.value))}
-            className="w-full bg-bg-secondary border border-glass-border rounded-xl px-3 py-2 text-xs text-amber-300 font-bold"
+            className="w-full min-w-0 bg-bg-elevated border border-glass-border rounded-xl px-3 py-2 text-xs text-ivory font-bold"
           >
             {[0, 1, 2, 3, 4, 5, 6].map((s) => (
               <option key={s} value={s}>
@@ -152,78 +152,78 @@ export const BuildSharer = ({ character }: { character: Character }) => {
         </label>
 
         <label className="block">
-          <span className="block text-[11px] text-gray-400 mb-1">Оружие</span>
+          <span className="block text-[11px] text-gray-300 mb-1">Оружие</span>
           <input
             type="text"
             value={weapon}
             onChange={(e) => setWeapon(e.target.value)}
-            className="w-full bg-bg-secondary border border-glass-border rounded-xl px-3 py-2 text-xs text-ivory"
+            className="w-full min-w-0 bg-bg-elevated border border-glass-border rounded-xl px-3 py-2 text-xs text-ivory"
           />
         </label>
 
         <label className="block">
-          <span className="block text-[11px] text-gray-400 mb-1">Эхо-набор</span>
+          <span className="block text-[11px] text-gray-300 mb-1">Эхо-набор</span>
           <input
             type="text"
             value={echoSet}
             onChange={(e) => setEchoSet(e.target.value)}
-            className="w-full bg-bg-secondary border border-glass-border rounded-xl px-3 py-2 text-xs text-ivory"
+            className="w-full min-w-0 bg-bg-elevated border border-glass-border rounded-xl px-3 py-2 text-xs text-ivory"
           />
         </label>
 
         <label className="block">
-          <span className="block text-[11px] text-gray-400 mb-1">Crit Rate</span>
+          <span className="block text-[11px] text-gray-300 mb-1">Crit Rate</span>
           <input
             type="text"
             value={critRate}
             onChange={(e) => setCritRate(e.target.value)}
-            className="w-full bg-bg-secondary border border-glass-border rounded-xl px-3 py-2 text-xs text-ivory font-mono"
+            className="w-full min-w-0 bg-bg-elevated border border-glass-border rounded-xl px-3 py-2 text-xs text-ivory font-mono"
           />
         </label>
 
         <label className="block">
-          <span className="block text-[11px] text-gray-400 mb-1">Crit DMG</span>
+          <span className="block text-[11px] text-gray-300 mb-1">Crit DMG</span>
           <input
             type="text"
             value={critDmg}
             onChange={(e) => setCritDmg(e.target.value)}
-            className="w-full bg-bg-secondary border border-glass-border rounded-xl px-3 py-2 text-xs text-ivory font-mono"
+            className="w-full min-w-0 bg-bg-elevated border border-glass-border rounded-xl px-3 py-2 text-xs text-ivory font-mono"
           />
         </label>
 
         <label className="block">
-          <span className="block text-[11px] text-gray-400 mb-1">ATK</span>
+          <span className="block text-[11px] text-gray-300 mb-1">ATK</span>
           <input
             type="text"
             value={atk}
             onChange={(e) => setAtk(e.target.value)}
-            className="w-full bg-bg-secondary border border-glass-border rounded-xl px-3 py-2 text-xs text-ivory font-mono"
+            className="w-full min-w-0 bg-bg-elevated border border-glass-border rounded-xl px-3 py-2 text-xs text-ivory font-mono"
           />
         </label>
 
         <label className="block">
-          <span className="block text-[11px] text-gray-400 mb-1">Energy Regen</span>
+          <span className="block text-[11px] text-gray-300 mb-1">Energy Regen</span>
           <input
             type="text"
             value={er}
             onChange={(e) => setEr(e.target.value)}
-            className="w-full bg-bg-secondary border border-glass-border rounded-xl px-3 py-2 text-xs text-ivory font-mono"
+            className="w-full min-w-0 bg-bg-elevated border border-glass-border rounded-xl px-3 py-2 text-xs text-ivory font-mono"
           />
         </label>
       </div>
 
       <label className="block">
-        <span className="block text-[11px] text-gray-400 mb-1">Комментарий к сборке</span>
+        <span className="block text-[11px] text-gray-300 mb-1">Комментарий к сборке</span>
         <input
           type="text"
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          className="w-full bg-bg-secondary border border-glass-border rounded-xl px-3 py-2 text-xs text-ivory"
+          className="w-full min-w-0 bg-bg-elevated border border-glass-border rounded-xl px-3 py-2 text-xs text-ivory"
         />
       </label>
 
       {/* Живое превью карточки на странице */}
-      <div className="rounded-2xl overflow-hidden border border-white/15 bg-gradient-to-br from-[#0c0e16] via-[#131624] to-[#090a10] p-4 sm:p-5 grid grid-cols-1 md:grid-cols-[200px,1fr] gap-5 items-center">
+      <div className="rounded-2xl overflow-hidden border border-white/15 bg-bg-elevated p-4 sm:p-5 grid grid-cols-1 md:grid-cols-[200px,1fr] gap-5 items-center">
         <div className="relative h-56 md:h-full min-h-[210px] rounded-xl overflow-hidden border border-white/15">
           <ImagePlaceholder
             id={character.id}
@@ -231,7 +231,7 @@ export const BuildSharer = ({ character }: { character: Character }) => {
             element={character.element}
             className="w-full h-full object-cover object-top"
           />
-          <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-amber-400 text-[#09090b] text-xs font-black shadow">
+          <span className="absolute top-2.5 left-2.5 px-2.5 py-1 rounded-lg bg-ivory text-bg text-xs font-black shadow">
             S{chain}
           </span>
           <div className="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-black/90 via-black/50 to-transparent">
@@ -244,7 +244,7 @@ export const BuildSharer = ({ character }: { character: Character }) => {
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-2.5">
             <div>
               <p className="text-sm font-extrabold text-ivory">Ровер: {profile.nickname}</p>
-              <p className="text-[11px] font-mono text-gray-400">
+              <p className="text-[11px] font-mono text-gray-300">
                 UID: {profile.uid || '—'} · UL {profile.unionLevel || '—'}
               </p>
             </div>
@@ -255,30 +255,30 @@ export const BuildSharer = ({ character }: { character: Character }) => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
             <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10">
-              <span className="text-[10px] text-gray-400 uppercase block">Оружие</span>
-              <strong className="text-white truncate block mt-0.5">{weapon || 'Нет данных'}</strong>
+              <span className="text-[10px] text-gray-300 uppercase block">Оружие</span>
+              <strong className="text-white block mt-0.5">{weapon || 'Нет данных'}</strong>
             </div>
             <div className="p-2.5 rounded-xl bg-white/[0.04] border border-white/10">
-              <span className="text-[10px] text-gray-400 uppercase block">Эхо-набор</span>
-              <strong className="text-white truncate block mt-0.5">{echoSet || 'Нет данных'}</strong>
+              <span className="text-[10px] text-gray-300 uppercase block">Эхо-набор</span>
+              <strong className="text-white block mt-0.5">{echoSet || 'Нет данных'}</strong>
             </div>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
             <div className="p-2 rounded-xl bg-black/40 border border-white/10">
-              <span className="text-[10px] text-gray-400 block">Crit Rate</span>
+              <span className="text-[10px] text-gray-300 block">Crit Rate</span>
               <strong className="text-sm font-black text-accent-light">{critRate}</strong>
             </div>
             <div className="p-2 rounded-xl bg-black/40 border border-white/10">
-              <span className="text-[10px] text-gray-400 block">Crit DMG</span>
+              <span className="text-[10px] text-gray-300 block">Crit DMG</span>
               <strong className="text-sm font-black text-accent-light">{critDmg}</strong>
             </div>
             <div className="p-2 rounded-xl bg-black/40 border border-white/10">
-              <span className="text-[10px] text-gray-400 block">ATK</span>
+              <span className="text-[10px] text-gray-300 block">ATK</span>
               <strong className="text-sm font-black text-white">{atk}</strong>
             </div>
             <div className="p-2 rounded-xl bg-black/40 border border-white/10">
-              <span className="text-[10px] text-gray-400 block">Energy Regen</span>
+              <span className="text-[10px] text-gray-300 block">Energy Regen</span>
               <strong className="text-sm font-black text-white">{er}</strong>
             </div>
           </div>

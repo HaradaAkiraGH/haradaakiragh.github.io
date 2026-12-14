@@ -15,9 +15,10 @@ interface Props {
   options: FilterOption[];
   onChange: (v: string) => void;
   ariaLabel: string;
+  align?: 'start' | 'end';
 }
 
-export const FilterDropdown = ({ value, options, onChange, ariaLabel }: Props) => {
+export const FilterDropdown = ({ value, options, onChange, ariaLabel, align = 'start' }: Props) => {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -38,7 +39,7 @@ export const FilterDropdown = ({ value, options, onChange, ariaLabel }: Props) =
   }, []);
 
   const current = options.find((o) => o.value === value);
-  const isActive = !!current && current.value !== 'all';
+  const isActive = !!current && current.value !== 'all' && current.value !== 'default';
 
   return (
     <div className="relative" ref={ref}>
@@ -47,7 +48,7 @@ export const FilterDropdown = ({ value, options, onChange, ariaLabel }: Props) =
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-label={ariaLabel}
-        className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border text-sm transition-all focus-ring ${
+        className={`flex items-center justify-between min-h-9 gap-1.5 px-3 py-2 rounded-full border text-xs transition-colors focus-ring ${
           isActive
             ? 'bg-ivory border-ivory text-bg'
             : open
@@ -70,7 +71,7 @@ export const FilterDropdown = ({ value, options, onChange, ariaLabel }: Props) =
             transition={{ duration: 0.15 }}
             role="listbox"
             aria-label={ariaLabel}
-            className="absolute z-40 mt-2 left-0 w-max min-w-full p-1.5 rounded-xl bg-bg-elevated border border-glass-border shadow-2xl"
+            className={`absolute z-40 mt-2 w-max min-w-full p-1.5 rounded-2xl bg-bg-elevated border border-glass-border shadow-2xl ${align === 'end' ? 'right-0' : 'left-0'}`}
           >
             {options.map((o) => {
               const selected = o.value === value;

@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { CHARACTERS } from '../data/characters';
 import { useAuth } from '../hooks/useAuth';
-import { apiGetCharacterOverrides } from '../utils/api';
+import { loadCharacterOverrides } from '../data/overrides';
 import { syncAdminContentToRuntime, getHomeTiles } from '../utils/adminStorage';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { useAdminTiles } from '../hooks/admin/useAdminTiles';
@@ -68,17 +68,8 @@ export const AdminPage = () => {
   const { allBestiaryMerged } = bestiary;
 
   useEffect(() => {
-    apiGetCharacterOverrides()
-      .then((r: any) => {
-        const map: Record<string, Record<string, unknown>> = {};
-        if (Array.isArray(r?.overrides)) {
-          for (const item of r.overrides) {
-            const cid = item.characterId || item.character_id || item.id;
-            if (cid) map[cid] = item.data || item.patch || item;
-          }
-        } else if (r?.edits) {
-          Object.assign(map, r.edits);
-        }
+    loadCharacterOverrides()
+      .then(map => {
         setServerEdits(map);
         syncAdminContentToRuntime(map);
         setHomeTilesState(getHomeTiles());

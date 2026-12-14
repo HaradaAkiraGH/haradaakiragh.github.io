@@ -1,0 +1,64 @@
+.member {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  border-radius: 14px;
+  line-height: 1.3;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.member-portrait {
+  position: relative;
+  isolation: isolate;
+  width: min(100%, 94px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 17px;
+  border: 1px solid var(--panel-line);
+  background: #202126;
+  transition: box-shadow .22s, border-color .22s, transform .22s var(--ease-out);
+}
+
+.member-portrait > img { display: block; }
+.member-element, .member-chain {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  background: rgb(10 11 14 / 90%);
+  border: 1px solid rgb(255 255 255 / 15%);
+  border-radius: 8px;
+}
+
+.member-element { top: 4px; left: 4px; width: 22px; height: 22px; }
+.member-element img { width: 14px; height: 14px; }
+.member-chain { bottom: 4px; right: 4px; color: #ffe0be; font: 600 11px var(--font-body); padding: 3px 5px; }
+.member-name { margin-top: 7px; color: rgb(var(--ivory)); font-weight: 600; font-size: 12px; }
+.member-note { color: #bfbdc5; font-size: 11px; margin-top: 3px; }
+
+.member:is(:hover, :focus-visible) .member-portrait {
+  border-color: var(--warm);
+  box-shadow: 0 -3px 18px -8px rgb(var(--rim) / 55%);
+}
+
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .member:hover .member-portrait { transform: translateY(-2px); }
+}
+
+.squad-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 355px), 1fr)); gap: 16px; }
+.squad {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  padding: clamp(14px, 1.8cqw, 22px);
+  background: rgb(var(--bg-secondary) / 96%);
+  border: 1px solid var(--panel-line);
+  border-radius: 22px;
+  box-shadow: var(--panel-shadow);
+}
+.squad h3 { font-weight: 700; font-size: 18px; line-height: 1.35; }
+.squad-subtitle { color: var(--warm); font-size: 12px; margin-top: 4px; }
+.squad-members { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.squad-note { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--panel-line); color: #ceced7; font-size: 13px; line-height: 1.6; }

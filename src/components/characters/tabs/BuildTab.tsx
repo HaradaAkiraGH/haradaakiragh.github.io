@@ -16,54 +16,55 @@ export function BuildTab({ character, previewLevel, setPreviewLevel }: BuildProp
     : [];
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-4 animate-fade-in">
       <BuildStats character={character} previewLevel={previewLevel} setPreviewLevel={setPreviewLevel} />
 
       {/* БЛОК 2: ЛУЧШИЕ НАБОРЫ ЭХО (Схема Cost, Мейн-статы, Приоритет саб-статов) */}
-      <div className="glass-panel p-6 space-y-5">
+      <div className="spec-panel space-y-5">
         <div>
           <h2 className="text-xl font-black text-white flex items-center gap-2">
             <Layers size={20} className="text-accent-light" />
-            <span>Лучшие наборы Эхо и Характеристики слотов</span>
+            <span>Наборы Эхо</span>
           </h2>
-          <p className="text-xs text-gray-400 mt-0.5">
-            Оптимальные сонатные сеты, схема Cost, главные статы и приоритет саб-статов
+          <p className="text-xs text-gray-300 mt-0.5">
+            {echoSetsList.length ? 'Схема Cost, основные и дополнительные характеристики' : 'Нет данных'}
           </p>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {echoSetsList.map((es: any, idx: number) => {
-            const costLayout = es.costLayout || charAny.echoCostLayout || '4-3-3-1-1';
+            const costLayout = es.costLayout || es.distribution || charAny.echoCostLayout || '4-3-3-1-1';
             const cost4Main = es.cost4Main || 'Crit Rate / Crit DMG';
             const cost3Main = es.cost3Main || `${character.element} DMG% / ATK%`;
             const cost1Main = es.cost1Main || 'ATK%';
+            const substats = es.substats ?? es.subStats;
             const substatPrio =
               es.substatsPriority ||
-              (Array.isArray(es.substats) && es.substats.length > 0
-                ? es.substats.join(' > ')
+              (Array.isArray(substats) && substats.length
+                ? substats.join(' > ')
                 : 'Crit Rate = Crit DMG > ATK% > Energy Regen');
 
             return (
               <div
                 key={idx}
-                className="p-5 rounded-2xl bg-[#090a10]/90 border border-white/10 space-y-4 flex flex-col justify-between"
+                className="guide-item space-y-4 flex flex-col justify-between"
               >
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <span className="px-2.5 py-1 rounded-lg bg-accent/20 text-accent-light text-xs font-black">
+                      <span className="px-2.5 py-1 rounded-lg bg-glass text-ivory text-xs font-black">
                         #{idx + 1}
                       </span>
                       <h3 className="text-base font-black text-white">{es.name}</h3>
                     </div>
-                    <span className="px-3 py-1 rounded-xl bg-amber-500/15 border border-amber-400/40 text-amber-300 text-xs font-extrabold">
+                    <span className="mechanic">
                       Схема Cost: {costLayout}
                     </span>
                   </div>
 
                   {es.cost4 && (
                     <div className="text-xs text-gray-300">
-                      <span className="text-gray-500 font-bold">Главное Эхо (Cost 4): </span>
+                      <span className="text-gray-300 font-bold">Главное Эхо (Cost 4): </span>
                       <span className="font-extrabold text-accent-light">{es.cost4}</span>
                     </div>
                   )}
@@ -77,36 +78,18 @@ export function BuildTab({ character, previewLevel, setPreviewLevel }: BuildProp
 
                 {/* Мейн-статы по Cost 4 / Cost 3 / Cost 1 */}
                 <div className="space-y-2.5 pt-2 border-t border-white/[0.07]">
-                  <div className="grid grid-cols-3 gap-2 text-xs">
-                    <div className="p-2.5 rounded-xl bg-black/50 border border-white/[0.07]">
-                      <span className="text-[10px] font-bold uppercase text-amber-300 block">
-                        Cost 4 (Мейн)
-                      </span>
-                      <span className="font-extrabold text-white mt-0.5 block">
-                        {cost4Main}
-                      </span>
-                    </div>
-                    <div className="p-2.5 rounded-xl bg-black/50 border border-white/[0.07]">
-                      <span className="text-[10px] font-bold uppercase text-purple-300 block">
-                        Cost 3 (Мейн)
-                      </span>
-                      <span className="font-extrabold text-white mt-0.5 block">
-                        {cost3Main}
-                      </span>
-                    </div>
-                    <div className="p-2.5 rounded-xl bg-black/50 border border-white/[0.07]">
-                      <span className="text-[10px] font-bold uppercase text-cyan-300 block">
-                        Cost 1 (Мейн)
-                      </span>
-                      <span className="font-extrabold text-white mt-0.5 block">
-                        {cost1Main}
-                      </span>
-                    </div>
+                  <div className="echo-layout">
+                    {[[4, cost4Main], [3, cost3Main], [1, cost1Main]].map(([cost, stat]) => (
+                      <div key={cost}>
+                        <span>Cost {cost}</span>
+                        <strong>{stat}</strong>
+                      </div>
+                    ))}
                   </div>
 
                   {/* Приоритет саб-статов */}
-                  <div className="p-3 rounded-xl bg-black/50 border border-white/[0.07]">
-                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-gray-400 block">
+                  <div className="p-3 rounded-xl bg-bg/60 border border-white/[0.07]">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider text-gray-300 block">
                       Приоритет саб-статов:
                     </span>
                     <span className="text-xs font-extrabold text-accent-light mt-1 block">
@@ -121,15 +104,15 @@ export function BuildTab({ character, previewLevel, setPreviewLevel }: BuildProp
       </div>
 
       {/* БЛОК 3: РЕКОМЕНДУЕМОЕ ОРУЖИЕ С РЕДАКТИРУЕМЫМ % ПОЛЬЗЫ (Задача 5) */}
-      <div className="glass-panel p-6 space-y-4">
+      <div className="spec-panel space-y-4">
         <div>
           <h2 className="text-xl font-black text-white flex items-center gap-2">
             <Swords size={20} className="text-accent-light" />
-            <span>Рейтинг оружия и % эффективности</span>
+            <span>Рейтинг оружия</span>
           </h2>
-          <p className="text-xs text-gray-400 mt-0.5">
+          <p className="text-xs text-gray-300 mt-0.5">
             {weaponsList.length
-              ? 'Сравнение урона сигнатурного и альтернативного оружия относительно топ-1 сборки'
+              ? 'Эффективность относительно лучшей сборки'
               : 'Нет данных'}
           </p>
         </div>
@@ -139,21 +122,19 @@ export function BuildTab({ character, previewLevel, setPreviewLevel }: BuildProp
             const percent =
               typeof w.percent === 'number' && !Number.isNaN(w.percent)
                 ? w.percent
-                : idx === 0
-                ? 100
-                : Math.max(70, 100 - idx * 8);
+                : typeof w.rating === 'number' ? w.rating : null;
 
             return (
               <div
                 key={idx}
-                className="p-4 rounded-2xl bg-[#090a10]/90 border border-white/10 space-y-2.5"
+                className="guide-item space-y-2.5"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
                     <span
                       className={`px-2.5 py-1 rounded-lg text-xs font-black ${
                         idx === 0 || w.isBest
-                          ? 'bg-amber-400 text-[#09090b]'
+                          ? 'bg-ivory text-bg'
                           : 'bg-white/10 text-gray-300'
                       }`}
                     >
@@ -177,26 +158,19 @@ export function BuildTab({ character, previewLevel, setPreviewLevel }: BuildProp
                         {w.note}
                       </span>
                     )}
-                    <span className="px-3 py-1 rounded-xl bg-amber-500/20 border border-amber-400/40 text-amber-300 text-xs font-black tabular-nums">
-                      {percent}% пользы
-                    </span>
+                    {percent != null && <span className="mechanic shrink-0">{percent}%</span>}
                   </div>
                 </div>
 
-                {/* Шкала % пользы */}
-                <div className="w-full h-2 rounded-full bg-white/[0.06] overflow-hidden">
-                  <div
-                    style={{ width: `${Math.min(100, Math.max(15, percent))}%` }}
-                    className={`h-full rounded-full ${
-                      percent >= 98
-                        ? 'bg-gradient-to-r from-amber-400 to-yellow-200'
-                        : 'bg-gradient-to-r from-[#caa07d] to-amber-500/70'
-                    }`}
-                  />
-                </div>
+                {percent != null && (
+                  <div className="h-1.5 overflow-hidden rounded-full bg-white/10">
+                    <div style={{ width: `${Math.min(100, Math.max(0, percent))}%` }}
+                      className={`h-full rounded-full ${percent >= 98 ? 'bg-ivory' : 'bg-rim/80'}`} />
+                  </div>
+                )}
 
                 {w.passive && (
-                  <p className="text-xs text-gray-400 leading-relaxed pt-1">
+                  <p className="text-xs text-gray-300 leading-relaxed pt-1">
                     {w.passive}
                   </p>
                 )}
@@ -208,38 +182,21 @@ export function BuildTab({ character, previewLevel, setPreviewLevel }: BuildProp
 
       <BuildSharer key={character.id} character={character} />
 
-      {/* БЛОК 4: СИЛЬНЫЕ И СЛАБЫЕ СТОРОНЫ */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="glass-panel p-5 space-y-3">
-          <h3 className="text-sm font-black uppercase tracking-wider text-emerald-300 flex items-center gap-2">
-            <CheckCircle2 size={16} />
-            <span>Сильные стороны</span>
-          </h3>
-          <ul className="space-y-2 text-xs sm:text-sm text-gray-200">
-            {(character.strengths ?? []).map((s, i) => (
-              <li key={i} className="flex items-start gap-2">
-                <span className="text-emerald-400 font-black mt-0.5">•</span>
-                <span>{s}</span>
-              </li>
-            ))}
-          </ul>
+      {Boolean(character.strengths?.length || character.weaknesses?.length) && (
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          {[
+            { label: 'Сильные стороны', items: character.strengths, Icon: CheckCircle2 },
+            { label: 'Слабые стороны', items: character.weaknesses, Icon: AlertTriangle },
+          ].map(({ label, items, Icon }) => items?.length ? (
+            <section className="spec-panel space-y-3" key={label}>
+              <h3 className="flex items-center gap-2 font-bold"><Icon size={16} className="text-rim" />{label}</h3>
+              <ul className="list-inside list-disc space-y-2 text-sm text-gray-200">
+                {items.map((item, index) => <li key={index}>{item}</li>)}
+              </ul>
+            </section>
+          ) : null)}
         </div>
-
-        <div className="glass-panel p-5 space-y-3">
-          <h3 className="text-sm font-black uppercase tracking-wider text-rose-300 flex items-center gap-2">
-            <AlertTriangle size={16} />
-            <span>Слабые стороны</span>
-          </h3>
-          <ul className="space-y-2 text-xs sm:text-sm text-gray-200">
-            {(character.weaknesses ?? []).map((w, i) => (
-              <li key={i} className="flex items-start gap-2">
-                <span className="text-rose-400 font-black mt-0.5">•</span>
-                <span>{w}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </div>
+      )}
     </div>
   );
 }

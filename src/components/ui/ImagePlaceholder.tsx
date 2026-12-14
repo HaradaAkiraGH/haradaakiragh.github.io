@@ -2,7 +2,23 @@
 // и точным позиционированием (X%, Y%, Scale%), настроенным в Админке
 import { useState } from 'react';
 import { IMAGES } from '../../data/images';
-import { getCharacterArtUrls, type CharacterArtBundle } from '../../utils/adminStorage';
+import { getCharacterArtUrls, ORIGINAL_IMAGES_SNAPSHOT, type CharacterArtBundle } from '../../utils/adminStorage';
+
+const canonicalImages = new Map(
+  Object.values(ORIGINAL_IMAGES_SNAPSHOT).map(path => [path.toLowerCase(), path]),
+);
+
+function assetUrl(raw: string) {
+  const url = raw.trim();
+  const base = import.meta.env.BASE_URL;
+  // Старые сохранения могут содержать путь проекта Pages или другой регистр файла.
+  const path = url.startsWith(base) ? url.slice(base.length) : url;
+  const local = path.replace(/^(?:\.\/|\/)?(?:wuwa-wiki\/|public\/)?(images|icons)\//i, '/$1/');
+  if (!/^\/(images|icons)\//i.test(local)) return url;
+  const pathname = local.split(/[?#]/, 1)[0];
+  const canonical = canonicalImages.get(pathname.toLowerCase()) ?? pathname;
+  return base + canonical.slice(1) + local.slice(pathname.length);
+}
 
 const GRADIENTS: Record<string, string> = {
   Spectro: 'from-yellow-600/50 to-yellow-950/60',
@@ -48,27 +64,24 @@ export const ImagePlaceholder = ({
     }
   }
 
-  const artUrl =
-    resolvedVariant === 'icon'
-      ? arts.icon || arts.card || IMAGES[id]
-      : resolvedVariant === 'splash'
-      ? arts.splash || arts.card || IMAGES[id]
-      : arts.card || IMAGES[id];
-
+  const preferred = resolvedVariant === 'icon' ? [arts.icon, arts.card, arts.splash]
+    : resolvedVariant === 'splash' ? [arts.splash, arts.card, arts.icon]
+    : [arts.card, arts.icon, arts.splash];
+  // IMAGES может быть заменён админкой. Завершаем цепочку оригинальным файлом из сборки.
+  const sources = [...new Set([...preferred, IMAGES[id], ORIGINAL_IMAGES_SNAPSHOT[id]]
+    .filter(url => typeof url === 'string' && url.trim())
+    .map(assetUrl))];
+  const [failed, setFailed] = useState<string[]>([]);
+  const src = sources.find(url => !failed.includes(url));
   const pos = arts.transforms[resolvedVariant] ?? { x: 50, y: 15, scale: 100 };
 
-  const src = artUrl?.startsWith('/images/') || artUrl?.startsWith('/icons/')
-    ? `${import.meta.env.BASE_URL}${artUrl.slice(1)}`
-    : artUrl;
-  const [failedSrc, setFailedSrc] = useState<string>();
-
-  if (src && src !== failedSrc) {
+  if (src) {
     return (
       <img
         src={src}
         alt={initials}
-        decoding="async"
-        onError={() => setFailedSrc(src)}
+        decoding={resolvedVariant === 'icon' ? 'auto' : 'async'}
+        onError={() => setFailed(previous => [...previous, src])}
         style={{
           imageRendering: 'auto',
           WebkitBackfaceVisibility: 'hidden',

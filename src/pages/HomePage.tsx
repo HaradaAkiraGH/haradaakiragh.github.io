@@ -1,13 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { HeroSpotlight } from '../components/home/HeroSpotlight';
 import { HomeTilesGrid } from '../components/home/HomeTilesGrid';
 import { ProfileOverviewCard } from '../components/home/ProfileOverviewCard';
-import { CHARACTERS } from '../data/characters';
+import { useCharacterCatalog } from '../hooks/useCharacterCatalog';
 import { MAP_MARKERS } from '../data/map';
 import { useAuth } from '../hooks/useAuth';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { useLocalStorage } from '../hooks/useLocalStorage';
-import { getHomeTiles, initAdminRuntimeSync } from '../utils/adminStorage';
+import { getHomeTiles } from '../utils/adminStorage';
 import { getCachedLuckSummary } from '../utils/pullMatch';
 import '../components/home/homeGlass.css';
 
@@ -20,16 +20,9 @@ export const HomePage = () => {
 
   const { user } = useAuth();
   const [collected] = useLocalStorage<string[]>('ww_map_collected', []);
-  const [tiles, setTiles] = useState(getHomeTiles);
+  const characters = useCharacterCatalog();
+  const tiles = getHomeTiles();
   const [luck] = useState(getCachedLuckSummary);
-
-  useEffect(() => {
-    let mounted = true;
-    void initAdminRuntimeSync().then(() => {
-      if (mounted) setTiles(getHomeTiles());
-    });
-    return () => { mounted = false; };
-  }, []);
 
   const mapPercent = Math.round((collected.length / Math.max(1, MAP_MARKERS.length)) * 100);
 
@@ -38,7 +31,7 @@ export const HomePage = () => {
       <div className="home-overview">
         <HeroSpotlight />
         <ProfileOverviewCard
-          characterCount={CHARACTERS.length}
+          characterCount={characters.length}
           luck={luck}
           isAdmin={user?.role === 'admin'}
           nickname={user?.nickname}
@@ -47,7 +40,7 @@ export const HomePage = () => {
       </div>
       <HomeTilesGrid
         tiles={tiles}
-        characterCount={CHARACTERS.length}
+        characterCount={characters.length}
         totalPulls={luck?.totalPulls}
         mapPercent={mapPercent}
       />

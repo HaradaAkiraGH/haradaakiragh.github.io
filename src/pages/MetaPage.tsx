@@ -1,347 +1,139 @@
-import { TOWER_TIERS } from '../utils/characterTier';
-import { SegmentedTabs } from '../components/ui/SegmentedTabs';
-// Страница Меты (Prydwen Tier List + Team Tier List + English Echo Sets):
-// Квадратные иконки персонажей (variant="icon", Скрин 2) с цепью резонанса и подписями механик (CHAFE, BANE и др.)
-import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Trophy, Sparkles, Layers } from 'lucide-react';
-import { CHARACTERS, getCharacterById } from '../data/characters';
-import { ImagePlaceholder } from '../components/ui/ImagePlaceholder';
-import { ELEMENTS, TIER_STYLES } from '../utils/constants';
-import { getCharacterResonanceChain } from '../utils/pullMatch';
-import {
-  PRYDWEN_CHAR_META,
-  PRYDWEN_TAG_COLORS,
-  PRYDWEN_TEAMS,
-  ENGLISH_ECHO_SETS,
-  PrydwenRoleCol,
-} from '../data/prydwenMeta';
+import { useState } from 'react';
+import { Layers } from 'lucide-react';
+import { useCharacterCatalog } from '../hooks/useCharacterCatalog';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
+import { MemberPortrait } from '../components/characters/MemberPortrait';
+import { SegmentedTabs } from '../components/ui/SegmentedTabs';
+import { StellarMark } from '../components/ui/StellarMark';
+import { ENGLISH_ECHO_SETS, PRYDWEN_TEAMS, type PrydwenRoleCol } from '../data/prydwenMeta';
+import { getCharacterById } from '../data/characters';
+import { getCharacterMeta, TOWER_TIERS, type TierMode } from '../utils/characterTier';
+import { getCachedResonanceChains } from '../utils/pullMatch';
+import '../components/characters/encyclopedia.css';
+import '../components/characters/meta.css';
 
-const COLUMNS: PrydwenRoleCol[] = [
-  'Main DPS',
-  'Hybrid / Sub DPS',
-  'Support / Sustain',
-];
+const COLUMNS: PrydwenRoleCol[] = ['Main DPS', 'Hybrid / Sub DPS', 'Support / Sustain'];
+const SLOTS = ['Main DPS', 'Sub DPS', 'Sustain'];
 
 export const MetaPage = () => {
   useDocumentMeta({
     title: 'Мета и Тир-лист Prydwen — Stellar Wiki',
-    description:
-      'Актуальный тир-лист персонажей и команд Wuthering Waves (Prydwen T0–T3) для Tower of Adversity и Whimpering Wastes.',
+    description: 'Тир-лист персонажей и команд Wuthering Waves для Башни невзгод и Свистящих пустошей.',
   });
-
-  const [viewTab, setViewTab] = useState<'characters' | 'teams'>('characters');
-  const [mode, setMode] = useState<'toa' | 'wastes'>('toa');
-  const [roleFilter, setRoleFilter] = useState<'all' | PrydwenRoleCol>('all');
-
-  const visibleColumns = useMemo(
-    () => (roleFilter === 'all' ? COLUMNS : [roleFilter]),
-    [roleFilter],
-  );
+  const characters = useCharacterCatalog();
+  const [chains] = useState(getCachedResonanceChains);
+  const [view, setView] = useState<'characters' | 'teams'>('characters');
+  const [mode, setMode] = useState<TierMode>('toa');
+  const [role, setRole] = useState<'all' | PrydwenRoleCol>('all');
+  const [tag, setTag] = useState('');
+  const columns = role === 'all' ? COLUMNS : [role];
+  const roster = characters.map(character => ({ character, ...getCharacterMeta(character) }));
+  const tags = [...new Set(roster.flatMap(entry => entry.tags))];
+  const filtered = roster.filter(entry => columns.includes(entry.column) && (!tag || entry.tags.includes(tag)));
+  const ranks = new Set(filtered.map(entry => entry[mode]));
+  const tiers = [...TOWER_TIERS, 'S', 'A', 'B', 'C', null] as const;
 
   return (
-    <div className="space-y-7 pb-10 w-full">
-      <style>{`
-        main > div {
-          max-width: 1540px !important;
-        }
-      `}</style>
-
-      {/* Шапка страницы Меты */}
-      <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[0.2em] text-accent-light mb-1">
-            <Sparkles size={13} />
-            <span>PRYDWEN META ANALYTICS · ПАТЧ 3.7</span>
+    <div className="encyclopedia space-y-5">
+      <section className="glass-panel archive-header amber-edge">
+        <header className="meta-heading">
+          <div>
+            <p className="archive-eyebrow"><StellarMark size={16} /> Prydwen · Патч 3.7</p>
+            <h1>Мета и тир-листы</h1>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-black text-white flex items-center gap-3">
-            <Trophy size={28} className="text-accent-light" />
-            <span>Мета-тирлист Соларис-3</span>
-          </h1>
-          <p className="text-gray-400 text-sm mt-1">
-            Рейтинг всех 61 резонатора и топовых отрядов с тегами механик (Bane, Chafe, Frazzle, Erosion, Burst)
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2.5">
-          <SegmentedTabs label="Вид тир-листа" value={viewTab} onChange={setViewTab}
-            options={[{ value: 'characters', label: 'Тир-лист героев' }, { value: 'teams', label: 'Командный тир-лист' }]} />
-          <SegmentedTabs label="Игровой режим" value={mode} onChange={setMode}
-            options={[{ value: 'toa', label: 'Башня невзгод' }, { value: 'wastes', label: 'Свистящие пустоши' }]} />
-        </div>
-      </div>
-
-      {/* ==================== ВКЛАДКА 1: ТИР-ЛИСТ ПЕРСОНАЖЕЙ (PRYDWEN) ==================== */}
-      {viewTab === 'characters' ? (
-        <div className="space-y-4">
-          <div className="glass-panel p-4 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-1.5">
-              {(['all', ...COLUMNS] as const).map((col) => (
-                <button
-                  key={col}
-                  type="button"
-                  onClick={() => setRoleFilter(col)}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold border transition-all ${
-                    roleFilter === col
-                      ? 'bg-accent/25 border-accent text-ivory'
-                      : 'bg-white/[0.03] border-white/10 text-gray-400 hover:text-white'
-                  }`}
-                >
-                  {col === 'all' ? 'Все роли (3 колонки)' : col}
+          <div className="meta-switches">
+            <SegmentedTabs label="Вид тир-листа" value={view} onChange={setView}
+              options={[{ value: 'characters', label: 'Тир-лист героев' }, { value: 'teams', label: 'Командный тир-лист' }]} />
+            <SegmentedTabs label="Игровой режим" value={mode} onChange={setMode}
+              options={[{ value: 'toa', label: 'Башня невзгод' }, { value: 'wastes', label: 'Свистящие пустоши' }]} />
+          </div>
+        </header>
+        {view === 'characters' && (
+          <div className="meta-filters">
+            <div className="filter-line" role="group" aria-label="Роли">
+              {(['all', ...COLUMNS] as const).map(col => (
+                <button key={col} className="filter-pill" aria-pressed={role === col} onClick={() => setRole(col)}>
+                  {col === 'all' ? 'Все роли' : col}
                 </button>
               ))}
+              <span className="ml-auto text-xs text-gray-300" aria-live="polite">Героев · {filtered.length}</span>
             </div>
-
-            <div className="flex flex-wrap items-center gap-1.5 text-[10px]">
-              <span className="text-gray-400 font-bold mr-1">Механики Prydwen:</span>
-              {(['Bane', 'Chafe', 'Frazzle', 'Erosion', 'Burst', 'Coord', 'Amp', 'Heal'] as const).map(
-                (t) => (
-                  <span
-                    key={t}
-                    className={`px-2 py-0.5 rounded-md font-extrabold border ${PRYDWEN_TAG_COLORS[t]}`}
-                  >
-                    {t}
-                  </span>
-                ),
-              )}
-            </div>
-          </div>
-
-          {roleFilter === 'all' && (
-            <div className="hidden lg:grid lg:grid-cols-[110px,1fr,1fr,1fr] gap-3 px-1">
-              <div />
-              {COLUMNS.map((col) => (
-                <div
-                  key={col}
-                  className="glass-panel py-2.5 px-4 text-center text-xs font-black uppercase tracking-widest text-accent-light"
-                >
-                  {col}
-                </div>
+            <div className="filter-line" role="group" aria-label="Механики">
+              <span className="mr-1 text-xs text-gray-300">Механики</span>
+              {tags.map(t => (
+                <button className="mechanic" key={t} aria-pressed={tag === t} onClick={() => setTag(t === tag ? '' : t)}>{t}</button>
               ))}
             </div>
-          )}
-
-          {/* Строки T0 -> T3 */}
-          <div className="space-y-3.5">
-            {TOWER_TIERS.map((tier) => (
-              <div
-                key={tier}
-                className={`grid grid-cols-1 ${
-                  roleFilter === 'all'
-                    ? 'lg:grid-cols-[110px,1fr,1fr,1fr]'
-                    : 'lg:grid-cols-[110px,1fr]'
-                } gap-3 items-stretch`}
-              >
-                <div
-                  className={`rounded-2xl border flex flex-col items-center justify-center p-4 shrink-0 ${TIER_STYLES[tier]}`}
-                >
-                  <span className="text-2xl sm:text-3xl font-black tracking-tight">{tier}</span>
-                  <span className="text-[10px] font-bold uppercase tracking-widest opacity-75 mt-0.5">
-                    {tier === 'T0'
-                      ? 'Apex'
-                      : tier === 'T0.5'
-                      ? 'Meta'
-                      : tier === 'T1'
-                      ? 'Strong'
-                      : tier === 'T1.5'
-                      ? 'Balanced'
-                      : 'Niche'}
-                  </span>
-                </div>
-
-                {visibleColumns.map((col) => {
-                  const charsInCell = CHARACTERS.filter((c) => {
-                    const m = PRYDWEN_CHAR_META[c.id];
-                    if (!m) return false;
-                    const t = mode === 'toa' ? m.toa : m.wastes;
-                    return t === tier && m.column === col;
-                  });
-
+          </div>
+        )}
+      </section>
+      {view === 'characters' ? (
+        <div className="space-y-4">
+          {tiers.map(tier => {
+            if (!ranks.has(tier)) return null;
+            const row = filtered.filter(entry => entry[mode] === tier);
+            return (
+              <section key={tier ?? 'none'} className="tier-row" data-tier={tier ?? 'none'}>
+                <h2>{tier ?? 'Без оценки'}<span>{row.length}</span></h2>
+                {columns.map(col => {
+                  const entries = row.filter(entry => entry.column === col);
                   return (
-                    <div
-                      key={col}
-                      className="glass-panel p-3.5 flex flex-wrap content-start gap-3 min-h-[116px]"
-                    >
-                      {charsInCell.map((c) => {
-                        const m = PRYDWEN_CHAR_META[c.id];
-                        const el = ELEMENTS[c.element];
-                        const chain = getCharacterResonanceChain(c.id);
-                        const rarityFrame =
-                          c.rarity === 5
-                            ? 'bg-[#c3a548] border-[#d6b95c]'
-                            : 'bg-[#8d58b8] border-[#a672d1]';
-
-                        return (
-                          <Link
-                            key={c.id}
-                            to={`/characters/${c.id}`}
-                            title={c.name}
-                            className="group w-[86px] flex flex-col items-center transition-transform hover:-translate-y-1 focus-ring rounded-lg"
-                          >
-                            {/* Квадратная иконка в стиле Prydwen (Скрин 2) */}
-                            <div
-                              className={`relative w-[82px] h-[82px] aspect-square overflow-hidden border-b-[3px] ${rarityFrame} shadow-md`}
-                            >
-                              <ImagePlaceholder
-                                id={c.id}
-                                initials={c.name.slice(0, 2)}
-                                element={c.element}
-                                variant="icon"
-                                className="w-full h-full object-cover object-top"
-                              />
-
-                              {/* Иконка элемента в левом верхнем углу */}
-                              <span className="absolute top-0 left-0 w-6 h-6 bg-[#181b24]/95 flex items-center justify-center shadow">
-                                <img
-                                  src={el.icon}
-                                  alt={el.label}
-                                  className="w-4 h-4"
-                                  draggable={false}
-                                />
-                              </span>
-
-                              <span
-                                title={chain === null ? 'Цепь резонанса неизвестна' : `Цепь резонанса S${chain}`}
-                                className={`absolute bottom-0 right-0 px-1.5 py-[1px] text-[10px] font-black leading-tight ${
-                                  c.rarity === 5
-                                    ? 'bg-[#c3a548] text-[#09090b]'
-                                    : 'bg-[#8d58b8] text-white'
-                                }`}
-                              >
-                                {chain === null ? 'S?' : `S${chain}`}
-                              </span>
-                            </div>
-
-                            {/* Имя персонажа */}
-                            <span className="text-[11px] font-extrabold text-white group-hover:text-accent-light truncate w-full text-center mt-1">
-                              {c.name}
-                            </span>
-
-                            {/* Подпись механики Prydwen ("CHAFE", "BANE" и т.д.) */}
-                            {m && m.tags.length > 0 && (
-                              <span className="text-[10px] font-black uppercase tracking-wider text-[#d4ff59] drop-shadow text-center leading-tight mt-0.5">
-                                {m.tags[0]}
-                              </span>
-                            )}
-                          </Link>
-                        );
-                      })}
-
-                      {charsInCell.length === 0 && (
-                        <span className="text-xs text-gray-600 m-auto">—</span>
-                      )}
+                    <div className="tier-column" key={col} data-empty={!entries.length}>
+                      <h3>{col}</h3>
+                      <div className="tier-members">
+                        {entries.map(({ character, tags }) => (
+                          <MemberPortrait key={character.id} character={character} chain={chains[character.id]} caption={tags.join(' · ')} />
+                        ))}
+                      </div>
+                      {!entries.length && <span className="text-sm text-gray-400">—</span>}
                     </div>
                   );
                 })}
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : (
-        /* ==================== ВКЛАДКА 2: КОМАНДНЫЙ ТИР-ЛИСТ ==================== */
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {PRYDWEN_TEAMS.map((team) => {
-            const teamTier = mode === 'toa' ? team.toa : team.wastes;
-            return (
-              <div
-                key={team.id}
-                className="glass-panel p-5 flex flex-col justify-between gap-4 solaris-crest"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-1.5 mb-1">
-                      {team.tags.map((t) => (
-                        <span
-                          key={t}
-                          className={`px-2 py-0.5 rounded-md text-[10px] font-extrabold border ${
-                            PRYDWEN_TAG_COLORS[t] ?? 'bg-white/10 text-gray-200 border-white/15'
-                          }`}
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                    <h3 className="text-lg font-black text-white">{team.name}</h3>
-                    <p className="text-xs text-accent-light font-semibold">{team.archetype}</p>
-                  </div>
-
-                  <span
-                    className={`px-3.5 py-1.5 rounded-xl border text-base font-black shrink-0 ${TIER_STYLES[teamTier]}`}
-                  >
-                    {teamTier}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-3 gap-2.5">
-                  {team.members.map((mid, idx) => {
-                    const ch = getCharacterById(mid);
-                    if (!ch) return null;
-                    const roleSlot = idx === 0 ? 'Main DPS' : idx === 1 ? 'Sub DPS' : 'Sustain';
-                    return (
-                      <Link
-                        key={mid}
-                        to={`/characters/${ch.id}`}
-                        className="group p-2.5 rounded-2xl bg-[#090a10]/85 hover:bg-[#131624] flex flex-col items-center text-center transition-all"
-                      >
-                        <ImagePlaceholder
-                          id={ch.id}
-                          initials={ch.name.slice(0, 2)}
-                          element={ch.element}
-                          variant="icon"
-                          className="w-16 h-16 aspect-square rounded-xl object-cover object-top mb-1.5"
-                        />
-                        <span className="text-xs font-extrabold text-white group-hover:text-accent-light truncate w-full">
-                          {ch.name}
-                        </span>
-                        <span className="text-[10px] text-gray-400">{roleSlot}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-
-                <p className="text-xs text-gray-300 leading-relaxed pt-2 border-t border-white/[0.06]">
-                  {team.note}
-                </p>
-              </div>
+              </section>
             );
           })}
-        </div>
-      )}
-
-      {/* ==================== ПОПУЛЯРНОСТЬ НАБОРОВ ЭХО НА АНГЛИЙСКОМ ==================== */}
-      <div className="glass-panel p-6 space-y-4 solaris-crest">
-        <div>
-          <h2 className="text-xl font-black text-white flex items-center gap-2">
-            <Layers size={20} className="text-accent-light" />
-            <span>Популярность наборов Эхо (Echo Sets)</span>
-          </h2>
-          <p className="text-xs text-gray-400 mt-0.5">
-            Официальные английские названия сонатных наборов и количество резонаторов, использующих сет
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          {ENGLISH_ECHO_SETS.map((set) => (
-            <div
-              key={set.name}
-              className="p-4 rounded-2xl bg-[#090a10]/85 border border-white/[0.07] flex flex-col justify-between gap-2"
-            >
-              <div className="flex items-start justify-between gap-2">
-                <h3 className="text-sm font-extrabold text-white">{set.name}</h3>
-                <span className="px-2.5 py-0.5 rounded-lg bg-accent/20 text-accent-light text-[11px] font-black shrink-0">
-                  {set.usersCount} перс.
-                </span>
-              </div>
-              <p className="text-xs text-gray-400 leading-relaxed">{set.sonata}</p>
-              <p className="text-[11px] text-gray-300 pt-1.5 border-t border-white/[0.05] truncate">
-                <span className="text-gray-500">Топ носители: </span>
-                {set.bestFor}
-              </p>
+          {!filtered.length && (
+            <div className="spec-panel space-y-4 text-center">
+              <p>Нет героев с выбранной ролью и механикой</p>
+              <button className="ui-primary" onClick={() => { setRole('all'); setTag(''); }}>Сбросить фильтры</button>
             </div>
+          )}
+        </div>
+      ) : (
+        <div className="squad-grid">
+          {[...PRYDWEN_TEAMS].sort((a, b) => TOWER_TIERS.indexOf(a[mode]) - TOWER_TIERS.indexOf(b[mode])).map(team => (
+            <article key={team.id} className="squad">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3>{team.name}</h3>
+                  <p className="squad-subtitle">{team.archetype}</p>
+                </div>
+                <strong className="team-tier">{team[mode]}</strong>
+              </div>
+              <div className="filter-line">{team.tags.map(t => <span className="mechanic" key={t}>{t}</span>)}</div>
+              <div className="squad-members">
+                {team.members.map((id, idx) => {
+                  const character = getCharacterById(id);
+                  return character && <MemberPortrait key={id} character={character} chain={chains[id]} caption={SLOTS[idx]} />;
+                })}
+              </div>
+              <p className="squad-note">{team.note}</p>
+            </article>
           ))}
         </div>
-      </div>
+      )}
+      <section className="spec-panel space-y-4">
+        <h2 className="flex items-center gap-2 text-xl font-bold"><Layers size={19} className="text-rim" /> Популярные наборы Эхо</h2>
+        <div className="echo-popularity">
+          {ENGLISH_ECHO_SETS.map(set => (
+            <article key={set.name}>
+              <h3>{set.name}<span>{set.usersCount} гер.</span></h3>
+              <p>{set.sonata}</p>
+              <p>{set.bestFor}</p>
+            </article>
+          ))}
+        </div>
+      </section>
     </div>
   );
 };

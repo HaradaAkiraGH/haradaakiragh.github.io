@@ -1,20 +1,18 @@
 import type { Character } from '../data/types';
-import { PRYDWEN_CHAR_META } from '../data/prydwenMeta';
+import { getCharacterMeta } from './characterTier';
 import { getCharacterArtUrls } from './adminStorage';
 
 export function createEditorDraft(found: Character) {
   const cloned = JSON.parse(JSON.stringify(found)) as any;
   const artBundle = getCharacterArtUrls(found.id);
-  const prydwen = PRYDWEN_CHAR_META[found.id];
-
-  if (!cloned.prydwenMeta) {
-    cloned.prydwenMeta = {
-      toa: prydwen?.toa ?? 'T0.5',
-      wastes: prydwen?.wastes ?? 'T0.5',
-      column: prydwen?.column ?? 'Main DPS',
-      tags: prydwen?.tags ? [...prydwen.tags] : [],
-    };
-  }
+  const meta = getCharacterMeta(found);
+  cloned.prydwenMeta = {
+    ...cloned.prydwenMeta,
+    toa: meta.toa ?? 'T0.5',
+    wastes: meta.wastes ?? 'T0.5',
+    column: meta.column,
+    tags: [...meta.tags],
+  };
   if (!cloned.stats) {
     cloned.stats = {
       hp: cloned.rarity === 5 ? 12450 : 10800,
