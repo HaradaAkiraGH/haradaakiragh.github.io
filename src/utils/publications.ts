@@ -1,5 +1,5 @@
 import { GUIDES, type Guide } from '../data/guides';
-import { NEWS } from '../data/news';
+import { BUILTIN_POSTS, NEWS } from '../data/news';
 import { getAdminGuides, getAdminNews } from './adminCmsStorage';
 
 export function readGuides(): Guide[] {
@@ -19,7 +19,7 @@ export function readGuides(): Guide[] {
 export function readNews() {
   // У локальных объявлений нет даты окончания, даже в категории «Баннер».
   return {
-    posts: getAdminNews(),
+    posts: [...getAdminNews(), ...BUILTIN_POSTS],
     banners: NEWS.filter((entry) => entry.type === 'banner'),
     patches: NEWS.filter((entry) => entry.type === 'patch'),
   };

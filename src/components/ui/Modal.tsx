@@ -14,29 +14,36 @@ export function Modal({ label, onClose, className, children }: {
   useLayoutEffect(() => {
     const dialog = ref.current!;
     const opener = document.activeElement;
-    const overflow = document.body.style.overflow;
+    const htmlOverflow = document.documentElement.style.overflow;
+    const bodyOverflow = document.body.style.overflow;
+    document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
     dialog.showModal();
     return () => {
       dialog.close();
-      document.body.style.overflow = overflow;
+      document.documentElement.style.overflow = htmlOverflow;
+      document.body.style.overflow = bodyOverflow;
       if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
     };
   }, []);
 
   return (
-    <motion.dialog
-      initial={disabled ? false : { opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={enter}
+    <dialog
       ref={ref}
       aria-label={label}
-      className={`fixed inset-0 [&:not([open])]:hidden m-0 h-dvh w-full max-h-none max-w-none text-ivory backdrop:bg-transparent ${className}`}
+      className="fixed inset-0 [&:not([open])]:hidden m-0 p-0 border-0 size-full max-h-none max-w-none overflow-hidden bg-transparent text-ivory backdrop:bg-transparent"
       onCancel={(event) => { event.preventDefault(); onClose(); }}
-      onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
     >
-      {children}
-    </motion.dialog>
+      <motion.div
+        initial={disabled ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={enter}
+        className={`fixed inset-0 overflow-y-auto overscroll-contain ${className}`}
+        onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}
+      >
+        {children}
+      </motion.div>
+    </dialog>
   );
 }
 

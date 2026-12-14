@@ -57,10 +57,10 @@
   display: block;
   height: 100%;
   transform-origin: left;
+  transform: scaleX(0);
+  will-change: transform;
   background: linear-gradient(90deg, rgb(var(--rim) / 45%), rgb(var(--ivory) / 88%));
-  animation: spotlight-time 7s linear both;
 }
-@keyframes spotlight-time { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
 .spotlight-name {
   min-height: min(8.4cqw, 74px);
@@ -83,6 +83,7 @@
 .spotlight-subtitle {
   margin-top: 8px;
   font: 600 17px/1.42 var(--font-heading);
+  min-height: 1.42lh;
   color: #e9d8c9;
   text-shadow: 0 1px 4px #000;
 }
@@ -116,7 +117,12 @@
   font-size: 14px;
   line-height: 1.6;
   max-width: min(41ch, 50cqw);
-  min-height: 3lh;
+  height: calc(3 * 1.6em);
+  min-height: calc(3 * 1.6em);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
   text-shadow: 0 1px 4px #000;
   text-wrap: pretty;
 }
@@ -196,7 +202,7 @@
   .spotlight-subtitle { font-size: 14px; max-width: 50cqw; min-height: 2lh; }
   .spotlight-specs { flex-direction: column; align-items: flex-start; font-size: 11px; }
   .spotlight-type, .spotlight-tier { padding: 4px 7px; }
-  .spotlight-strengths { font-size: 13px; max-width: 100%; }
+  .spotlight-strengths { font-size: 13px; max-width: 100%; height: calc(3 * 1.6em); min-height: calc(3 * 1.6em); }
   .spotlight-actions a { padding-inline: 14px; font-size: 12px; }
   /* У стандартных постеров имя напечатано в нижней трети. Оставляем его за кадром. */
   .spotlight-art { width: max(280px, 82%); right: 27%; translate: 50%; height: 352px; }

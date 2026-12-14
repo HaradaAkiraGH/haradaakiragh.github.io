@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMotionDisabled, usePressMotion, portrait } from '../../utils/motion';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Calculator, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
@@ -14,6 +14,7 @@ import { ImagePlaceholder } from '../ui/ImagePlaceholder';
 
 const MotionLink = motion.create(Link);
 const SPOTLIGHT_IDS = ['camellya', 'cartethyia', 'shorekeeper', 'changli', 'jinhsi', 'phrolova'];
+const SLIDE_DURATION_MS = 7000;
 
 const ELEMENT_GLOW: Record<ElementType, string> = {
   Havoc: '#863644',
@@ -26,9 +27,8 @@ const ELEMENT_GLOW: Record<ElementType, string> = {
 
 export function HeroSpotlight() {
   const [index, setIndex] = useState(0);
+  const [cycle, setCycle] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
   const reducedMotion = useMotionDisabled();
   const [chains] = useState(getCachedResonanceChains);
   const count = SPOTLIGHT_IDS.length;
@@ -36,29 +36,67 @@ export function HeroSpotlight() {
 
   const press = usePressMotion();
   const [hidden, setHidden] = useState(document.hidden);
+  const progressRef = useRef<HTMLSpanElement | null>(null);
+  const elapsedRef = useRef(0);
+
   useEffect(() => {
     const update = () => setHidden(document.hidden);
     document.addEventListener('visibilitychange', update);
     return () => document.removeEventListener('visibilitychange', update);
   }, []);
 
+  // При смене слайда или ручном клике прогресс всегда начинается заново с 0.
+  useEffect(() => {
+    elapsedRef.current = 0;
+    if (progressRef.current) progressRef.current.style.transform = 'scaleX(0)';
+  }, [index, cycle]);
+
+  // Детерминированный цикл автопрокрутки без зависания при наведении/фокусе внутри баннера.
+  useEffect(() => {
+    if (paused || hidden || reducedMotion || count <= 1) return;
+
+    let rafId = 0;
+    let lastTick = performance.now();
+
+    const step = (now: number) => {
+      const delta = Math.min(200, Math.max(0, now - lastTick));
+      lastTick = now;
+      elapsedRef.current += delta;
+      const ratio = Math.min(1, elapsedRef.current / SLIDE_DURATION_MS);
+
+      if (progressRef.current) {
+        progressRef.current.style.transform = `scaleX(${ratio})`;
+      }
+
+      if (elapsedRef.current >= SLIDE_DURATION_MS) {
+        elapsedRef.current = 0;
+        setIndex((prev) => (prev + 1) % count);
+        return;
+      }
+
+      rafId = requestAnimationFrame(step);
+    };
+
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [paused, hidden, reducedMotion, count, index, cycle]);
+
   if (!character) return null;
 
-  const select = (next: number) => setIndex((next + count) % count);
+  const select = (next: number) => {
+    setIndex((next + count) % count);
+    setCycle((c) => c + 1);
+  };
+
   const element = ELEMENTS[character.element];
   const { toa: towerTier, wastes: wastesTier } = getCharacterMeta(character);
   const title = characterTitle(character.title);
   const chain = chains[character.id];
+  const strengthsLine = character.strengths.join(' · ');
 
   return (
     <section
       aria-label="Витрина резонаторов"
-      onPointerEnter={event => setHovered(event.pointerType === 'mouse')}
-      onPointerLeave={() => setHovered(false)}
-      onFocus={event => setFocused(event.target.matches(':focus-visible'))}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
-      }}
       className="spotlight home-panel"
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
@@ -84,7 +122,7 @@ export function HeroSpotlight() {
         <p className="home-kicker"><StellarMark size={16} /> Резонатор в фокусе</p>
         <div key={character.id} className="spotlight-copy">
           <h1 className="spotlight-name" data-long={character.name.length > 10}>{character.name}</h1>
-          {title && <p className="spotlight-subtitle">{title}</p>}
+          <p className="spotlight-subtitle">{title || '\u00A0'}</p>
 
           <div className="spotlight-specs">
             <span className="spotlight-type">
@@ -100,8 +138,8 @@ export function HeroSpotlight() {
               {typeof chain === 'number' && <span className="spotlight-tier" title="В коллекции">S{chain}</span>}
             </div>
           </div>
-          {character.strengths.length > 0 && (
-            <p className="spotlight-strengths">{character.strengths.join(' · ')}</p>
+          {strengthsLine && (
+            <p className="spotlight-strengths" title={strengthsLine}>{strengthsLine}</p>
           )}
         </div>
 
@@ -117,11 +155,7 @@ export function HeroSpotlight() {
 
       {!reducedMotion && (
         <div className="spotlight-timer" aria-hidden="true">
-          <span
-            key={character.id}
-            style={{ animationPlayState: paused || hovered || focused || hidden ? 'paused' : 'running' }}
-            onAnimationEnd={() => select(index + 1)}
-          />
+          <span ref={progressRef} />
         </div>
       )}
 
@@ -147,7 +181,7 @@ export function HeroSpotlight() {
         </div>
         <div className="spotlight-controls">
           {!reducedMotion && (
-            <motion.button {...press} type="button" className="spotlight-pause focus-ring" aria-label={paused ? 'Возобновить автопрокрутку' : 'Остановить автопрокрутку'} onClick={() => setPaused(!paused)}>
+            <motion.button {...press} type="button" className="spotlight-pause focus-ring" aria-pressed={paused} aria-label={paused ? 'Возобновить автопрокрутку' : 'Остановить автопрокрутку'} onClick={() => setPaused((p) => !p)}>
               {paused ? <Play size={14} /> : <Pause size={14} />}
             </motion.button>
           )}

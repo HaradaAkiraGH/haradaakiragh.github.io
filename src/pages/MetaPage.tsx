@@ -100,26 +100,39 @@ export const MetaPage = () => {
           )}
         </div>
       ) : (
-        <div className="squad-grid">
-          {[...PRYDWEN_TEAMS].sort((a, b) => TOWER_TIERS.indexOf(a[mode]) - TOWER_TIERS.indexOf(b[mode])).map(team => (
-            <article key={team.id} className="squad">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <h3>{team.name}</h3>
-                  <p className="squad-subtitle">{team.archetype}</p>
+        <div className="space-y-4">
+          {TOWER_TIERS.map(tier => {
+            const group = PRYDWEN_TEAMS.filter(team => team[mode] === tier);
+            if (!group.length) return null;
+            return (
+              <section key={tier} className="tier-row tier-row--teams" data-tier={tier}>
+                <h2>{tier}<span>{group.length}</span></h2>
+                <div className="tier-column">
+                  <div className="squad-grid">
+                    {group.map(team => (
+                      <article key={team.id} className="squad">
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <h3>{team.name}</h3>
+                            <p className="squad-subtitle">{team.archetype}</p>
+                          </div>
+                          <strong className="team-tier" data-tier={team[mode]}>{team[mode]}</strong>
+                        </div>
+                        <div className="filter-line">{team.tags.map(t => <span className="mechanic" key={t}>{t}</span>)}</div>
+                        <div className="squad-members">
+                          {team.members.map((id, idx) => {
+                            const character = getCharacterById(id);
+                            return character && <MemberPortrait key={id} character={character} chain={chains[id]} caption={SLOTS[idx]} />;
+                          })}
+                        </div>
+                        <p className="squad-note">{team.note}</p>
+                      </article>
+                    ))}
+                  </div>
                 </div>
-                <strong className="team-tier">{team[mode]}</strong>
-              </div>
-              <div className="filter-line">{team.tags.map(t => <span className="mechanic" key={t}>{t}</span>)}</div>
-              <div className="squad-members">
-                {team.members.map((id, idx) => {
-                  const character = getCharacterById(id);
-                  return character && <MemberPortrait key={id} character={character} chain={chains[id]} caption={SLOTS[idx]} />;
-                })}
-              </div>
-              <p className="squad-note">{team.note}</p>
-            </article>
-          ))}
+              </section>
+            );
+          })}
         </div>
       )}
       <section className="spec-panel space-y-4">

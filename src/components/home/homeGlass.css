@@ -134,7 +134,11 @@
 
 @media (min-width: 1170px) {
   .home-overview { grid-template-columns: minmax(0, 2.12fr) minmax(307px, 1fr); }
-  .home-profile { min-height: clamp(418px, 49.5vh, 500px); }
+  .home-profile, .home-panel.spotlight { height: clamp(450px, 52vh, 505px); }
+}
+
+@media (min-width: 960px) and (max-width: 1169px) {
+  .home-panel.spotlight { min-height: 448px; }
 }
 
 @media (min-width: 640px) and (max-width: 767px), (min-width: 960px) and (max-width: 1169px) {

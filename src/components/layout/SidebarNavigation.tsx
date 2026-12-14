@@ -1,5 +1,3 @@
-import { motion } from 'framer-motion';
-import { ActivePill } from '../ui/ActivePill';
 import { NavLink } from 'react-router-dom';
 import {
   Archive, BookOpen, Calculator, Dice5, House, Map, Newspaper, Settings,
@@ -9,6 +7,7 @@ import type { LucideIcon } from 'lucide-react';
 import { NAV_ITEMS } from '../../utils/constants';
 import { CHARACTERS } from '../../data/characters';
 import type { LuckSummaryCache } from '../../utils/pullMatch';
+import { ActivePill } from '../ui/ActivePill';
 
 const ICONS: Record<string, LucideIcon> = {
   home: House,
@@ -64,31 +63,36 @@ export function SidebarNavigation({ collapsed, isAdmin, luckSummary, mapPercent 
     admin: 'ROOT',
   };
 
+  // Раздельные layoutId для раскрытого и свёрнутого состояния убирают «прыжок» пилюли при смене ширины меню
+  const pillId = collapsed ? 'sidebar-collapsed' : 'sidebar-expanded';
+
   return (
-    <motion.nav layoutScroll layoutRoot aria-label="Основная навигация" className="sidebar-nav min-h-0 flex-1 overflow-y-auto overscroll-contain">
+    <nav aria-label="Основная навигация" className="sidebar-nav min-h-0 flex-1 overflow-y-auto overscroll-contain">
       {groups.map((group) => {
         const items = isAdmin && group.key === 'system' ? [...group.items, admin] : group.items;
         return (
           <div key={group.key} className="sidebar-group">
-            {!collapsed && <p className="sidebar-label">{group.title}</p>}
+            <p className="sidebar-label" aria-hidden={collapsed}>{group.title}</p>
             {items.map((item) => {
               const Icon = ICONS[item.icon] ?? House;
               return (
                 <NavLink
                   key={item.id}
                   to={item.path}
-                  title={item.label}
+                  title={collapsed ? item.label : undefined}
                   aria-label={collapsed ? item.label : undefined}
                   className="sidebar-link focus-ring"
                 >
                   {({ isActive }) => (
                     <>
-                      {isActive && <ActivePill id="sidebar" />}
-                      <Icon size={17} strokeWidth={1.75} aria-hidden="true" />
-                      {!collapsed && <span className="flex-1">{item.label}</span>}
-                      {!collapsed && badges[item.id] && (
-                        <span className="sidebar-badge">{badges[item.id]}</span>
-                      )}
+                      {isActive && <ActivePill id={pillId} />}
+                      <Icon size={18} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
+                      <span className="sidebar-fade-text flex min-w-0 flex-1 items-center gap-2 overflow-hidden">
+                        <span className="flex-1 truncate whitespace-nowrap">{item.label}</span>
+                        {badges[item.id] && (
+                          <span className="sidebar-badge shrink-0">{badges[item.id]}</span>
+                        )}
+                      </span>
                     </>
                   )}
                 </NavLink>
@@ -97,6 +101,6 @@ export function SidebarNavigation({ collapsed, isAdmin, luckSummary, mapPercent 
           </div>
         );
       })}
-    </motion.nav>
+    </nav>
   );
 }

@@ -46,7 +46,7 @@
   .member:hover .member-portrait { transform: translateY(-2px); }
 }
 
-.squad-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 355px), 1fr)); gap: 16px; }
+.squad-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 16px; }
 .squad {
   display: flex;
   flex-direction: column;
@@ -62,3 +62,10 @@
 .squad-subtitle { color: var(--warm); font-size: 12px; margin-top: 4px; }
 .squad-members { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
 .squad-note { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--panel-line); color: #ceced7; font-size: 13px; line-height: 1.6; }
+
+@container (max-width: 465px) {
+  .squad-grid { gap: 12px; }
+  .squad { gap: 12px; }
+  .squad h3 { font-size: 16px; }
+  .squad-members { gap: 8px; }
+}

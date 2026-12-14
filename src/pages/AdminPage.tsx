@@ -80,19 +80,13 @@ export const AdminPage = () => {
 
   return (
     <div className="space-y-6 pb-12 w-full animate-fade-in">
-      <style>{`
-        main > div {
-          max-width: 1540px !important;
-        }
-      `}</style>
-
-      {/* Скрытый инпут для загрузки картинки плитки Главной */}
+      {/* Скрытый инпут для загрузки картинки плитки Главной (hidden-атрибут исключает сдвиг space-y-6) */}
       <input
         ref={tileFileInputRef}
         type="file"
         accept="image/*"
         onChange={handleUploadHomeTileImage}
-        className="hidden"
+        hidden
       />
 
       {/* ==================== ШАПКА КОМАНДНОГО ЦЕНТРА АДМИНА ==================== */}

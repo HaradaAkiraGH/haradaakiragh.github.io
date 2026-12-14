@@ -10,7 +10,7 @@ export function DamageCalculator({ prefill }: Props) {
   // Состояние Калькулятора урона
   const [baseAtk, setBaseAtk] = useState(2350);
   const [critRatePct, setCritRatePct] = useState(72);
-  const [critDmgPct, setCritDmgPct] = useState(265);
+  const [critDmgPct, setCritDmgPct] = useState(266);
   const [elemBonusPct, setElemBonusPct] = useState(82);
   const [skillMultPct, setSkillMultPct] = useState(420);
   const [appliedPrefillKey, setAppliedPrefillKey] = useState<number | null>(null);
@@ -28,7 +28,7 @@ export function DamageCalculator({ prefill }: Props) {
   const resetDefaults = () => {
     setBaseAtk(2350);
     setCritRatePct(72);
-    setCritDmgPct(265);
+    setCritDmgPct(266);
     setElemBonusPct(82);
     setSkillMultPct(420);
     setActivePresetLabel(null);

@@ -148,12 +148,6 @@ export const BestiaryPage = () => {
 
   return (
     <div className="space-y-6 pb-10 w-full">
-      <style>{`
-        main > div {
-          max-width: 1540px !important;
-        }
-      `}</style>
-
       {/* ==================== ШАПКА БЕСТИАРИЯ ==================== */}
       <div className="glass-panel p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="min-w-0 space-y-1.5">

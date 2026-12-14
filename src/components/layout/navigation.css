@@ -1,14 +1,39 @@
 .sidebar {
   width: 244px;
-  transition: width 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: width 280ms var(--ease-out);
 }
 
+/* Шапка без резкого переключения row -> column: логотип остаётся на оси x=40px */
 .sidebar-brand {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: clamp(14px, 2.3vh, 24px) 15px 16px 19px;
+  position: relative;
   flex: none;
+  height: 62px;
+  transition: height 280ms var(--ease-out);
+}
+
+.sidebar-logo {
+  position: absolute;
+  top: 14px;
+  left: 23px;
+  gap: 8px;
+  transition: gap 240ms var(--ease-out);
+}
+
+.sidebar-brand-title {
+  max-width: 140px;
+  opacity: 1;
+  overflow: hidden;
+  transition: max-width 240ms var(--ease-out), opacity 180ms ease;
+}
+
+.sidebar-collapse-btn {
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  transition:
+    transform 280ms var(--ease-out),
+    background 180ms ease,
+    color 180ms ease;
 }
 
 .sidebar-action {
@@ -22,20 +47,25 @@
   transition: background 180ms ease, color 180ms ease;
 }
 
+/* Ось иконки в Search / Nav / Radio / Profile зафиксирована на x = 40px */
 .sidebar-search {
   display: flex;
   flex: none;
   align-items: center;
   gap: 10px;
-  margin-inline: 15px;
+  margin-inline: 16px;
   height: 39px;
   border: 1px solid var(--panel-line);
   border-radius: 14px;
-  padding: 0 11px;
+  padding: 0 15px;
   font-size: 13px;
   color: #c3c4ca;
   background: rgb(255 255 255 / 4%);
-  transition: background 180ms ease, border-color 180ms ease;
+  overflow: hidden;
+  transition:
+    gap 260ms var(--ease-out),
+    background 180ms ease,
+    border-color 180ms ease;
 }
 
 .sidebar-search kbd {
@@ -52,21 +82,30 @@
 }
 
 .sidebar-nav {
-  padding: clamp(12px, 2vh, 22px) 14px 10px;
+  padding: clamp(12px, 2vh, 20px) 16px 10px;
   scrollbar-width: thin;
 }
 
 .sidebar-group + .sidebar-group {
-  margin-top: clamp(10px, 1.8vh, 20px);
+  margin-top: clamp(10px, 1.8vh, 18px);
+  transition: margin-top 260ms var(--ease-out);
 }
 
 .sidebar-label {
+  height: 15px;
   margin: 0 13px 6px;
   font-size: 10px;
   line-height: 15px;
   letter-spacing: .14em;
   font-weight: 600;
   color: #a4a4ae;
+  white-space: nowrap;
+  overflow: hidden;
+  opacity: 1;
+  transition:
+    height 260ms var(--ease-out),
+    margin-bottom 260ms var(--ease-out),
+    opacity 160ms ease;
 }
 
 .sidebar-link, .mobile-tab {
@@ -79,12 +118,16 @@
   align-items: center;
   height: clamp(32px, 5vh - 7px, 44px);
   gap: 13px;
-  padding-inline: 14px;
+  padding-inline: 15px;
   border-radius: 999px;
   color: #d3d3d8;
   font-size: 13px;
   font-weight: 500;
-  transition: background 200ms ease, color 200ms ease;
+  overflow: hidden;
+  transition:
+    gap 260ms var(--ease-out),
+    background 200ms ease,
+    color 200ms ease;
 }
 
 .sidebar-link + .sidebar-link { margin-top: 2px; }
@@ -93,6 +136,19 @@
   background: transparent;
   color: rgb(var(--bg-primary));
   font-weight: 600;
+}
+
+.sidebar-fade-text {
+  max-width: 180px;
+  opacity: 1;
+  transition: max-width 260ms var(--ease-out), opacity 180ms ease;
+}
+
+.sidebar-fade-ctrl {
+  width: 32px;
+  opacity: 1;
+  overflow: hidden;
+  transition: width 240ms var(--ease-out), opacity 160ms ease;
 }
 
 .sidebar-badge {
@@ -112,15 +168,38 @@
 
 .sidebar-footer {
   flex: none;
-  margin: 4px 14px 12px;
+  margin: 4px 16px 12px;
 }
 
 .sidebar-radio {
-  padding: 10px 12px;
+  padding: 10px 9px;
   margin-bottom: 10px;
   border: 1px solid rgb(255 255 255 / 9%);
   border-radius: 18px;
   background: linear-gradient(115deg, rgb(255 255 255 / 6%), rgb(255 255 255 / 2%));
+  overflow: hidden;
+  transition:
+    padding 260ms var(--ease-out),
+    background 240ms ease,
+    border-color 240ms ease;
+}
+
+.sidebar-radio-toggle {
+  gap: 8px;
+  transition: gap 240ms var(--ease-out);
+}
+
+.sidebar-radio-extras {
+  max-height: 76px;
+  opacity: 1;
+  overflow: hidden;
+  transition: max-height 260ms var(--ease-out), opacity 180ms ease;
+}
+
+.sidebar-profile-link {
+  padding: 6px;
+  gap: 10px;
+  transition: gap 240ms var(--ease-out), background 180ms ease;
 }
 
 .radio-play {
@@ -136,15 +215,28 @@
 
 button:hover > .radio-play { background: rgb(var(--rim) / 20%); }
 
+/* Состояние collapsed: без прыжка высоты, без переноса текста в 2 строки и без скачков иконок */
 .sidebar[data-collapsed='true'] { width: 80px; }
-.sidebar[data-collapsed='true'] .sidebar-brand { flex-direction: column; padding: 16px 0 8px; gap: 8px; }
-.sidebar[data-collapsed='true'] :is(.sidebar-link, .sidebar-search) { justify-content: center; padding: 0; }
-.sidebar[data-collapsed='true'] .sidebar-radio { padding: 6px; border: 0; background: none; }
-.sidebar[data-collapsed='true'] .sidebar-nav { padding-inline: 18px; }
+.sidebar[data-collapsed='true'] .sidebar-brand { height: 96px; }
+.sidebar[data-collapsed='true'] .sidebar-logo { gap: 0; }
+.sidebar[data-collapsed='true'] .sidebar-brand-title { max-width: 0; opacity: 0; pointer-events: none; }
+.sidebar[data-collapsed='true'] .sidebar-collapse-btn { transform: translate(-9px, 41px); }
+
+.sidebar[data-collapsed='true'] .sidebar-search,
+.sidebar[data-collapsed='true'] .sidebar-link,
+.sidebar[data-collapsed='true'] .sidebar-radio-toggle,
+.sidebar[data-collapsed='true'] .sidebar-profile-link { gap: 0; }
+
+.sidebar[data-collapsed='true'] .sidebar-group + .sidebar-group { margin-top: 6px; }
+.sidebar[data-collapsed='true'] .sidebar-label { height: 0; margin-bottom: 0; opacity: 0; }
+
+.sidebar[data-collapsed='true'] .sidebar-fade-text { max-width: 0; opacity: 0; pointer-events: none; }
+.sidebar[data-collapsed='true'] .sidebar-fade-ctrl { width: 0; opacity: 0; pointer-events: none; }
+.sidebar[data-collapsed='true'] .sidebar-radio { border-color: transparent; background: transparent; padding-block: 6px; }
+.sidebar[data-collapsed='true'] .sidebar-radio-extras { max-height: 0; opacity: 0; pointer-events: none; }
 
 @media (max-height: 899px) {
   .sidebar { top: 16px; bottom: 16px; }
-  .sidebar-brand { padding-block: 14px 12px; }
   .sidebar-nav { padding-block: 12px 8px; }
   .sidebar-group + .sidebar-group { margin-top: 10px; }
   .sidebar-footer { margin-bottom: 8px; }
@@ -152,7 +244,8 @@ button:hover > .radio-play { background: rgb(var(--rim) / 20%); }
 }
 
 @media (max-height: 620px) {
-  .sidebar-brand { padding-block: 6px; }
+  .sidebar-brand { height: 52px; }
+  .sidebar[data-collapsed='true'] .sidebar-brand { height: 86px; }
   .sidebar-label { display: none; }
   .sidebar-footer { margin-block: 0; }
   .sidebar-radio { margin-bottom: 0; }

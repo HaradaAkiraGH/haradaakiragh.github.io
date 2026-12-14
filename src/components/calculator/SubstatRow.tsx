@@ -1,3 +1,4 @@
+import { useRef, useState, type KeyboardEvent } from 'react';
 import {
   SUBSTATS,
   SUBSTAT_MAP,
@@ -36,6 +37,52 @@ export function SubstatRow({
   const rollIdx = getRollIndex(def.id, slot.value);
   const maxRollIdx = def.rolls.length - 1;
   const midRollIdx = Math.floor(maxRollIdx / 2);
+  const currentRoll = def.rolls[rollIdx];
+
+  const [draft, setDraft] = useState<string | null>(null);
+  const cancelOnBlurRef = useRef(false);
+
+  const commitDraft = () => {
+    if (draft === null) return;
+    const cleaned = draft.trim().replace(/%$/, '').trim().replace(',', '.');
+    if (cleaned === '') {
+      setDraft(null);
+      return;
+    }
+    const parsed = Number(cleaned);
+    if (!Number.isFinite(parsed)) {
+      setDraft(null);
+      return;
+    }
+    if (draft.trim() !== String(currentRoll)) {
+      onChangeValue(idx, parsed);
+    }
+    setDraft(null);
+  };
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      commitDraft();
+      return;
+    }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      cancelOnBlurRef.current = true;
+      setDraft(null);
+      e.currentTarget.blur();
+      return;
+    }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      e.preventDefault();
+      const delta = e.key === 'ArrowUp' ? 1 : -1;
+      const nextIdx = Math.min(maxRollIdx, Math.max(0, rollIdx + delta));
+      setDraft(null);
+      if (nextIdx !== rollIdx) {
+        onChangeValue(idx, def.rolls[nextIdx]);
+      }
+    }
+  };
 
   // Показываем все 13 сабстатов в каждом слоте; выбор уже занятого стата меняет строки местами
   const options: StatOption[] = SUBSTATS.map((s) => {
@@ -58,16 +105,19 @@ export function SubstatRow({
 
   return (
     <div className="p-3.5 rounded-2xl bg-bg-secondary/75 border border-glass-border space-y-2.5">
-      <div className="grid grid-cols-1 sm:grid-cols-[290px,1fr,auto] gap-3 items-center">
+      <div className="grid grid-cols-1 sm:grid-cols-[minmax(190px,225px),1fr,auto] gap-3 items-center">
         <StatSelect
           compact
           ariaLabel={`Сабстат ${idx + 1}`}
           value={slot.statId}
           options={options}
-          onChange={(id) => onChangeStat(idx, id)}
+          onChange={(id) => {
+            setDraft(null);
+            onChangeStat(idx, id);
+          }}
         />
 
-        <div className="min-w-0 flex items-center gap-3">
+        <div className="min-w-0 flex items-center gap-2.5">
           <input
             type="range"
             aria-label={`Ролл ${def.label}`}
@@ -75,13 +125,42 @@ export function SubstatRow({
             max={maxRollIdx}
             step={1}
             value={rollIdx}
-            onChange={(e) => onChangeValue(idx, def.rolls[Number(e.target.value)])}
+            onChange={(e) => {
+              setDraft(null);
+              onChangeValue(idx, def.rolls[Number(e.target.value)]);
+            }}
             className="w-full"
           />
-          <span className="font-mono text-sm font-bold text-ivory tabular-nums w-14 text-right shrink-0">
-            {def.rolls[rollIdx]}
-            {def.unit}
-          </span>
+          <div
+            className="flex items-center shrink-0 w-[4.1rem] rounded-lg border border-white/15 bg-white/[0.04] hover:border-[rgb(var(--rim)/45%)] focus-within:border-[rgb(var(--rim)/80%)] focus-within:bg-white/[0.07] transition-colors px-2 py-1"
+            title="Можно ввести значение вручную (поддерживаются . и ,)"
+          >
+            <input
+              type="text"
+              inputMode="decimal"
+              aria-label={`Значение ${def.label}`}
+              value={draft ?? String(currentRoll)}
+              onFocus={() => {
+                cancelOnBlurRef.current = false;
+                setDraft(String(currentRoll));
+              }}
+              onChange={(e) => setDraft(e.target.value)}
+              onBlur={() => {
+                if (cancelOnBlurRef.current) {
+                  cancelOnBlurRef.current = false;
+                  return;
+                }
+                commitDraft();
+              }}
+              onKeyDown={handleKeyDown}
+              className="w-full min-w-0 bg-transparent font-mono text-sm font-bold text-ivory tabular-nums text-right focus:outline-none"
+            />
+            {def.unit === '%' && (
+              <span className="font-mono text-xs font-semibold text-gray-400 select-none pl-0.5 shrink-0">
+                %
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="flex items-center justify-between sm:justify-end gap-2">
@@ -124,7 +203,10 @@ export function SubstatRow({
               <button
                 key={tier.label}
                 type="button"
-                onClick={() => onChangeValue(idx, def.rolls[tier.targetIdx])}
+                onClick={() => {
+                  setDraft(null);
+                  onChangeValue(idx, def.rolls[tier.targetIdx]);
+                }}
                 className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-colors focus-ring ${
                   active
                     ? 'bg-ivory text-bg'

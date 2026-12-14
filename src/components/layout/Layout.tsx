@@ -16,10 +16,19 @@ export const Layout = () => {
   const disabled = useMotionDisabled();
   const { pathname } = useLocation();
   const isHome = pathname === '/home';
-  const wide = isHome || pathname.startsWith('/characters') || pathname === '/meta';
+  const wide =
+    isHome ||
+    pathname.startsWith('/characters') ||
+    pathname === '/meta' ||
+    pathname.startsWith('/bestiary') ||
+    pathname.startsWith('/admin');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [collapsed, setCollapsed] = useLocalStorage<boolean>('ww_sidebar_collapsed', false);
   const [, setSyncTick] = useState(0);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   useEffect(() => {
     void loadBestiary().catch(() => undefined);
@@ -49,7 +58,7 @@ export const Layout = () => {
 
       <main
         style={{
-          transition: 'padding-left 300ms cubic-bezier(0.4, 0, 0.2, 1)',
+          transition: 'padding-left 280ms var(--ease-out)',
         }}
         className={`relative z-10 min-w-0 flex-1 overflow-x-clip pb-[calc(5rem+env(safe-area-inset-bottom,0px))] md:pb-0 min-h-screen ${
           collapsed ? 'md:pl-[104px]' : 'md:pl-[268px]'

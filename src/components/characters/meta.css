@@ -28,7 +28,7 @@
   background: rgb(255 255 255 / 4%);
 }
 
-.tier-row > h2 span, .team-tier {
+.tier-row > h2 span {
   padding: 4px 9px;
   font: 600 12px/1.25 var(--font-body);
   border-radius: 9px;
@@ -36,15 +36,38 @@
   background: rgb(255 255 255 / 6%);
 }
 
-.tier-row[data-tier='T0'] > h2, .team-tier {
+.tier-row[data-tier='T0'] > h2 {
   background: linear-gradient(160deg, rgb(var(--rim) / 16%), transparent);
   color: #ffd1a6;
 }
 
-.team-tier { font-size: 16px; border: 1px solid rgb(var(--rim) / 25%); flex-shrink: 0; }
+.team-tier {
+  padding: 4px 10px;
+  font: 700 15px/1.25 var(--font-heading);
+  letter-spacing: -.02em;
+  border-radius: 9px;
+  color: #cfd1da;
+  background: rgb(255 255 255 / 6%);
+  border: 1px solid var(--panel-line);
+  flex-shrink: 0;
+}
+
+.team-tier[data-tier='T0'] {
+  background: linear-gradient(160deg, rgb(var(--rim) / 16%), transparent);
+  border-color: rgb(var(--rim) / 28%);
+  color: #ffd1a6;
+}
+
+.team-tier[data-tier='T0.5'] {
+  background: rgb(148 163 184 / 12%);
+  border-color: rgb(148 163 184 / 26%);
+  color: #e2e8f0;
+}
+
 .tier-row[data-tier='none'] h2 { font-size: 14px; text-align: center; }
-.tier-column { padding: 16px; border-left: 1px solid var(--panel-line); }
+.tier-column { padding: 16px; border-left: 1px solid var(--panel-line); min-width: 0; }
 .tier-column:only-of-type { grid-column: 2 / -1; }
+.tier-row--teams .squad { background: #18191e; border-radius: 18px; box-shadow: none; }
 .tier-column h3 { font-size: 13px; font-weight: 600; margin-bottom: 14px; color: #d8d8df; }
 .tier-members { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 17px 10px; }
 .echo-popularity { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,265px),1fr)); gap: 12px; }
@@ -71,4 +94,5 @@
   .meta-filters .filter-line[aria-label='Механики'] > span { display: none; }
   .meta-filters .mechanic { padding-inline: 1px; justify-content: center; min-height: 32px; align-items: center; }
   .tier-members { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .tier-row--teams > .tier-column { padding: 12px; }
 }

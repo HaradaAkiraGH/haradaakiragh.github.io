@@ -14,7 +14,7 @@ function BannerCard({ banner, now }: { banner: NewsItem; now: number }) {
   const characters = banner.characters?.map(getCharacterById);
 
   return (
-    <article className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[.035] p-4 sm:p-5">
+    <article className="relative overflow-hidden rounded-2xl border border-white/10 bg-white/[.035] p-4 sm:p-5 flex flex-col">
       {characters?.[0] && (
         <ImagePlaceholder
           id={characters[0].id}
@@ -24,7 +24,7 @@ function BannerCard({ banner, now }: { banner: NewsItem; now: number }) {
           className="absolute right-0 top-0 h-32 w-32 sm:h-36 sm:w-36 opacity-85 [mask-image:radial-gradient(ellipse_at_75%_25%,black_22%,transparent_73%)]"
         />
       )}
-      <div className="relative">
+      <div className="relative flex flex-col flex-1">
         <h3 className="text-xl font-bold tracking-tight pr-20">{banner.title}</h3>
         <p className="text-sm text-gray-200 mt-1 min-h-12 pr-24">{banner.subtitle}</p>
         <div className="mt-4 relative flex flex-wrap items-center gap-2 text-xs text-gray-200">
@@ -37,7 +37,7 @@ function BannerCard({ banner, now }: { banner: NewsItem; now: number }) {
         <ul className="mt-4 pt-3 border-t border-white/10 space-y-1.5 list-disc pl-4 marker:text-accent">
           {banner.highlights.map(hint => <li key={hint} className="text-sm text-gray-300">{hint}</li>)}
         </ul>
-        <div className="flex flex-wrap gap-2 mt-4">
+        <div className="flex flex-wrap gap-2 mt-auto pt-4">
           {characters?.map(c => c && (
             <Link key={c.id} to={`/characters/${c.id}`} className="filter-pill focus-ring">
               <ImagePlaceholder id={c.id} initials={c.name.slice(0, 2)} element={c.element} variant="icon" className="rounded-full" />
@@ -89,7 +89,7 @@ export const NewsPage = () => {
             <Icon size={18} className="text-[#efbd93]" /> {title}
           </h2>
           {items.length > 0 ? (
-            <div className="grid lg:grid-cols-2 gap-3">
+            <div className={items.length === 3 ? 'grid md:grid-cols-2 xl:grid-cols-3 gap-3' : items.length === 1 ? 'grid gap-3' : 'grid lg:grid-cols-2 gap-3'}>
               {items.map(banner => <BannerCard key={banner.id} banner={banner} now={now} />)}
             </div>
           ) : <p className="text-sm text-gray-300">{empty}</p>}

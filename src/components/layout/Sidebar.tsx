@@ -1,21 +1,21 @@
 import { useEffect, useRef, useState } from 'react';
-import { NavLink, useNavigate, Link } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
+  Clock,
+  LogOut,
   PanelLeftClose,
   PanelLeftOpen,
-  Search,
-  LogOut,
-  Play,
   Pause,
+  Play,
+  Search,
   Volume2,
   VolumeX,
-  Clock,
 } from 'lucide-react';
 import { MAP_MARKERS } from '../../data/map';
-import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { useAuth } from '../../hooks/useAuth';
-import { getCachedLuckSummary } from '../../utils/pullMatch';
+import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { dailyResetParts, useNow } from '../../utils/countdown';
+import { getCachedLuckSummary } from '../../utils/pullMatch';
 import { DEFAULT_PLAYER_PROFILE, profileIdentity, readCustomization } from '../../utils/profileOverview';
 import { StellarMark } from '../ui/StellarMark';
 import { SidebarNavigation } from './SidebarNavigation';
@@ -24,6 +24,23 @@ interface Props {
   onOpenSearch: () => void;
   collapsed: boolean;
   onToggleCollapse: () => void;
+}
+
+const DEFAULT_VOLUME = 0.15;
+const UNLOCK_EVENTS: ReadonlyArray<keyof WindowEventMap> = [
+  'pointerdown',
+  'keydown',
+  'touchstart',
+  'mousedown',
+  'wheel',
+];
+
+function readSavedVolume(): number {
+  const raw = localStorage.getItem('ww_sidebar_vol');
+  if (raw === null) return DEFAULT_VOLUME;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed)) return DEFAULT_VOLUME;
+  return Math.min(1, Math.max(0, parsed));
 }
 
 export const Sidebar = ({ onOpenSearch, collapsed, onToggleCollapse }: Props) => {
@@ -39,11 +56,9 @@ export const Sidebar = ({ onOpenSearch, collapsed, onToggleCollapse }: Props) =>
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
-  const [muted, setMuted] = useState(false);
-  const [volume, setVolume] = useState<number>(() => {
-    const saved = localStorage.getItem('ww_sidebar_vol');
-    return saved !== null ? Number(saved) : 0.15;
-  });
+  const [bgmEnabled, setBgmEnabled] = useLocalStorage<boolean>('ww_bgm_enabled', true);
+  const [muted, setMuted] = useLocalStorage<boolean>('ww_bgm_muted', false);
+  const [volume, setVolume] = useState<number>(readSavedVolume);
 
   useEffect(() => {
     const el = audioRef.current;
@@ -53,13 +68,56 @@ export const Sidebar = ({ onOpenSearch, collapsed, onToggleCollapse }: Props) =>
     localStorage.setItem('ww_sidebar_vol', String(volume));
   }, [volume, muted]);
 
+  // Автозапуск фоновой музыки при входе и доразблокировка при первом действии, если браузер запретил autoplay.
+  useEffect(() => {
+    const el = audioRef.current;
+    if (!el || !bgmEnabled) return;
+
+    let cancelled = false;
+
+    const cleanupUnlock = () => {
+      for (const evt of UNLOCK_EVENTS) {
+        window.removeEventListener(evt, tryPlay, true);
+      }
+    };
+
+    const tryPlay = () => {
+      if (cancelled || !bgmEnabled) return;
+      el.volume = muted ? 0 : volume;
+      el.muted = muted;
+      const promise = el.play();
+      if (promise) {
+        promise
+          .then(() => {
+            if (!cancelled) cleanupUnlock();
+          })
+          .catch(() => {
+            // Ждём первого жеста пользователя в окне, если браузер ограничил автоплей
+          });
+      }
+    };
+
+    for (const evt of UNLOCK_EVENTS) {
+      window.addEventListener(evt, tryPlay, { capture: true, passive: true });
+    }
+    tryPlay();
+
+    return () => {
+      cancelled = true;
+      cleanupUnlock();
+    };
+  }, [bgmEnabled, muted, volume]);
+
   const toggleMusic = () => {
     const el = audioRef.current;
     if (!el) return;
     if (!el.paused) {
+      setBgmEnabled(false);
       el.pause();
     } else {
+      setBgmEnabled(true);
       el.volume = muted ? 0 : volume;
+      el.muted = muted;
       el.play().catch(() => {});
     }
   };
@@ -71,6 +129,7 @@ export const Sidebar = ({ onOpenSearch, collapsed, onToggleCollapse }: Props) =>
 
   const { displayName } = profileIdentity(profile, user?.nickname);
   const avatarSrc = customData.avatarUrl;
+  const effectivePct = Math.round((muted ? 0 : volume) * 100);
 
   return (
     <aside
@@ -80,20 +139,28 @@ export const Sidebar = ({ onOpenSearch, collapsed, onToggleCollapse }: Props) =>
       <audio
         ref={audioRef}
         src={`${import.meta.env.BASE_URL}login-bgm.mp3`}
+        autoPlay
         loop
-        preload="none"
+        preload="auto"
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
       />
 
       <div className="sidebar-brand">
-        <Link to="/home" aria-label="Stellar Wiki — Главная" className="focus-ring flex items-center gap-2 rounded-lg text-ivory">
+        <Link
+          to="/home"
+          aria-label="Stellar Wiki — Главная"
+          title={collapsed ? 'Stellar Wiki — Главная' : undefined}
+          className="sidebar-logo focus-ring flex items-center rounded-lg text-ivory"
+        >
           <StellarMark size={34} orbit />
-          {!collapsed && <span className="whitespace-nowrap font-display text-[16px] font-semibold tracking-[-.03em]">Stellar Wiki</span>}
+          <span className="sidebar-brand-title whitespace-nowrap font-display text-[16px] font-semibold tracking-[-.03em]">
+            Stellar Wiki
+          </span>
         </Link>
         <button
           type="button"
-          className="sidebar-action focus-ring"
+          className="sidebar-action sidebar-collapse-btn focus-ring"
           aria-label={collapsed ? 'Развернуть меню' : 'Свернуть меню'}
           title={collapsed ? 'Развернуть меню' : 'Свернуть меню'}
           onClick={onToggleCollapse}
@@ -107,15 +174,13 @@ export const Sidebar = ({ onOpenSearch, collapsed, onToggleCollapse }: Props) =>
         onClick={onOpenSearch}
         className="sidebar-search focus-ring"
         aria-label="Открыть поиск (Ctrl+K)"
-        title="Поиск по базе (Ctrl+K)"
+        title={collapsed ? 'Поиск по базе (Ctrl+K)' : undefined}
       >
-        <Search size={16} aria-hidden="true" />
-        {!collapsed && (
-          <>
-            <span className="flex-1 text-left">Поиск по базе</span>
-            <kbd>Ctrl K</kbd>
-          </>
-        )}
+        <Search size={17} className="shrink-0" aria-hidden="true" />
+        <span className="sidebar-fade-text flex flex-1 items-center gap-2 overflow-hidden">
+          <span className="flex-1 truncate text-left whitespace-nowrap">Поиск по базе</span>
+          <kbd className="shrink-0">Ctrl K</kbd>
+        </span>
       </button>
 
       <SidebarNavigation
@@ -131,73 +196,97 @@ export const Sidebar = ({ onOpenSearch, collapsed, onToggleCollapse }: Props) =>
             <button
               type="button"
               onClick={toggleMusic}
-              title={playing ? 'Пауза BGM' : 'Включить BGM Соларис-3'}
-              className="focus-ring flex flex-1 items-center justify-center gap-2 rounded-full text-ivory"
+              title={playing ? 'Пауза Solaris-3 Radio' : 'Включить Solaris-3 Radio'}
+              aria-label={playing ? 'Пауза Solaris-3 Radio' : 'Включить Solaris-3 Radio'}
+              className="sidebar-radio-toggle focus-ring flex min-w-0 flex-1 items-center rounded-full text-ivory"
             >
-              <span className="radio-play">
+              <span className="radio-play shrink-0">
                 {playing ? <Pause size={13} fill="currentColor" /> : <Play size={13} fill="currentColor" />}
               </span>
-              {!collapsed && <span className="flex-1 text-left text-xs font-semibold">Solaris-3 Radio</span>}
+              <span className="sidebar-fade-text flex-1 text-left text-xs font-semibold whitespace-nowrap">
+                Solaris-3 Radio
+              </span>
             </button>
-            {!collapsed && (
-              <button
-                type="button"
-                aria-label={muted ? 'Включить звук радио' : 'Отключить звук радио'}
-                onClick={() => setMuted((m) => !m)}
-                className="sidebar-action focus-ring"
-              >
-                {muted || volume === 0 ? <VolumeX size={16} /> : <Volume2 size={16} />}
-              </button>
-            )}
+            <button
+              type="button"
+              aria-label={muted ? 'Включить звук радио' : 'Отключить звук радио'}
+              title={muted ? 'Включить звук' : 'Отключить звук'}
+              onClick={() => setMuted((m) => !m)}
+              tabIndex={collapsed ? -1 : 0}
+              className="sidebar-action sidebar-fade-ctrl focus-ring shrink-0"
+            >
+              {muted || volume === 0 ? <VolumeX size={16} /> : <Volume2 size={16} />}
+            </button>
           </div>
 
-          {playing && !collapsed && (
-            <input
-              type="range"
-              min={0}
-              max={0.6}
-              step={0.01}
-              value={muted ? 0 : volume}
-              onChange={(e) => {
-                setVolume(parseFloat(e.target.value));
-                if (muted) setMuted(false);
-              }}
-              aria-label="Громкость радио"
-              className="mt-1 block w-full"
-            />
-          )}
-          {!collapsed && (
-            <div className="mt-2 flex items-center gap-1.5 border-t border-glass-border pt-2 text-[11px] text-gray-300">
-              <Clock size={12} />
-              Сброс сервера
-              <span className="ml-auto font-medium tabular-nums text-ivory">{reset.h}ч {reset.m}м</span>
+          <div className="sidebar-radio-extras">
+            <div className="mt-2 flex items-center gap-2">
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.01}
+                value={muted ? 0 : volume}
+                onChange={(e) => {
+                  const next = parseFloat(e.target.value);
+                  setVolume(next);
+                  if (muted && next > 0) setMuted(false);
+                }}
+                aria-label="Громкость радио"
+                tabIndex={collapsed ? -1 : 0}
+                className="min-w-0 flex-1"
+              />
+              <span className="w-9 shrink-0 text-right font-mono text-[10px] font-semibold tabular-nums text-gray-300">
+                {effectivePct}%
+              </span>
             </div>
-          )}
+            <div className="mt-2 flex items-center gap-1.5 border-t border-glass-border pt-2 text-[11px] text-gray-300 whitespace-nowrap">
+              <Clock size={12} className="shrink-0" />
+              <span>Сброс сервера</span>
+              <span className="ml-auto font-mono font-medium tabular-nums text-ivory">
+                {reset.h}ч {reset.m}м
+              </span>
+            </div>
+          </div>
         </div>
 
-        <div className="relative flex items-center overflow-hidden rounded-xl">
-          {customData.bannerUrl && !collapsed && (
-            <img src={customData.bannerUrl} alt="" className="absolute inset-0 h-full w-full object-cover opacity-20" />
+        <div className="sidebar-profile-row relative flex items-center overflow-hidden rounded-xl">
+          {customData.bannerUrl && (
+            <img
+              src={customData.bannerUrl}
+              alt=""
+              className={`pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-200 ${
+                collapsed ? 'opacity-0' : 'opacity-20'
+              }`}
+            />
           )}
-          <NavLink to="/profile" aria-label="Открыть профиль" className="focus-ring relative flex min-w-0 flex-1 items-center justify-center gap-2.5 rounded-xl p-1.5 hover:bg-glass">
+          <NavLink
+            to="/profile"
+            aria-label={`${displayName} — Открыть профиль`}
+            title={collapsed ? `${displayName} · Открыть профиль` : undefined}
+            className="sidebar-profile-link focus-ring relative flex min-w-0 flex-1 items-center rounded-xl hover:bg-glass"
+          >
             <div className="relative shrink-0">
               <div className="grid size-9 place-items-center overflow-hidden rounded-full bg-white/10 font-semibold text-ivory">
                 {avatarSrc ? <img src={avatarSrc} alt="" className="size-full object-cover object-top" /> : displayName[0]}
               </div>
               <span title="В сети" className="absolute bottom-0 right-0 size-2.5 rounded-full border-2 border-bg-secondary bg-[#91d8ac]" />
             </div>
-            {!collapsed && (
-              <div className="min-w-0 flex-1">
-                <span className="block truncate text-[13px] font-semibold text-ivory">{displayName}</span>
-                <span className="block truncate text-[11px] text-gray-400">UL {profile.unionLevel || '—'} · Резонатор</span>
-              </div>
-            )}
+            <div className="sidebar-fade-text min-w-0 flex-1">
+              <span className="block truncate text-[13px] font-semibold text-ivory whitespace-nowrap">{displayName}</span>
+              <span className="block truncate text-[11px] text-gray-400 whitespace-nowrap">UL {profile.unionLevel || '—'} · Резонатор</span>
+            </div>
           </NavLink>
-          {!collapsed && (
-            <button onClick={handleLogout} className="sidebar-action focus-ring relative" aria-label="Выйти из аккаунта" title="Выйти">
-              <LogOut size={16} />
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={handleLogout}
+            tabIndex={collapsed ? -1 : 0}
+            className="sidebar-action sidebar-fade-ctrl focus-ring relative shrink-0"
+            aria-label="Выйти из аккаунта"
+            title="Выйти"
+          >
+            <LogOut size={16} />
+          </button>
         </div>
       </div>
     </aside>
