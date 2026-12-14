@@ -49,7 +49,7 @@ export const FilterDropdown = ({ value, options, onChange, ariaLabel }: Props) =
         aria-label={ariaLabel}
         className={`flex items-center gap-2 px-3.5 py-2 rounded-xl border text-sm transition-all focus-ring ${
           isActive
-            ? 'bg-accent/15 border-accent/50 text-accent-light'
+            ? 'bg-ivory border-ivory text-bg'
             : open
               ? 'bg-glass-hover border-accent/40 text-ivory'
               : 'bg-glass border-glass-border text-gray-300 hover:text-ivory hover:border-accent/30'
@@ -70,7 +70,7 @@ export const FilterDropdown = ({ value, options, onChange, ariaLabel }: Props) =
             transition={{ duration: 0.15 }}
             role="listbox"
             aria-label={ariaLabel}
-            className="absolute z-40 mt-2 left-0 w-max min-w-full p-1.5 rounded-xl bg-bg-secondary/95 backdrop-blur-2xl border border-glass-border shadow-2xl"
+            className="absolute z-40 mt-2 left-0 w-max min-w-full p-1.5 rounded-xl bg-bg-elevated border border-glass-border shadow-2xl"
           >
             {options.map((o) => {
               const selected = o.value === value;
@@ -81,7 +81,7 @@ export const FilterDropdown = ({ value, options, onChange, ariaLabel }: Props) =
                     aria-selected={selected}
                     onClick={() => { onChange(o.value); setOpen(false); }}
                     className={`w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-left transition-colors focus-ring ${
-                      selected ? 'bg-accent/20 text-accent-light' : 'text-gray-300 hover:bg-glass-hover hover:text-ivory'
+                      selected ? 'bg-ivory text-bg' : 'text-gray-300 hover:bg-glass-hover hover:text-ivory'
                     }`}
                   >
                     {o.icon && <img src={o.icon} alt="" className="w-4 h-4" draggable={false} />}

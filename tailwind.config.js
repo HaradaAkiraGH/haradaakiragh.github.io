@@ -5,21 +5,23 @@ export default {
     extend: {
       colors: {
         bg: {
-          DEFAULT: '#09090b',
-          secondary: '#111115',
-          elevated: '#17171d',
+          DEFAULT: 'rgb(var(--bg-primary) / <alpha-value>)',
+          secondary: 'rgb(var(--bg-secondary) / <alpha-value>)',
+          elevated: 'rgb(var(--bg-elevated) / <alpha-value>)',
         },
         accent: {
           DEFAULT: 'rgb(var(--accent) / <alpha-value>)',
           light: 'rgb(var(--accent-light) / <alpha-value>)',
         },
-        ivory: '#f7ece6',
+        ivory: 'rgb(var(--ivory) / <alpha-value>)',
+        rim: 'rgb(var(--rim) / <alpha-value>)',
         glass: {
-          DEFAULT: 'rgba(247, 236, 230, 0.045)',
-          border: 'rgba(247, 236, 230, 0.11)',
-          hover: 'rgba(247, 236, 230, 0.09)',
+          DEFAULT: 'rgba(255, 255, 255, 0.045)',
+          border: 'rgba(255, 255, 255, 0.11)',
+          hover: 'rgba(255, 255, 255, 0.09)',
         },
       },
+      borderRadius: { panel: 'var(--panel-radius)' },
       fontWeight: { extrabold: '700', black: '700' },
       fontFamily: {
         sans: ['var(--font-body)'],

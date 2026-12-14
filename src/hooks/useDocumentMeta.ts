@@ -21,7 +21,8 @@ function setMeta(name: string, content: string, isProperty = false) {
 
 export function useDocumentMeta(opts: { title?: string; description?: string; image?: string; path?: string } = {}) {
   useEffect(() => {
-    const title = opts.title ? `${opts.title} · Stellar Wiki` : BASE.title;
+    const pageTitle = opts.title?.trim() || BASE.title;
+    const title = /\bStellar Wiki\b/i.test(pageTitle) ? pageTitle : `${pageTitle} · Stellar Wiki`;
     const description = opts.description ?? BASE.description;
     const image = opts.image ?? BASE.image;
     const url = typeof window !== 'undefined' ? window.location.origin + (opts.path ?? window.location.pathname) : '';

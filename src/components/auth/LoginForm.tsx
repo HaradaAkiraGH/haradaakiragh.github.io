@@ -274,7 +274,7 @@ export function LoginForm() {
             whileTap={{ scale: 0.985 }}
             type="submit"
             disabled={busy}
-            className="group relative w-full py-3 rounded-xl bg-gradient-to-r from-[#caa07d] via-[#e5c5a8] to-[#f7ece6] text-[#0b0d14] font-extrabold text-sm tracking-tight shadow-lg overflow-hidden transition-all disabled:opacity-50 focus-ring flex items-center justify-center gap-2"
+            className="ui-primary group relative w-full py-3 overflow-hidden disabled:opacity-50 focus-ring"
           >
             <span
               aria-hidden="true"

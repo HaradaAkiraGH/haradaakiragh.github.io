@@ -17,10 +17,9 @@ export interface HomeTileItem {
 export const DEFAULT_HOME_TILES: HomeTileItem[] = [
   {
     id: 'tile-characters',
-    title: 'Каталог резонаторов',
-    badge: '61 героев',
-    description:
-      '61 игровых персонажей · Билды, эхо, ротации и прокачка',
+    title: 'Каталог героев',
+    badge: 'Героев: 61',
+    description: 'Билды, ротации и прокачка',
     path: '/characters',
     image: `${import.meta.env.BASE_URL}images/Jinhsi_Card.webp`,
     imagePosX: 50,
@@ -29,10 +28,9 @@ export const DEFAULT_HOME_TILES: HomeTileItem[] = [
   },
   {
     id: 'tile-pulls',
-    title: 'Pull Tracker & Аналитика 50/50',
-    badge: 'Трекер',
-    description:
-      'Импорт истории круток из игры, лента 5★ пити и авто-расчёт S0–S6',
+    title: 'Трекер круток',
+    badge: '50/50',
+    description: 'История и статистика',
     path: '/pulls',
     image: `${import.meta.env.BASE_URL}images/Cartethyia_Card.webp`,
     imagePosX: 50,
@@ -41,34 +39,31 @@ export const DEFAULT_HOME_TILES: HomeTileItem[] = [
   },
   {
     id: 'tile-bestiary',
-    title: 'Бестиарий Соларис-3',
-    badge: 'Архив 3.7',
-    description:
-      'Полная база всех материалов вознесения (патч 3.7), оружия, эхо и боссов',
+    title: 'Бестиарий',
+    badge: 'Справочник',
+    description: 'Материалы, оружие и враги',
     path: '/bestiary',
-    image: `${import.meta.env.BASE_URL}icons/z9.png`,
+    image: `${import.meta.env.BASE_URL}images/Phrolova_Card.webp`,
     imagePosX: 50,
-    imagePosY: 50,
+    imagePosY: 15,
     imageScale: 105,
   },
   {
     id: 'tile-calculator',
-    title: 'Оценщик Эхо (Echo Scorer)',
-    badge: 'SSS Калькулятор',
-    description:
-      'Проверка сабстатов Эхо с рангами B–SSS, расчёт Crit Value и урона',
+    title: 'Оценщик Эхо',
+    badge: 'Калькулятор',
+    description: 'Характеристики и урон',
     path: '/calculator',
-    image: `${import.meta.env.BASE_URL}icons/z8.png`,
+    image: `${import.meta.env.BASE_URL}images/Shorekeeper_Card.webp`,
     imagePosX: 50,
-    imagePosY: 50,
+    imagePosY: 15,
     imageScale: 105,
   },
   {
     id: 'tile-map',
-    title: 'Интерактивная карта',
+    title: 'Карта мира',
     badge: 'Собрано 0%',
-    description:
-      'Сундуки, боссы, головоломки и точки фарма Хуанлуна и Ринасциты',
+    description: 'Метки, боссы и сундуки',
     path: '/map',
     image: `${import.meta.env.BASE_URL}images/login-bg.jpg`,
     imagePosX: 50,
@@ -77,10 +72,9 @@ export const DEFAULT_HOME_TILES: HomeTileItem[] = [
   },
   {
     id: 'tile-meta',
-    title: 'Мета-тирлист патча',
-    badge: 'Tier T0–T3',
-    description:
-      'Актуальный рейтинг резонаторов для Tower of Adversity и Whimpering Wastes',
+    title: 'Мета и тиры',
+    badge: 'T0 – T3',
+    description: 'Рейтинг резонаторов',
     path: '/meta',
     image: `${import.meta.env.BASE_URL}images/Changli_Card.webp`,
     imagePosX: 50,

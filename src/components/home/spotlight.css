@@ -1,0 +1,198 @@
+.home-panel.spotlight {
+  --inset: clamp(24px, 2.45vw, 44px);
+  display: flex;
+  flex-direction: column;
+  border-color: rgb(255 235 214 / 18%);
+  background: rgb(11 12 15 / 92%);
+  box-shadow: var(--panel-shadow), -5px -5px 32px -17px rgb(var(--rim) / 42%);
+}
+
+.spotlight-art {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 70%;
+  mask-image: linear-gradient(to right, transparent, black 44%, black 77%, transparent 107%);
+}
+
+.spotlight-shade {
+  background:
+    radial-gradient(ellipse at 2% 0, rgb(202 118 63 / 15%), transparent 39%),
+    linear-gradient(0deg, #0d0e12 0%, rgb(13 14 18 / 88%) 10%, transparent 48%),
+    linear-gradient(90deg, #101115 2%, rgb(16 17 21 / 95%) 27%, rgb(16 17 21 / 68%) 43%, transparent 67%, transparent 85%, rgb(7 8 11 / 35%));
+}
+
+.spotlight-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 26px var(--inset) 22px;
+  gap: 19px;
+}
+
+.spotlight .home-kicker { color: #f4c59c; }
+.spotlight .home-kicker svg { filter: drop-shadow(0 0 7px #f4af7566); }
+
+.spotlight-copy { max-width: 100%; animation: home-enter 420ms var(--ease-out); }
+
+.spotlight-name {
+  font-size: min(9cqw, 76px);
+  overflow-wrap: anywhere;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: -.05em;
+  text-shadow: 0 2px 18px rgb(0 0 0 / 44%);
+}
+
+.spotlight-name[data-long="true"] { font-size: min(6cqw, 52px); }
+
+.spotlight-subtitle {
+  margin-top: 8px;
+  font: 500 17px/1.35 var(--font-heading);
+  color: #e7d5c6;
+  text-shadow: 0 1px 4px #000;
+}
+
+.spotlight-specs, .spotlight-type, .spotlight-tier {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.spotlight-specs {
+  margin-top: 20px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.spotlight-type, .spotlight-tier {
+  border-radius: 9px;
+  padding: 5px 9px;
+  background: rgb(17 18 22 / 94%);
+  border: 1px solid rgb(255 255 255 / 17%);
+}
+
+.spotlight-tier { color: #e1dcd6; }
+.spotlight-tier b { color: #ffca95; }
+
+.spotlight-strengths {
+  margin-top: 15px;
+  color: #d3d3d9;
+  font-size: 14px;
+  line-height: 1.6;
+  max-width: min(41ch, 50cqw);
+  text-shadow: 0 1px 4px #000;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.spotlight { container-type: inline-size; }
+.spotlight .ui-secondary { background: rgb(30 31 35 / 85%); }
+.spotlight .ui-secondary:hover { background: #37373b; }
+
+.spotlight-carousel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  padding: 0 var(--inset) 24px;
+}
+
+.spotlight-portraits {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  width: min(100%, 338px);
+  gap: 10px;
+}
+
+.spotlight-portrait {
+  position: relative;
+  min-width: 0;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid rgb(255 255 255 / 20%);
+  background: #202125;
+  border-radius: 14px;
+  transition: transform 230ms var(--ease-out), border-color 200ms, box-shadow 200ms;
+}
+
+.spotlight-portrait img {
+  scale: 1.58;
+  transform-origin: 50% 23%;
+  filter: brightness(.76) saturate(.72);
+  transition: filter 260ms ease;
+}
+
+.spotlight-portrait[aria-pressed='true'] {
+  border-color: #ffd3a6;
+  box-shadow: 0 0 0 2px #151416, 0 0 0 3px #efb681, 0 2px 16px #f2a45d33;
+}
+
+.spotlight-portrait:is([aria-pressed='true'], :hover) img { filter: none; }
+.spotlight-portrait:hover { transform: translateY(-2px); }
+
+.spotlight-controls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.spotlight-controls button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgb(255 255 255 / 17%);
+  background: rgb(16 17 21 / 80%);
+  transition: background 180ms ease, border-color 180ms ease;
+}
+
+.spotlight-controls .spotlight-pause { margin-right: 6px; background: transparent; border-color: transparent; }
+.spotlight-controls button:hover { border-color: #ffffff55; background: #303035; }
+.spotlight-index { color: #aaaab2; font-size: 12px; font-variant-numeric: tabular-nums; }
+.spotlight-index strong { color: white; font-weight: 600; }
+
+@container (max-width: 610px) {
+  /* Резерв под вторую строку титула и три строки описания при автопрокрутке. */
+  .spotlight-info { padding: 24px 20px; gap: 20px; min-height: calc(353px + 9cqw); }
+  .spotlight-subtitle { font-size: 14px; max-width: 50cqw; }
+  .spotlight-specs { flex-direction: column; align-items: flex-start; font-size: 11px; }
+  .spotlight-type, .spotlight-tier { padding: 4px 7px; }
+  .spotlight-strengths { font-size: 13px; max-width: 100%; }
+  .spotlight-actions a { padding-inline: 14px; font-size: 12px; }
+  /* У стандартных постеров имя напечатано в нижней трети. Оставляем его за кадром. */
+  .spotlight-art { width: max(280px, 82%); right: 27%; translate: 50%; height: 352px; }
+  .spotlight-shade {
+    background:
+      linear-gradient(0deg, #101115 0%, #101115 calc(100% - 267px), rgb(16 17 21 / 91%) calc(100% - 223px), transparent calc(100% - 147px)),
+      linear-gradient(90deg, #101115 2%, rgb(16 17 21 / 91%) 31%, transparent 64%),
+      linear-gradient(180deg, #10111599, transparent 20%);
+  }
+  .spotlight-carousel { padding: 0 12px 19px; gap: 6px; }
+  .spotlight-controls { display: contents; }
+  .spotlight-portraits { gap: 7px; }
+  .spotlight-portrait { border-radius: 10px; }
+  .spotlight-index { display: none; }
+  .spotlight-prev { order: -1; }
+  .spotlight-controls button { width: 32px; height: 38px; border-radius: 12px; flex: none; }
+  .spotlight-controls .spotlight-pause {
+    position: absolute;
+    top: 12px;
+    right: 8px;
+    background: rgb(12 13 16 / 75%);
+    border-color: var(--panel-line);
+    height: 32px;
+    border-radius: 50%;
+  }
+}
+
+@container (max-width: 315px) {
+  .spotlight-actions { gap: 6px; }
+  .spotlight-actions a { padding-inline: 9px; gap: 5px; }
+}

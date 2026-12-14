@@ -34,8 +34,8 @@ export const HomePage = () => {
   const mapPercent = Math.round((collected.length / Math.max(1, MAP_MARKERS.length)) * 100);
 
   return (
-    <div className="home-glass space-y-6 pb-5">
-      <div className="grid items-stretch gap-4 lg:grid-cols-[minmax(0,1.9fr)_minmax(15rem,1fr)] xl:grid-cols-[minmax(0,2.25fr)_minmax(18rem,1fr)]">
+    <div className="home-glass">
+      <div className="home-overview">
         <HeroSpotlight />
         <ProfileOverviewCard
           characterCount={CHARACTERS.length}

@@ -7,8 +7,8 @@ import {
   ArrowUp,
   ArrowDown,
   LayoutGrid,
-  ArrowUpRight,
 } from 'lucide-react';
+import { ArchiveTile } from '../home/ArchiveTile';
 import { inputCls, labelCls } from './editorOptions';
 import type { TilesModel } from '../../hooks/admin/useAdminTiles';
 
@@ -34,7 +34,7 @@ export function HomeTilesTab({
               <span>Горизонтальные плитки на Главной странице ({homeTiles.length})</span>
             </h2>
             <p className="text-xs text-gray-300 mt-1">
-              Добавляй новые панельки, меняй заголовки, описания, ссылки и картинки. Картинка занимает правую половину плитки и плавно растворяется влево.
+              Добавляй новые панельки, меняй заголовки, описания, ссылки и картинки. Картинка расположена справа и плавно растворяется влево.
             </p>
           </div>
 
@@ -177,7 +177,7 @@ export function HomeTilesTab({
                   <div className="grid grid-cols-1 sm:grid-cols-[1fr,auto] gap-2.5 items-end">
                     <label className="block">
                       <span className={labelCls}>
-                        Картинка плитки (занимает 50% справа и плавно исчезает влево)
+                        Картинка плитки
                       </span>
                       <input
                         type="text"
@@ -264,51 +264,11 @@ export function HomeTilesTab({
                   </div>
                 </div>
 
-                {/* Правая часть: ЖИВОЕ ПРЕВЬЮ ПЛИТКИ (1 в 1 как на Главной странице) */}
-                <div className="space-y-1.5">
+                <div className="min-w-0 space-y-1.5">
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-gray-400 block">
-                    Живое превью плитки (Liquid Glass + растворение влево):
+                    Предпросмотр плитки
                   </span>
-                  <div className="glass-panel-hover relative overflow-hidden min-h-[195px] p-6 flex flex-col justify-between">
-                    {tile.image && (
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none select-none absolute inset-y-0 right-0 w-1/2 overflow-hidden tile-image-fade-left"
-                      >
-                        <img
-                          src={tile.image}
-                          alt=""
-                          draggable={false}
-                          style={{
-                            objectPosition: `${posX}% ${posY}%`,
-                            transformOrigin: `${posX}% ${posY}%`,
-                            transform: `scale(${scale / 100})`,
-                          }}
-                          className="w-full h-full object-cover"
-                        />
-                        <div className="absolute inset-0 bg-gradient-to-r from-[#0a0c14] via-transparent to-transparent opacity-65" />
-                      </div>
-                    )}
-
-                    <div className="relative z-10 max-w-[60%] space-y-2">
-                      {tile.badge && (
-                        <span className="inline-block px-3 py-1 rounded-full liquid-pill text-[10px] font-black uppercase tracking-[0.18em] text-accent-light">
-                          {tile.badge}
-                        </span>
-                      )}
-                      <h3 className="text-xl font-black text-white leading-snug">
-                        {tile.title}
-                      </h3>
-                      <p className="text-xs text-gray-300 leading-relaxed line-clamp-3">
-                        {tile.description}
-                      </p>
-                    </div>
-
-                    <div className="relative z-10 pt-3 flex items-center gap-1.5 text-xs font-extrabold text-accent-light">
-                      <span>Открыть раздел</span>
-                      <ArrowUpRight size={14} />
-                    </div>
-                  </div>
+                  <ArchiveTile tile={tile} />
                 </div>
               </div>
             );
