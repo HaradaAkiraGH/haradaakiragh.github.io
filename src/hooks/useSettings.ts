@@ -1,4 +1,4 @@
-// Настройки сайта + глобальные режимы (аниимации off, палитра)
+// Настройки сайта + глобальные режимы (анимации off, палитра)
 import { useLocalStorage } from './useLocalStorage';
 import { PaletteId } from '../utils/palette';
 
@@ -17,13 +17,17 @@ export function useSettings() {
 // Изменение в этой же вкладке не вызывает событие storage. Canvas нужен сигнал сразу.
 export const MOTION_CHANGE = 'ww:motionchange';
 
-// Режим «без анимаций» через инъекцию style
+const MOTION_STYLE = 'ww-reduce-motion';
+
+export function isMotionDisabled() {
+  return document.getElementById(MOTION_STYLE) !== null;
+}
+
 export function applyReduceMotion(on: boolean) {
-  const id = 'ww-reduce-motion';
-  const existing = document.getElementById(id);
+  const existing = document.getElementById(MOTION_STYLE);
   if (on && !existing) {
     const st = document.createElement('style');
-    st.id = id;
+    st.id = MOTION_STYLE;
     st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;}';
     document.head.appendChild(st);
   } else if (!on && existing) {

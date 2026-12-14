@@ -1,6 +1,8 @@
 // Мобильный таб-бар: 4 вкладки + «Ещё» со шторкой.
 // Высота и шторка учитывают safe-area (notch / home-индикатор).
 import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+import { ActivePill } from '../ui/ActivePill';
 import { NavLink, useLocation } from 'react-router-dom';
 import {
   House, Users, Map, Trophy, User, MoreHorizontal,
@@ -31,7 +33,7 @@ export const MobileNav = ({ onOpenSearch }: { onOpenSearch: () => void }) => {
   }, []);
   return (
     <>
-      <nav aria-label="Мобильная навигация" className="mobile-tabs fixed inset-x-0 bottom-0 z-50 md:hidden">
+      <motion.nav layoutRoot aria-label="Мобильная навигация" data-open={sheetOpen} className="mobile-tabs fixed inset-x-0 bottom-0 z-50 md:hidden">
         {MOBILE_NAV_ITEMS.map((item) => {
           const Icon = ICONS[item.icon] ?? House;
           const content = (
@@ -53,17 +55,18 @@ export const MobileNav = ({ onOpenSearch }: { onOpenSearch: () => void }) => {
                 aria-expanded={sheetOpen}
                 aria-label="Ещё разделы"
               >
+                {(active || sheetOpen) && <ActivePill id="mobile" />}
                 {content}
               </button>
             );
           }
           return (
             <NavLink key={item.id} to={item.path} className="mobile-tab focus-ring">
-              {content}
+              {({ isActive }) => <>{isActive && !sheetOpen && <ActivePill id="mobile" />}{content}</>}
             </NavLink>
           );
         })}
-      </nav>
+      </motion.nav>
       {/* Шторка «Ещё» */}
       {sheetOpen && (
         <Modal label="Ещё разделы" className="md:hidden z-[60] bg-black/60 backdrop-blur-sm" onClose={() => setSheetOpen(false)}>

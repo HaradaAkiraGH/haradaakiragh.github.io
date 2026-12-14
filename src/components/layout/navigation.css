@@ -69,6 +69,11 @@
   color: #a4a4ae;
 }
 
+.sidebar-link, .mobile-tab {
+  position: relative;
+  isolation: isolate;
+}
+
 .sidebar-link {
   display: flex;
   align-items: center;
@@ -85,7 +90,7 @@
 .sidebar-link + .sidebar-link { margin-top: 2px; }
 
 .sidebar-link[aria-current] {
-  background: rgb(var(--ivory));
+  background: transparent;
   color: rgb(var(--bg-primary));
   font-weight: 600;
 }
@@ -176,8 +181,7 @@ button:hover > .radio-play { background: rgb(var(--rim) / 20%); }
     font: 600 11px/1.1 var(--font-body);
     transition: color 200ms ease, background 200ms ease;
   }
-  .mobile-tab[aria-current], .mobile-tab[aria-expanded='true'] {
-    background: rgb(var(--ivory));
+  .mobile-tabs[data-open='false'] .mobile-tab[aria-current], .mobile-tab[aria-expanded='true'] {
     color: rgb(var(--bg-primary));
   }
 }

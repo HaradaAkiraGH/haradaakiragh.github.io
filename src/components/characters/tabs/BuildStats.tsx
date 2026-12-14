@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { ActivePill } from '../../ui/ActivePill';
+import { useId, useMemo } from 'react';
 import { Sliders } from 'lucide-react';
 import type { Character } from '../../../data/types';
 
@@ -22,6 +23,7 @@ export type BuildProps = {
 };
 
 export function BuildStats({ character, previewLevel, setPreviewLevel }: BuildProps) {
+  const id = useId();
   const charAny = character as any;
 
   // Базовые статы на 90 уровне (редактируются в админке)
@@ -84,8 +86,11 @@ export function BuildStats({ character, previewLevel, setPreviewLevel }: BuildPr
             onChange={event => setPreviewLevel(Number(event.target.value))} className="block w-full" />
           <div className="flex justify-between">
             {Object.keys(LEVEL_MULTIPLIERS).map(level => (
-              <button type="button" key={level} aria-pressed={Number(level) === previewLevel}
-                onClick={() => setPreviewLevel(Number(level))}>{level}</button>
+              <button className="relative isolate" type="button" key={level} aria-pressed={Number(level) === previewLevel}
+                onClick={() => setPreviewLevel(Number(level))}>
+                {Number(level) === previewLevel && <ActivePill id={id} />}
+                {level}
+              </button>
             ))}
           </div>
         </div>

@@ -1,3 +1,5 @@
+import { motion } from 'framer-motion';
+import { ActivePill } from '../ui/ActivePill';
 import { NavLink } from 'react-router-dom';
 import {
   Archive, BookOpen, Calculator, Dice5, House, Map, Newspaper, Settings,
@@ -63,7 +65,7 @@ export function SidebarNavigation({ collapsed, isAdmin, luckSummary, mapPercent 
   };
 
   return (
-    <nav aria-label="Основная навигация" className="sidebar-nav min-h-0 flex-1 overflow-y-auto overscroll-contain">
+    <motion.nav layoutScroll layoutRoot aria-label="Основная навигация" className="sidebar-nav min-h-0 flex-1 overflow-y-auto overscroll-contain">
       {groups.map((group) => {
         const items = isAdmin && group.key === 'system' ? [...group.items, admin] : group.items;
         return (
@@ -79,10 +81,15 @@ export function SidebarNavigation({ collapsed, isAdmin, luckSummary, mapPercent 
                   aria-label={collapsed ? item.label : undefined}
                   className="sidebar-link focus-ring"
                 >
-                  <Icon size={17} strokeWidth={1.75} aria-hidden="true" />
-                  {!collapsed && <span className="flex-1">{item.label}</span>}
-                  {!collapsed && badges[item.id] && (
-                    <span className="sidebar-badge">{badges[item.id]}</span>
+                  {({ isActive }) => (
+                    <>
+                      {isActive && <ActivePill id="sidebar" />}
+                      <Icon size={17} strokeWidth={1.75} aria-hidden="true" />
+                      {!collapsed && <span className="flex-1">{item.label}</span>}
+                      {!collapsed && badges[item.id] && (
+                        <span className="sidebar-badge">{badges[item.id]}</span>
+                      )}
+                    </>
                   )}
                 </NavLink>
               );
@@ -90,6 +97,6 @@ export function SidebarNavigation({ collapsed, isAdmin, luckSummary, mapPercent 
           </div>
         );
       })}
-    </nav>
+    </motion.nav>
   );
 }

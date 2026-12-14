@@ -332,3 +332,12 @@
   letter-spacing: -.03em;
   word-spacing: .04em;
 }
+
+@media (prefers-reduced-motion: reduce) {
+  .stellar-ui, .stellar-ui *, .stellar-ui *::before, .stellar-ui *::after,
+  .stellar-orbit, .stellar-orbit * {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

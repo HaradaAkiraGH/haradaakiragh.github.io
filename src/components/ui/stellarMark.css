@@ -1,0 +1,27 @@
+.stellar-orbit { overflow: visible; }
+.stellar-orbit :is(g, path) { transform-origin: 20px 20px; }
+
+.stellar-ring { transform: rotate(-38deg); animation: stellar-ring 28s linear infinite; }
+.stellar-track { animation: stellar-track 12s linear infinite; }
+.stellar-core { animation: stellar-breathe 4.8s ease-in-out infinite; }
+.stellar-orbit-tilt { transition: transform 650ms var(--ease-out); }
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.sidebar-brand a:hover, [role=status]:hover) .stellar-orbit-tilt {
+    transform: rotate(-65deg);
+    transition-duration: 390ms;
+  }
+  :is(.sidebar-brand a:hover, [role=status]:hover) .stellar-orbit {
+    animation: stellar-glint 460ms var(--ease-out);
+  }
+}
+
+@keyframes stellar-ring { to { transform: rotate(-398deg); } }
+@keyframes stellar-track { to { transform: rotate(360deg); } }
+@keyframes stellar-breathe {
+  0%, 100% { transform: scale(.82); opacity: .8; }
+  50% { transform: scale(1); opacity: 1; }
+}
+@keyframes stellar-glint {
+  38% { transform: scale(1.11); color: rgb(var(--rim)); }
+}

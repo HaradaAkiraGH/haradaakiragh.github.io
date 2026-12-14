@@ -69,25 +69,13 @@ export const CalculatorPage = () => {
               <div className="grid grid-cols-1 sm:grid-cols-[auto,minmax(0,1fr)] gap-4 items-end">
                 <div className="block">
                   <span className="block ui-label uppercase mb-1.5">Cost Эхо</span>
-                  <div
-                    role="group"
-                    aria-label="Cost Эхо"
-                    className="grid grid-cols-3 gap-1.5 h-11 p-1 rounded-xl border border-glass-border bg-bg-secondary"
-                  >
-                    {([4, 3, 1] as const).map((cost) => (
-                      <button
-                        key={cost}
-                        type="button"
-                        aria-pressed={wb.echoCost === cost}
-                        onClick={() => wb.handleCostChange(cost)}
-                        className={`px-3 rounded-lg text-xs font-bold transition-colors focus-ring whitespace-nowrap ${
-                          wb.echoCost === cost ? 'bg-ivory text-bg' : 'text-gray-400 hover:text-ivory'
-                        }`}
-                      >
-                        Cost {cost}
-                      </button>
-                    ))}
-                  </div>
+                  <SegmentedTabs
+                    layout="triple"
+                    label="Cost Эхо"
+                    value={wb.echoCost}
+                    onChange={wb.handleCostChange}
+                    options={([4, 3, 1] as const).map(cost => ({ value: cost, label: `Cost ${cost}` }))}
+                  />
                 </div>
 
                 <div className="min-w-0">
@@ -106,38 +94,22 @@ export const CalculatorPage = () => {
                   <span className="ui-label uppercase">Оружие (стат пушки)</span>
                   <span className="text-[11px] text-[#e0b892]">{wb.profile.cost4WeaponHint}</span>
                 </div>
-                <div
-                  role="group"
-                  aria-label="Стат оружия для подбора Cost 4"
-                  className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-xl border border-glass-border bg-bg-secondary"
-                >
-                  {([
+                <SegmentedTabs<WeaponStatChoice>
+                  layout="quad"
+                  label="Стат оружия для подбора Cost 4"
+                  value={wb.weaponChoice}
+                  onChange={wb.setWeaponChoice}
+                  options={[
                     {
-                      id: 'auto',
-                      label:
-                        wb.profile.sigStat === 'cr'
-                          ? 'Сигна (КШ)'
-                          : wb.profile.sigStat === 'cd'
-                          ? 'Сигна (КУ)'
-                          : 'Авто (База)',
+                      value: 'auto',
+                      label: wb.profile.sigStat === 'cr' ? 'Сигна (КШ)'
+                        : wb.profile.sigStat === 'cd' ? 'Сигна (КУ)' : 'Авто (База)',
                     },
-                    { id: 'cr', label: 'Крит. шанс' },
-                    { id: 'cd', label: 'Крит. урон' },
-                    { id: 'other', label: 'АТК / HP / ER' },
-                  ] as const satisfies readonly { id: WeaponStatChoice; label: string }[]).map((opt) => (
-                    <button
-                      key={opt.id}
-                      type="button"
-                      aria-pressed={wb.weaponChoice === opt.id}
-                      onClick={() => wb.setWeaponChoice(opt.id)}
-                      className={`px-2 py-2 rounded-lg text-[11px] font-bold transition-colors focus-ring whitespace-nowrap ${
-                        wb.weaponChoice === opt.id ? 'bg-ivory text-bg' : 'text-gray-400 hover:text-ivory'
-                      }`}
-                    >
-                      {opt.label}
-                    </button>
-                  ))}
-                </div>
+                    { value: 'cr', label: 'Крит. шанс' },
+                    { value: 'cd', label: 'Крит. урон' },
+                    { value: 'other', label: 'АТК / HP / ER' },
+                  ]}
+                />
               </div>
 
               <div className="space-y-3 pt-3 border-t border-white/10">

@@ -1,4 +1,5 @@
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
+import { useMotionDisabled } from '../../utils/motion';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Calculator, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -22,24 +23,12 @@ const ELEMENT_GLOW: Record<ElementType, string> = {
   Electro: '#65477c',
 };
 
-const REDUCED_MOTION = '(prefers-reduced-motion: reduce)';
-
-function subscribeToMotionPreference(onChange: () => void) {
-  const media = window.matchMedia(REDUCED_MOTION);
-  media.addEventListener('change', onChange);
-  return () => media.removeEventListener('change', onChange);
-}
-
-function getMotionPreference() {
-  return window.matchMedia(REDUCED_MOTION).matches;
-}
-
 export function HeroSpotlight() {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
-  const reducedMotion = useSyncExternalStore(subscribeToMotionPreference, getMotionPreference);
+  const reducedMotion = useMotionDisabled();
   const [chains] = useState(getCachedResonanceChains);
   const count = SPOTLIGHT_IDS.length;
   const character = getCharacterById(SPOTLIGHT_IDS[index]);

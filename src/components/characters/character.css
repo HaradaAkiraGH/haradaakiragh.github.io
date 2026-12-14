@@ -149,7 +149,7 @@
 .level-control strong { color: var(--warm); font: 700 16px var(--font-heading); }
 .level-control input { margin-top: 6px; }
 .level-control button { border-radius: 6px; color: var(--secondary); font-size: 11px; min-height: 24px; min-width: 24px; }
-.level-control button[aria-pressed=true] { background: rgb(var(--ivory)); color: rgb(var(--bg-primary)); font-weight: 600; }
+.level-control button[aria-pressed=true] { color: rgb(var(--bg-primary)); font-weight: 600; }
 .stat-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
 .stat-grid dt { font-size: 13px; color: var(--secondary); }
 .stat-grid dd { font: 700 clamp(22px, 2.45cqw, 30px) var(--font-heading); letter-spacing: -.03em; margin-top: 4px; }

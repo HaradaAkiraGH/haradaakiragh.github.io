@@ -1,7 +1,9 @@
 // Роутинг: AuthProvider вокруг всего, Guard смотрит на контекст, ленивые страницы
 import { Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useMatch } from 'react-router-dom';
 import { AuthProvider } from './components/AuthProvider';
+import { SiteMotion } from './components/ui/SiteMotion';
+import { StellarMark } from './components/ui/StellarMark';
 import { useAuth } from './hooks/useAuth';
 
 const Layout = lazy(() => import('./components/layout/Layout').then((m) => ({ default: m.Layout })));
@@ -23,11 +25,20 @@ const NewsPage = lazy(() => import('./pages/NewsPage').then((m) => ({ default: m
 const GuidesPage = lazy(() => import('./pages/GuidesPage').then((m) => ({ default: m.GuidesPage })));
 const NotFoundPage = lazy(() => import('./pages/NotFoundPage').then((m) => ({ default: m.NotFoundPage })));
 
-const PageLoader = () => (
-  <div className="min-h-screen flex items-center justify-center bg-bg">
-    <div className="w-10 h-10 rounded-full border-2 border-glass-border border-t-accent animate-spin" aria-label="Загрузка" />
-  </div>
-);
+function PageLoader() {
+  const login = useMatch('/login');
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-bg">
+      {login ? (
+        <div className="w-10 h-10 rounded-full border-2 border-glass-border border-t-accent animate-spin" aria-label="Загрузка" />
+      ) : (
+        <div role="status" aria-label="Загрузка" className="text-ivory">
+          <StellarMark size={54} orbit />
+        </div>
+      )}
+    </div>
+  );
+}
 
 const Guard = () => {
   const { user, ready } = useAuth();
@@ -44,31 +55,33 @@ export function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Suspense fallback={<PageLoader />}>
-          <Routes>
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/build/*" element={<BuildPage />} />
-            <Route path="/" element={<Guard />}>
-              <Route index element={<Navigate to="/home" replace />} />
-              <Route path="home" element={<HomePage />} />
-              <Route path="characters" element={<CharactersPage />} />
-              <Route path="characters/:id" element={<CharacterPage />} />
-              <Route path="trainer/:teamId" element={<TrainerPage />} />
-              <Route path="pulls" element={<PullsPage />} />
-              <Route path="bestiary" element={<BestiaryPage />} />
-              <Route path="bestiary/:catId" element={<BestiaryPage />} />
-              <Route path="admin" element={<AdminRoute />} />
-              <Route path="calculator" element={<CalculatorPage />} />
-              <Route path="map" element={<MapPage />} />
-              <Route path="meta" element={<MetaPage />} />
-              <Route path="profile" element={<ProfilePage />} />
-              <Route path="settings" element={<SettingsPage />} />
-              <Route path="news" element={<NewsPage />} />
-              <Route path="guides" element={<GuidesPage />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Route>
-          </Routes>
-        </Suspense>
+        <SiteMotion>
+          <Suspense fallback={<PageLoader />}>
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/build/*" element={<BuildPage />} />
+              <Route path="/" element={<Guard />}>
+                <Route index element={<Navigate to="/home" replace />} />
+                <Route path="home" element={<HomePage />} />
+                <Route path="characters" element={<CharactersPage />} />
+                <Route path="characters/:id" element={<CharacterPage />} />
+                <Route path="trainer/:teamId" element={<TrainerPage />} />
+                <Route path="pulls" element={<PullsPage />} />
+                <Route path="bestiary" element={<BestiaryPage />} />
+                <Route path="bestiary/:catId" element={<BestiaryPage />} />
+                <Route path="admin" element={<AdminRoute />} />
+                <Route path="calculator" element={<CalculatorPage />} />
+                <Route path="map" element={<MapPage />} />
+                <Route path="meta" element={<MetaPage />} />
+                <Route path="profile" element={<ProfilePage />} />
+                <Route path="settings" element={<SettingsPage />} />
+                <Route path="news" element={<NewsPage />} />
+                <Route path="guides" element={<GuidesPage />} />
+                <Route path="*" element={<NotFoundPage />} />
+              </Route>
+            </Routes>
+          </Suspense>
+        </SiteMotion>
       </AuthProvider>
     </BrowserRouter>
   );
