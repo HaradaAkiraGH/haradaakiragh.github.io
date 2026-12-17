@@ -60,31 +60,42 @@ export const Sidebar = ({ onOpenSearch, collapsed, onToggleCollapse }: Props) =>
   const [muted, setMuted] = useLocalStorage<boolean>('ww_bgm_muted', false);
   const [volume, setVolume] = useState<number>(readSavedVolume);
 
+  const volumeRef = useRef(volume);
+  const mutedRef = useRef(muted);
+
   useEffect(() => {
+    volumeRef.current = volume;
+    mutedRef.current = muted;
     const el = audioRef.current;
     if (!el) return;
-    el.volume = muted ? 0 : volume;
-    el.muted = muted;
+    const silent = muted || volume <= 0;
+    el.muted = silent;
+    el.volume = silent ? 0 : volume;
     localStorage.setItem('ww_sidebar_vol', String(volume));
   }, [volume, muted]);
 
-  // Автозапуск фоновой музыки при входе и доразблокировка при первом действии, если браузер запретил autoplay.
+  // Автозапуск фоновой музыки при старте и по первому жесту (не перехватывая клики по самому плееру).
   useEffect(() => {
     const el = audioRef.current;
-    if (!el || !bgmEnabled) return;
+    if (!el) return;
+
+    if (!bgmEnabled) {
+      el.pause();
+      return;
+    }
 
     let cancelled = false;
-
     const cleanupUnlock = () => {
       for (const evt of UNLOCK_EVENTS) {
-        window.removeEventListener(evt, tryPlay, true);
+        window.removeEventListener(evt, onUnlock, true);
       }
     };
 
-    const tryPlay = () => {
-      if (cancelled || !bgmEnabled) return;
-      el.volume = muted ? 0 : volume;
-      el.muted = muted;
+    const attemptPlay = () => {
+      if (cancelled) return;
+      const silent = mutedRef.current || volumeRef.current <= 0;
+      el.muted = silent;
+      el.volume = silent ? 0 : volumeRef.current;
       const promise = el.play();
       if (promise) {
         promise
@@ -97,16 +108,21 @@ export const Sidebar = ({ onOpenSearch, collapsed, onToggleCollapse }: Props) =>
       }
     };
 
-    for (const evt of UNLOCK_EVENTS) {
-      window.addEventListener(evt, tryPlay, { capture: true, passive: true });
+    function onUnlock(e: Event) {
+      if (e.target instanceof Element && e.target.closest('[data-radio-controls]')) return;
+      attemptPlay();
     }
-    tryPlay();
+
+    for (const evt of UNLOCK_EVENTS) {
+      window.addEventListener(evt, onUnlock, { capture: true, passive: true });
+    }
+    attemptPlay();
 
     return () => {
       cancelled = true;
       cleanupUnlock();
     };
-  }, [bgmEnabled, muted, volume]);
+  }, [bgmEnabled]);
 
   const toggleMusic = () => {
     const el = audioRef.current;
@@ -114,11 +130,58 @@ export const Sidebar = ({ onOpenSearch, collapsed, onToggleCollapse }: Props) =>
     if (!el.paused) {
       setBgmEnabled(false);
       el.pause();
+      setPlaying(false);
     } else {
       setBgmEnabled(true);
-      el.volume = muted ? 0 : volume;
-      el.muted = muted;
+      const nextVol = volume > 0 ? volume : DEFAULT_VOLUME;
+      if (muted || volume <= 0) {
+        setMuted(false);
+        setVolume(nextVol);
+      }
+      el.muted = false;
+      el.volume = nextVol;
       el.play().catch(() => {});
+    }
+  };
+
+  const toggleMute = () => {
+    const el = audioRef.current;
+    const currentlySilent = muted || volume <= 0;
+    if (currentlySilent) {
+      const restored = volume > 0 ? volume : DEFAULT_VOLUME;
+      setMuted(false);
+      setVolume(restored);
+      if (el) {
+        el.muted = false;
+        el.volume = restored;
+        if (el.paused && bgmEnabled) el.play().catch(() => {});
+      }
+    } else {
+      setMuted(true);
+      if (el) {
+        el.muted = true;
+        el.volume = 0;
+      }
+    }
+  };
+
+  const handleVolume = (next: number) => {
+    const clamped = Math.min(1, Math.max(0, next));
+    const el = audioRef.current;
+    setVolume(clamped);
+    if (clamped <= 0) {
+      setMuted(true);
+      if (el) {
+        el.muted = true;
+        el.volume = 0;
+      }
+    } else {
+      setMuted(false);
+      if (el) {
+        el.muted = false;
+        el.volume = clamped;
+        if (el.paused && bgmEnabled) el.play().catch(() => {});
+      }
     }
   };
 
@@ -139,7 +202,6 @@ export const Sidebar = ({ onOpenSearch, collapsed, onToggleCollapse }: Props) =>
       <audio
         ref={audioRef}
         src={`${import.meta.env.BASE_URL}login-bgm.mp3`}
-        autoPlay
         loop
         preload="auto"
         onPlay={() => setPlaying(true)}
@@ -191,7 +253,7 @@ export const Sidebar = ({ onOpenSearch, collapsed, onToggleCollapse }: Props) =>
       />
 
       <div className="sidebar-footer">
-        <div className="sidebar-radio">
+        <div className="sidebar-radio" data-radio-controls="true">
           <div className="flex items-center justify-between gap-1">
             <button
               type="button"
@@ -209,13 +271,13 @@ export const Sidebar = ({ onOpenSearch, collapsed, onToggleCollapse }: Props) =>
             </button>
             <button
               type="button"
-              aria-label={muted ? 'Включить звук радио' : 'Отключить звук радио'}
-              title={muted ? 'Включить звук' : 'Отключить звук'}
-              onClick={() => setMuted((m) => !m)}
+              aria-label={muted || volume <= 0 ? 'Включить звук радио' : 'Отключить звук радио'}
+              title={muted || volume <= 0 ? 'Включить звук' : 'Отключить звук'}
+              onClick={toggleMute}
               tabIndex={collapsed ? -1 : 0}
               className="sidebar-action sidebar-fade-ctrl focus-ring shrink-0"
             >
-              {muted || volume === 0 ? <VolumeX size={16} /> : <Volume2 size={16} />}
+              {muted || volume <= 0 ? <VolumeX size={16} /> : <Volume2 size={16} />}
             </button>
           </div>
 
@@ -227,11 +289,7 @@ export const Sidebar = ({ onOpenSearch, collapsed, onToggleCollapse }: Props) =>
                 max={1}
                 step={0.01}
                 value={muted ? 0 : volume}
-                onChange={(e) => {
-                  const next = parseFloat(e.target.value);
-                  setVolume(next);
-                  if (muted && next > 0) setMuted(false);
-                }}
+                onChange={(e) => handleVolume(parseFloat(e.target.value))}
                 aria-label="Громкость радио"
                 tabIndex={collapsed ? -1 : 0}
                 className="min-w-0 flex-1"

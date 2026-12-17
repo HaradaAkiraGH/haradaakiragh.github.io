@@ -1,7 +1,8 @@
+import { useRef, useState, type ChangeEvent } from 'react';
 import { PageHeader } from '../components/ui/PageHeader';
 // Настройки: палитра, внешний вид, данные и аккаунт (выход через auth-контекст)
 import { useNavigate } from 'react-router-dom';
-import { Palette, Database, LogOut, Download, RotateCcw, Trash2, Brush } from 'lucide-react';
+import { Palette, Database, LogOut, Download, Upload, RotateCcw, Trash2, Brush } from 'lucide-react';
 import { useSettings, applyReduceMotion } from '../hooks/useSettings';
 import { PALETTES, applyPalette, PaletteId } from '../utils/palette';
 import { useAuth } from '../hooks/useAuth';
@@ -49,12 +50,15 @@ export const SettingsPage = () => {
   const [settings, setSettings] = useSettings();
   const { logout } = useAuth();
   const navigate = useNavigate();
+  const importInputRef = useRef<HTMLInputElement | null>(null);
+  const [backupNotice, setBackupNotice] = useState<string | null>(null);
 
   const set = (patch: Partial<typeof settings>) => setSettings({ ...settings, ...patch });
 
   const exportBackup = () => {
     const data = {
       profile: localStorage.getItem('ww_profile'),
+      profileCustom: localStorage.getItem('ww_profile_custom_v2'),
       mapCollected: localStorage.getItem('ww_map_collected'),
       settings: localStorage.getItem('ww_settings'),
       exportedAt: new Date().toISOString(),
@@ -66,6 +70,35 @@ export const SettingsPage = () => {
     a.download = 'wuwa-wiki-backup.json';
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleImportBackup = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    try {
+      const parsed = JSON.parse(await file.text()) as Record<string, unknown>;
+      const entries: Array<[string, unknown]> = [
+        ['ww_profile', parsed.profile],
+        ['ww_profile_custom_v2', parsed.profileCustom],
+        ['ww_map_collected', parsed.mapCollected],
+        ['ww_settings', parsed.settings],
+      ];
+      let restored = 0;
+      for (const [key, val] of entries) {
+        if (typeof val === 'string' && val.trim()) {
+          localStorage.setItem(key, val);
+          restored += 1;
+        }
+      }
+      if (!restored) {
+        setBackupNotice('В файле не найдено данных профиля или карты.');
+        return;
+      }
+      window.location.reload();
+    } catch {
+      setBackupNotice('Не удалось прочитать файл бэкапа (нужен JSON от Stellar Wiki).');
+    }
   };
 
   const resetMap = () => {
@@ -145,8 +178,21 @@ export const SettingsPage = () => {
         <h3 className="flex items-center gap-2 ui-label uppercase">
           <Database size={15} className="text-[#e0b892]" /> Данные и аккаунт
         </h3>
+        <input
+          ref={importInputRef}
+          type="file"
+          accept="application/json,.json"
+          onChange={handleImportBackup}
+          hidden
+        />
+        {backupNotice && (
+          <p className="text-xs text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-xl px-3.5 py-2">
+            {backupNotice}
+          </p>
+        )}
         <div className="grid sm:grid-cols-2 gap-3">
           <ActionButton icon={Download} label="Скачать бэкап прогресса" onClick={exportBackup} />
+          <ActionButton icon={Upload} label="Восстановить из бэкапа" onClick={() => importInputRef.current?.click()} />
           <ActionButton icon={RotateCcw} label="Сбросить прогресс карты" onClick={resetMap} />
           <ActionButton icon={Trash2} label="Сбросить профиль и ростер" onClick={resetProfile} danger />
           <ActionButton icon={LogOut} label="Выйти из аккаунта" onClick={handleLogout} danger />

@@ -10,6 +10,11 @@
 
 ## Готово
 
+### Фикс Solaris-3 Radio и импорт бэкапа (Antigravity, 17.12.2026)
+
+- [x] **Радио в сайдбаре (`Sidebar.tsx`)** — убран `autoPlay` с `<audio>`, разделены эффекты громкости и автозапуска, `[data-radio-controls]` исключён из capture-разблокировки; исправлены Пауза, Mute и ползунок громкости `0..100%`.
+- [x] **Бэкап и восстановление (`SettingsPage.tsx`)** — в экспорт включён `profileCustom` (`ww_profile_custom_v2`), добавлена кнопка «Восстановить из бэкапа» для импорта JSON-снимка.
+
 ### Исправления багов и доработки (Antigravity, 15.12.2026)
 
 - [x] **Подготовка домена `stellarwiki.ru`** — в CORS-белый список (`supabase/functions/auth-api/index.ts`, `server/index.ts`) и водяной знак (`buildCard.ts`) добавлены `https://stellarwiki.ru` и `https://www.stellarwiki.ru` (с `Vary: Origin`). Примечание: локально нет Supabase CLI/токена для автодеплоя `auth-api`, а корневая зона `.ru` ещё обновляет делегирование нового домена.

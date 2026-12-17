@@ -1,28 +1,20 @@
-# HANDOFF.md — Багфиксы и доработки UI (15.12.2026)
+# HANDOFF.md — Фикс радио, бэкапа и запуск `stellarwiki.ru` (17.12.2026)
 
-15 декабря 2026 года · Antigravity · База `5e759d7`
+17 декабря 2026 года · Antigravity · После `9d35dae`
 
-## Что сделано
-- **Витрина Главной (`HeroSpotlight.tsx`, `spotlight.css`, `homeGlass.css`)**:
-  - Зафиксирована высота баннера (`450px` / `clamp(450px, 52vh, 505px)` на десктопе, `min-height: 448px` на `960–1169px`), выровнены подзаголовки и обрезка описаний до 3 строк; арт подстраивается через `object-cover`.
-  - Автопрокрутка переведена на `requestAnimationFrame`-таймер с `transform: scaleX(...)`: наведение курсора и фокус внутри витрины больше не «подвешивают» прогресс-бар.
-- **Прокрутка, модалки и пустые отступы (`Layout.tsx`, `Modal.tsx`, `BestiaryPage.tsx`, `AdminPage.tsx`)**:
-  - При смене `pathname` срабатывает `window.scrollTo(0, 0)`.
-  - Убраны инлайновые `<style>` и сдвиги первого блока `space-y-6` в Бестиарии и Админке; `/bestiary` и `/admin` включены в `wide`.
-  - `Modal` переведён на `size-full bg-transparent` с внутренним `fixed inset-0` скролл-оверлеем — размытый фон закрывает 100% экрана до `y=0` без полосы сверху.
-- **Сайдбар и BGM-радио (`Sidebar.tsx`, `SidebarNavigation.tsx`, `navigation.css`)**:
-  - Оси иконок зафиксированы на `x=40px`, метки плавно схлопываются через CSS без переноса текста в 2 строки и без прыжка `ActivePill` (раздельные `layoutId` для expanded/collapsed).
-  - Добавлен автозапуск `login-bgm.mp3` (с доразблокировкой по первому жесту в окне, если браузер ограничил autoplay), громкость `0.15` по умолчанию, ползунок `0..1` и подпись `%`.
-- **Калькулятор, Мета и Новости (`DamageCalculator.tsx`, `SubstatRow.tsx`, `MetaPage.tsx`, `news.ts`, `publications.ts`, `NewsPage.tsx`)**:
-  - Crit DMG по умолчанию/сбросу выровнен на `266%` (под `step={2}`).
-  - Для сабстатов Эхо добавлен ручной ввод (поддержка `.` и `,`, `Enter`/blur/стрелки/Esc) со снапом к ближайшему игровому роллу.
-  - «Командный тир-лист» сгруппирован по `.tier-row` (`T0`, `T0.5`, `T1`) для Башни и Пустошей; исправлен цвет не-T0 бейджей команд.
-  - На `/news` добавлены активные баннеры Фазы II 3.8 (`Yangyang Xuanling`, `Suisui`, `Hiyuki`), архив Фазы I, публикации за декабрь 2026 (вкл. стрим 4.0) и статус `Патч 3.8`.
+## Что сделано (17.12.2026)
+- **Solaris-3 Radio (`Sidebar.tsx`)**:
+  - Убран `autoPlay` с `<audio>`, разделены эффекты громкости/mute и автозапуска (`[bgmEnabled]`), жесты внутри `[data-radio-controls]` исключены из capture-разблокировки.
+  - Починены Пауза, Mute (восстанавливает `15%`, если громкость была `0%`) и ползунок (`<= 0` синхронно включает `muted`).
+- **Настройки и перенос профиля (`SettingsPage.tsx`)**:
+  - В `exportBackup()` включён `profileCustom` (`ww_profile_custom_v2`), добавлена кнопка **«Восстановить из бэкапа»** (импорт JSON с проверкой формата).
+  - Важно: аватар, баннер, титул, `UID/UL` и карта (`ww_profile_custom_v2`, `ww_profile`, `ww_map_collected`, `ww_settings`) живут в `localStorage` домена (`haradaakiragh.github.io` vs `stellarwiki.ru`); сервер Supabase хранит только аккаунт, `22/61` ростер, крутки и правки бестиария/героев.
 
-- **Домен `stellarwiki.ru` (подготовка кода)**:
-  - В `supabase/functions/auth-api/index.ts`, `server/index.ts` и `src/utils/buildCard.ts` добавлен домен `stellarwiki.ru` (+ `www.stellarwiki.ru`, заголовок `Vary: Origin`, прежний `haradaakiragh.github.io` сохранён в белом списке).
+## Предыдущий этап (15.12.2026, база `5e759d7` → `9d35dae`)
+- **Домен `stellarwiki.ru`**: подключён HTTPS + CNAME на GitHub Pages, CORS в `supabase/functions/auth-api/index.ts`, `server/index.ts` и `buildCard.ts`.
+- **Витрина, навигация и скролл (`HeroSpotlight`, `Layout`, `Modal`, `Sidebar`, `BestiaryPage`, `AdminPage`)**: фиксированная высота баннеров, RAF-автопрокрутка, `scrollTo(0, 0)` по маршруту, отмена полосы сверху, плавное сворачивание сайдбара.
+- **Мета, Новости, Калькулятор Эхо (`MetaPage`, `NewsPage`, `DamageCalculator`, `SubstatRow`)**: группировка команд по тирам, Фаза II 3.8 + декабрьские новости 4.0, Crit DMG `266%`, ручной ввод сабстатов со снапом к роллам.
 
-## Проверки и безопасность
-- `npx oxlint src` (`147` файлов): `0` ошибок, `0` предупреждений. `npm run build`: без ошибок.
-- Все изменённые файлы `< 400` строк; `/login` и `public/` не изменялись.
-- Playwright (`1440×900` и `375×812`): проверены все исправления, `0` ошибок консоли и `0` HTTP `>= 400`.
+## Проверки
+- `npx oxlint src`: `0` ошибок, `0` предупреждений. `npm run build`: `0` ошибок.
+- Все файлы `< 360` строк (`Sidebar.tsx` — 352, `SettingsPage.tsx` — 203); `/login` и `public/` не изменялись.
