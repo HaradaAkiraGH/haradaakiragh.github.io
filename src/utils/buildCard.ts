@@ -52,7 +52,7 @@ export async function downloadBuildCard({
   canvas.width = 1200;
   canvas.height = 675;
   const ctx = canvas.getContext('2d');
-  if (!ctx) return;
+  if (!ctx) throw new Error('Canvas недоступен');
 
   const colors = ELEMENT_HEX[character.element] ?? ELEMENT_HEX.Spectro;
 
@@ -116,7 +116,7 @@ export async function downloadBuildCard({
 
   ctx.fillStyle = '#ffffff';
   ctx.font = '700 42px Manrope, sans-serif';
-  ctx.fillText(character.name, 52, 600);
+  ctx.fillText(character.name, 52, 600, 375);
 
   ctx.fillStyle = '#cbd5e1';
   ctx.font = '600 17px Manrope, sans-serif';
@@ -133,7 +133,7 @@ export async function downloadBuildCard({
   // 5. Правая часть карточки: Шапка игрока + STELLAR WIKI
   ctx.fillStyle = '#f7ece6';
   ctx.font = '700 22px Manrope, sans-serif';
-  ctx.fillText(`Ровер: ${profile.nickname}`, 495, 64);
+  ctx.fillText(`Ровер: ${profile.nickname}`, 495, 64, 390);
 
   ctx.fillStyle = '#94a3b8';
   ctx.font = '600 15px monospace';
@@ -165,7 +165,7 @@ export async function downloadBuildCard({
   ctx.fillText(`ОРУЖИЕ (${WEAPON_LABELS[character.weapon].toUpperCase()})`, 520, 148);
   ctx.fillStyle = '#ffffff';
   ctx.font = '700 24px Manrope, sans-serif';
-  ctx.fillText(weapon, 520, 182);
+  ctx.fillText(weapon || 'Не задано', 520, 182, 620);
   ctx.fillStyle = '#94a3b8';
   ctx.font = '500 14px Manrope, sans-serif';
   ctx.fillText(`Резонатор: ${ELEMENTS[character.element].label} · ${character.role}`, 520, 206);
@@ -173,20 +173,20 @@ export async function downloadBuildCard({
   drawGlassBox(495, 240, 670, 105);
   ctx.fillStyle = '#caa07d';
   ctx.font = '700 13px Manrope, sans-serif';
-  ctx.fillText('ЭХО-НАБОР (4-3-3-1-1)', 520, 270);
+  ctx.fillText('ЭХО-НАБОР', 520, 270);
   ctx.fillStyle = '#ffffff';
   ctx.font = '700 24px Manrope, sans-serif';
-  ctx.fillText(echoSet, 520, 304);
+  ctx.fillText(echoSet || 'Не задан', 520, 304, 620);
   ctx.fillStyle = '#94a3b8';
   ctx.font = '500 14px Manrope, sans-serif';
   ctx.fillText(`Главный слот (Cost 4): ${defaultCost4}`, 520, 328);
 
   // 7. Четыре плитки целевых характеристик
   const statsBoxes = [
-    { label: 'CRIT RATE', val: critRate },
-    { label: 'CRIT DMG', val: critDmg },
+    { label: 'ШАНС КРИТА', val: critRate },
+    { label: 'КРИТ. УРОН', val: critDmg },
     { label: 'АТАКА (ATK)', val: atk },
-    { label: 'ENERGY REGEN', val: er },
+    { label: 'ВОССТ. ЭНЕРГИИ', val: er },
   ];
   statsBoxes.forEach((st, idx) => {
     const col = idx % 2;
@@ -211,12 +211,15 @@ export async function downloadBuildCard({
   ctx.fillText('ЗАМЕТКА БИЛДА', 520, 600);
   ctx.fillStyle = '#e2e8f0';
   ctx.font = '500 15px Manrope, sans-serif';
-  ctx.fillText(note.slice(0, 75), 520, 626);
+  ctx.fillText(note.length > 75 ? note.slice(0, 74) + '…' : note, 520, 626, 620);
 
   // Скачивание PNG
-  const dataUrl = canvas.toDataURL('image/png');
+  const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(
+    value => value ? resolve(value) : reject(new Error('Не удалось создать PNG')), 'image/png'));
+  const dataUrl = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.download = `${character.id}-build-${profile.nickname}.png`;
   link.href = dataUrl;
   link.click();
+  window.setTimeout(() => URL.revokeObjectURL(dataUrl), 60_000);
 }

@@ -32,7 +32,10 @@ export function useAdminCms({ notify }: Pick<AdminActions, 'notify'>) {
   });
 
   const handleAddNews = () => {
-    if (!newNews.title.trim()) return;
+    if (!newNews.title.trim() || !newNews.summary.trim()) {
+      notify('err', 'Заполните заголовок и текст новости.');
+      return;
+    }
     const item: AdminNewsItem = {
       ...newNews,
       id: editingNews ?? `news-${Date.now()}`,
@@ -40,21 +43,24 @@ export function useAdminCms({ notify }: Pick<AdminActions, 'notify'>) {
     const next = editingNews
       ? newsList.map((entry) => entry.id === editingNews ? item : entry)
       : [item, ...newsList];
+    if (!saveAdminNews(next)) { notify('err', 'Браузер не смог сохранить публикацию. Черновик оставлен в форме.'); return; }
     setEditingNews(null);
     setNewsList(next);
-    saveAdminNews(next);
     setNewNews({ ...newNews, title: '', summary: '', image: '' });
-    notify('ok', 'Новостной материал опубликован!');
+    notify('ok', 'Новость сохранена в этом браузере.');
   };
 
   const handleDeleteNews = (id: string) => {
     const next = newsList.filter((n) => n.id !== id);
+    if (!saveAdminNews(next)) { notify('err', 'Браузер не смог удалить публикацию.'); return; }
     setNewsList(next);
-    saveAdminNews(next);
   };
 
   const handleAddGuide = () => {
-    if (!newGuide.title.trim()) return;
+    if (!newGuide.title.trim() || !newGuide.content.trim()) {
+      notify('err', 'Заполните заголовок и текст гайда.');
+      return;
+    }
     const item: AdminGuideItem = {
       ...newGuide,
       id: editingGuide ?? `guide-${Date.now()}`,
@@ -62,17 +68,17 @@ export function useAdminCms({ notify }: Pick<AdminActions, 'notify'>) {
     const next = editingGuide
       ? guidesList.map((entry) => entry.id === editingGuide ? item : entry)
       : [item, ...guidesList];
+    if (!saveAdminGuides(next)) { notify('err', 'Браузер не смог сохранить публикацию. Черновик оставлен в форме.'); return; }
     setEditingGuide(null);
     setGuidesList(next);
-    saveAdminGuides(next);
     setNewGuide({ ...newGuide, title: '', content: '' });
-    notify('ok', 'Гайд опубликован!');
+    notify('ok', 'Гайд сохранён в этом браузере.');
   };
 
   const handleDeleteGuide = (id: string) => {
     const next = guidesList.filter((g) => g.id !== id);
+    if (!saveAdminGuides(next)) { notify('err', 'Браузер не смог удалить публикацию.'); return; }
     setGuidesList(next);
-    saveAdminGuides(next);
   };
 
   return {

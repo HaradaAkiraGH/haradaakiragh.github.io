@@ -14,11 +14,16 @@ interface Props {
   chain?: number;
 }
 
-export const CharacterCard = ({ character, artwork, chain }: Props) => {
+// Каталог читает настройки один раз для всей сетки. Админское превью остаётся самостоятельным.
+export const CharacterCard = (props: Props) => {
+  const [{ showMetaBadge }] = useSettings();
+  return <CatalogCharacterCard {...props} showMetaBadge={showMetaBadge !== false} />;
+};
+
+export const CatalogCharacterCard = ({ character, artwork, chain, showMetaBadge }: Props & { showMetaBadge: boolean }) => {
   const { id, name, rarity, role, weapon, element } = character;
   const title = characterTitle(character.title);
-  const [{ showMetaBadge }] = useSettings();
-  const tier = showMetaBadge !== false && getTowerTier(character);
+  const tier = showMetaBadge && getTowerTier(character);
 
   return (
     <Link to={`/characters/${id}`} className="resonator-card focus-ring" aria-label={`Открыть страницу персонажа ${name}`}>

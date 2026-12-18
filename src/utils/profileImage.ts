@@ -1,27 +1,15 @@
-export function compressImageFile(file: File, maxW: number, maxH: number): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const ratio = Math.min(maxW / img.width, maxH / img.height, 1);
-        const w = Math.round(img.width * ratio);
-        const h = Math.round(img.height * ratio);
-        const canvas = document.createElement('canvas');
-        canvas.width = w;
-        canvas.height = h;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          resolve(String(reader.result));
-          return;
-        }
-        ctx.drawImage(img, 0, 0, w, h);
-        resolve(canvas.toDataURL('image/jpeg', 0.84));
-      };
-      img.onerror = reject;
-      img.src = String(reader.result);
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
+/** Crop rectangle in source pixels: 0/100 align to opposite edges. */
+export function cropRect(sw: number, sh: number, tw: number, th: number, zoom: number, x: number, y: number) {
+  const scale = Math.max(tw / sw, th / sh) * Math.max(1, zoom);
+  const w = tw / scale, h = th / scale;
+  return { x: (sw - w) * x / 100, y: (sh - h) * y / 100, w, h };
+}
+
+export function compressCrop(canvas: HTMLCanvasElement): string {
+  // Cap the encoded size too: large noisy images can otherwise exhaust the profile quota.
+  for (const quality of [0.85, 0.72, 0.6, 0.48]) {
+    const data = canvas.toDataURL('image/jpeg', quality);
+    if (data.startsWith('data:image/jpeg;') && data.length < 640_000) return data;
+  }
+  throw new Error('Не удалось уложить изображение в бюджет профиля. Выберите менее детализированный кадр.');
 }

@@ -23,7 +23,7 @@ export const WAVE2A: Record<string, Partial<Character>> = {
       { step: 5, skill: 'Resonance Liberation', timing: '4.8s', note: 'пик урона, не прерывать анимацию' },
     ],
     teams: [
-      { members: ['cartethyia', 'roccia', 'verina'], synergy: 'Roccia держит офф-филд Aero, Verina даёт ATK-бафф — Cartethyia собирает пик.', role: 'Cartethyia — Main DPS' },
+      { members: ['cartethyia', 'roccia', 'verina'], synergy: 'Roccia собирает противников для атак Cartethyia, Verina поддерживает команду.', role: 'Cartethyia — Main DPS' },
       { members: ['cartethyia', 'yinlin', 'verina'], synergy: 'Электро-резонанс энергии ускоряет ульту каждый цикл.', role: 'Cartethyia — Main DPS' },
     ],
     materials: [
@@ -116,10 +116,10 @@ export const WAVE2A: Record<string, Partial<Character>> = {
   },
   roccia: {
     title: 'Кулачная поэтесса', metaRating: { tower: 'A', realm: 'A' },
-    strengths: ['Офф-филд Aero-урон без пребывания на поле', 'Даёт команде ускорение энергии', 'Универсальна под любого Aero-DPS'],
+    strengths: ['Стягивает противников', 'Наносит урон Хавок тяжёлыми атаками', 'Аутро усиливает урон Хавок и базовых атак следующего резонатора'],
     weaknesses: ['Низкий личный пик', 'Зависит от частой смены персонажей', 'Сетапы против одиночных целей слабее'],
     echoSets: [
-      { name: 'Горный ветер', cost4: 'Фантом: Генерал ветра', distribution: '4-3-3-1-1', mainStats: ['Aero DMG', 'Energy Regen', 'ATK%'], subStats: ['Energy Regen', 'ATK%', 'Crit Rate'], priority: 1 },
+      { name: 'Midnight Veil', cost4: 'Nightmare: Impermanence Heron', distribution: '4-3-3-1-1', mainStats: ['Havoc DMG', 'Crit Rate / Crit DMG', 'ATK%'], subStats: ['Energy Regen', 'ATK%', 'Crit Rate'], priority: 1 },
     ],
     weapons: [
       { name: 'Кулаки странствующей музы', type: 'Signature', rating: 100, source: 'Ивентовый баннер' },
@@ -129,15 +129,15 @@ export const WAVE2A: Record<string, Partial<Character>> = {
       { step: 1, skill: 'Intro Skill', timing: '0.0s' },
       { step: 2, skill: 'Resonance Skill', timing: '0.7s' },
       { step: 3, skill: 'Resonance Liberation', timing: '1.7s' },
-      { step: 4, skill: 'Switch Out', timing: '2.7s', note: 'вихрь остаётся на поле' },
+      { step: 4, skill: 'Switch Out', timing: '2.7s', note: 'переход к следующему резонатору' },
     ],
     teams: [
-      { members: ['cartethyia', 'roccia', 'verina'], synergy: 'Aero-резонанс + офф-филд вихрь под пик Cartethyia.', role: 'Roccia — Sub DPS' },
-      { members: ['jiyan', 'roccia', 'verina'], synergy: 'Двойной Aero: Jiyan зачищает пачки, Roccia добирает одиночек.', role: 'Roccia — Sub DPS' },
+      { members: ['cartethyia', 'roccia', 'verina'], synergy: 'Стяжка противников под атаки Cartethyia. Это смешанный по стихиям состав.', role: 'Roccia — Sub DPS' },
+      { members: ['jiyan', 'roccia', 'verina'], synergy: 'Roccia собирает группу перед атакой Jiyan; её урон относится к Хавок, а не к Аэро.', role: 'Roccia — Sub DPS' },
     ],
     materials: [
-      { type: 'Ascension', items: [{ name: 'Ядро Аэро', quantity: 46, location: 'Элиты Aero' }, { name: 'Страница ветров', quantity: 60, location: 'Ринасцита, библиотечные руины' }] },
-      { type: 'Forte', items: [{ name: 'Печать музы', quantity: 8, location: 'Еженедельный босс' }] },
+      { type: 'Ascension', items: [{ name: 'Cleansing Conch', quantity: 46, location: 'Лорелей, Ринасцита' }, { name: 'Firecracker Jewelweed', quantity: 60, location: 'Ринасцита' }] },
+      { type: 'Forte', items: [{ name: 'The Netherworld’s Stare', quantity: 4, location: 'Геката; для одного навыка с 1 до 10' }] },
     ],
   },
   carlotta: {

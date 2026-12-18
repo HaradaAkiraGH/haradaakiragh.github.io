@@ -264,11 +264,12 @@ export function HomeTilesTab({
                   </div>
                 </div>
 
-                <div className="min-w-0 space-y-1.5">
+                <div className="min-w-0 space-y-2.5 self-start">
                   <span className="text-[10px] font-extrabold uppercase tracking-wider text-gray-400 block">
-                    Предпросмотр плитки
+                    Предпросмотр на Главной
                   </span>
                   <ArchiveTile tile={tile} />
+                  <p className="text-xs text-gray-300 break-all">Переход: <code>{tile.path || 'не указан'}</code></p>
                 </div>
               </div>
             );

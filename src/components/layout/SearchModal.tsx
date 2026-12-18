@@ -1,152 +1,78 @@
-import { Modal, ModalPanel } from '../ui/Modal';
-import { getTowerTier } from '../../utils/characterTier';
-// Глобальная командная палитра поиска (Ctrl+K): персонажи с портретами, элементами и быстрыми переходами
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, Compass, ArrowUpRight, X } from 'lucide-react';
-import { CHARACTERS } from '../../data/characters';
-import { ELEMENTS, WEAPON_ICONS, WEAPON_LABELS } from '../../utils/constants';
+import { Modal, ModalPanel } from '../ui/Modal';
+import { getTowerTier } from '../../utils/characterTier';
+import { ELEMENTS, WEAPON_LABELS } from '../../utils/constants';
 import { ImagePlaceholder } from '../ui/ImagePlaceholder';
-
-const QUICK_ROUTES = [
-  { label: 'Каталог персонажей', path: '/characters', hint: 'Резонаторы и сборки' },
-  { label: 'Бестиарий Соларис-3', path: '/bestiary', hint: 'оружие, эхо, враги' },
-  { label: 'Трекер круток', path: '/pulls', hint: 'История и гарант' },
-  { label: 'Интерактивная карта', path: '/map', hint: 'Хуанлон и Ринасцита' },
-  { label: 'Мета и тир-лист', path: '/meta', hint: 'Башня и Wastes' },
-  { label: 'Калькулятор урона', path: '/calculator', hint: 'расчёт DPS цикла' },
-];
+import { searchArchive } from './searchIndex';
 
 export const SearchModal = ({ onClose }: { onClose: () => void }) => {
   const [query, setQuery] = useState('');
+  const [active, setActive] = useState(-1);
+  const list = useRef<HTMLDivElement>(null);
+  const listId = useId();
   const navigate = useNavigate();
-
-  const results = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return CHARACTERS.slice(0, 8);
-    return CHARACTERS.filter(
-      (c) =>
-        c.name.toLowerCase().includes(q) ||
-        c.element.toLowerCase().includes(q) ||
-        ELEMENTS[c.element].label.toLowerCase().includes(q) ||
-        c.role.toLowerCase().includes(q),
-    ).slice(0, 12);
-  }, [query]);
-
-  const go = (path: string) => {
-    navigate(path);
-    onClose();
-  };
+  const { routes, characters } = useMemo(() => searchArchive(query), [query]);
+  const paths = [...routes.map(r => r.path), ...characters.map(c => `/characters/${c.id}`)];
+  const go = (path: string) => { navigate(path); onClose(); };
+  const id = (index: number) => `${listId}-${index}`;
+  function move(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.nativeEvent.isComposing || !paths.length) return;
+    if (e.key === 'Enter' && (active >= 0 || query.trim())) { e.preventDefault(); go(paths[Math.max(active, 0)]); return; }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const next = e.key === 'ArrowDown' ? (active + 1) % paths.length : (active <= 0 ? paths.length - 1 : active - 1);
+    setActive(next);
+    list.current?.querySelectorAll('[role=option]')[next]?.scrollIntoView({ block: 'nearest' });
+  }
+  const option = (i: number) => ({
+    type: 'button' as const, role: 'option', id: id(i), 'aria-selected': i === active, tabIndex: -1,
+    onClick: () => go(paths[i]), onMouseDown: (e: MouseEvent) => e.preventDefault(),
+    onPointerMove: () => setActive(i),
+  });
 
   return (
-    <Modal
-      className="bg-black/80 backdrop-blur-md z-[100] flex items-start justify-center pt-16 sm:pt-24 px-3 sm:px-4 pb-4 overflow-y-auto"
-      onClose={onClose}
-      label="Поиск по базе Stellar Wiki"
-    >
-      <ModalPanel
-        className="glass-panel solaris-crest w-full max-w-2xl p-4 sm:p-5 overflow-hidden"
-      >
-        {/* Поле ввода */}
-        <div className="flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-bg/80 border border-glass-border focus-within:border-accent/50 transition-colors">
+    <Modal className="bg-black/80 backdrop-blur-md z-[100] flex items-start justify-center pt-6 sm:pt-20 px-3 sm:px-4 pb-4 overflow-y-auto"
+      onClose={onClose} label="Поиск по базе Stellar Wiki">
+      <ModalPanel className="archive-search glass-panel solaris-crest w-full max-w-2xl p-4 sm:p-5 overflow-hidden">
+        <div className="flex items-center gap-3 px-3 py-1.5 rounded-xl bg-bg/80 border border-glass-border focus-within:border-accent/50">
           <Search size={18} className="text-accent-light shrink-0" />
-          <input
-            type="text"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Поиск персонажа по имени, стихии или роли..."
-            className="min-w-0 flex-1 bg-transparent outline-none text-sm sm:text-base text-ivory placeholder-gray-500"
-            aria-label="Поиск по имени, стихии или роли"
-          />
+          <input role="combobox" aria-expanded="true" aria-controls={listId} aria-autocomplete="list"
+            aria-activedescendant={active >= 0 ? id(active) : undefined}
+            type="text" value={query} onChange={(e) => { setQuery(e.target.value); setActive(-1); }}
+            onKeyDown={move} placeholder="Персонаж, стихия или раздел…"
+            className="min-w-0 flex-1 bg-transparent outline-none text-base text-ivory placeholder-gray-400"
+            aria-label="Поиск по базе" />
           <button type="button" onClick={onClose} aria-label="Закрыть поиск" className="focus-ring grid size-9 shrink-0 place-items-center rounded-lg text-gray-400 hover:text-ivory">
             <X size={18} />
           </button>
         </div>
-
-        {/* Быстрые разделы, когда строка пустая */}
-        {!query.trim() && (
-          <div className="mt-4">
-            <p className="px-1 ui-label mb-2 flex items-center gap-1.5">
-              <Compass size={12} className="text-accent-light" /> Быстрый переход
-            </p>
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              {QUICK_ROUTES.map((r) => (
-                <button
-                  key={r.path}
-                  onClick={() => go(r.path)}
-                  className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-glass border border-glass-border hover:border-accent/40 hover:bg-glass-hover text-left transition-all focus-ring group"
-                >
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold text-ivory group-hover:text-accent-light transition-colors">
-                      {r.label}
-                    </p>
-                    <p className="text-[11px] leading-snug text-gray-400">{r.hint}</p>
-                  </div>
-                  <ArrowUpRight size={14} className="text-gray-500 group-hover:text-accent-light shrink-0" />
-                </button>
-              ))}
+        <div ref={list} id={listId} role="listbox" aria-label="Результаты поиска" className="archive-search-list">
+          {routes.length > 0 && <div role="group" aria-label="Разделы">
+            <p aria-hidden="true" className="archive-search-label"><Compass size={13} /> Разделы</p>
+            <div className="grid gap-1.5 grid-cols-2 sm:grid-cols-3">
+              {routes.map((r, i) => <button key={r.path} {...option(i)} className="archive-search-option archive-search-route">
+                <span className="min-w-0"><strong>{r.label}</strong><small>{r.hint}</small></span><ArrowUpRight size={14} className="shrink-0" />
+              </button>)}
             </div>
-          </div>
-        )}
-
-        {/* Список найденных резонаторов */}
-        <div className="mt-4">
-          <p className="px-1 ui-label mb-2">
-            {query.trim() ? `Показано резонаторов: ${results.length}` : 'Резонаторы'}
-          </p>
-          <div className="max-h-72 overflow-y-auto space-y-1.5 pr-1">
-            {results.map((c) => {
-              const el = ELEMENTS[c.element];
+          </div>}
+          {characters.length > 0 && <div role="group" aria-label="Резонаторы">
+            <p aria-hidden="true" className="archive-search-label">Резонаторы · {characters.length}</p>
+            {characters.map((c, i) => {
               const tier = getTowerTier(c);
-              return (
-                <button
-                  key={c.id}
-                  onClick={() => go(`/characters/${c.id}`)}
-                  className="w-full flex items-center gap-3 p-2 rounded-xl hover:bg-glass-hover border border-transparent hover:border-glass-border text-left transition-all focus-ring group"
-                >
-                  <ImagePlaceholder
-                    id={c.id}
-                    initials={c.name.slice(0, 2)}
-                    element={c.element}
-                    className="w-9 h-11 rounded-lg border border-glass-border shrink-0 object-top"
-                  />
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-sm text-ivory group-hover:text-accent-light transition-colors truncate">
-                        {c.name}
-                      </span>
-                      <span className="text-[11px] text-yellow-400 font-bold shrink-0">
-                        {'★'.repeat(c.rarity)}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-2 text-xs text-gray-400 mt-0.5">
-                      <span className="inline-flex items-center gap-1">
-                        <img src={el.icon} alt="" className="w-3.5 h-3.5" draggable={false} />
-                        {el.label}
-                      </span>
-                      <span>·</span>
-                      <span className="inline-flex items-center gap-1">
-                        <img src={WEAPON_ICONS[c.weapon]} alt="" className="w-3.5 h-3.5" draggable={false} />
-                        {WEAPON_LABELS[c.weapon]}
-                      </span>
-                      <span className="hidden sm:inline">· {c.role}</span>
-                    </div>
-                  </div>
-                  {tier && (
-                    <span className="rounded-md border border-glass-border px-2 py-0.5 text-xs font-semibold text-accent-light">
-                      {tier}
-                    </span>
-                  )}
-                </button>
-              );
+              return <button key={c.id} {...option(routes.length + i)} className="archive-search-option w-full">
+                <ImagePlaceholder id={c.id} initials={c.name.slice(0, 2)} element={c.element} variant="icon"
+                  className="size-10 rounded-lg border border-glass-border shrink-0 object-top" />
+                <span className="flex-1 min-w-0"><strong>{c.name} <span className="text-yellow-300 text-[10px]">{'★'.repeat(c.rarity)}</span></strong>
+                  <small>{ELEMENTS[c.element].label} · {WEAPON_LABELS[c.weapon]} · {c.role}</small></span>
+                {tier && <span className="rounded-md border border-glass-border px-2 py-0.5 text-xs font-semibold">{tier}</span>}
+              </button>;
             })}
-            {results.length === 0 && (
-              <p className="text-center text-gray-500 py-8 text-sm">
-                По запросу «{query}» резонаторы не найдены
-              </p>
-            )}
-          </div>
+          </div>}
         </div>
+        {paths.length === 0 && <p role="status" className="py-7 text-center text-sm text-gray-300">По запросу «{query}» ничего не найдено</p>}
+        <p className="mt-3 hidden sm:block text-xs text-gray-400">↑ ↓ выбрать · Enter открыть · Esc закрыть</p>
       </ModalPanel>
     </Modal>
   );

@@ -18,8 +18,6 @@ export function BestiaryGrid({ activeCategory, search, shelves, filteredEntries,
           borderGlow: 'hover:border-accent/50',
           accentText: 'text-accent-light',
           icon: Archive,
-          coverArt:
-            'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?auto=format&fit=crop&w=900&q=80',
         };
         const Icon = meta.icon;
 
@@ -31,15 +29,13 @@ export function BestiaryGrid({ activeCategory, search, shelves, filteredEntries,
             className="glass-panel-hover group relative overflow-hidden text-left focus-ring"
           >
             <div className="relative h-56 sm:h-64 w-full overflow-hidden">
-              <img
-                src={meta.coverArt}
-                alt={sh.category}
-                className="w-full h-full object-cover object-center opacity-35 group-hover:scale-105 group-hover:opacity-50 transition-all duration-700"
-                draggable={false}
-              />
-              <div
-                className={`absolute inset-0 bg-gradient-to-br ${meta.bannerGrad} mix-blend-multiply`}
-              />
+              <div aria-hidden="true" className={`absolute inset-0 overflow-hidden bg-gradient-to-br ${meta.bannerGrad} ${meta.accentText}`}>
+                <div className="absolute -right-6 -top-20 grid aspect-square w-[min(85%,330px)] place-items-center rounded-full border border-current/20 opacity-60 transition-transform duration-700 group-hover:scale-105 motion-reduce:transform-none">
+                  <div className="absolute inset-[8%] rounded-full border border-dashed border-current/35" />
+                  <div className="absolute inset-[19%] rotate-45 rounded-3xl border border-current/25 bg-current/5" />
+                  <Icon className="size-[40%] opacity-70" strokeWidth={0.75} />
+                </div>
+              </div>
               <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/70 to-transparent" />
 
               <div className="absolute top-4 left-5 right-5 flex items-center justify-between gap-2">
@@ -107,7 +103,8 @@ export function BestiaryGrid({ activeCategory, search, shelves, filteredEntries,
     </div>
   ) : (
     /* ==================== РЕЖИМ 2: СЕТКА ПРЕДМЕТОВ ==================== */
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-3.5">
+      {!filteredEntries.length && <p role="status" className="col-span-full rounded-2xl border border-white/10 p-6 text-sm text-gray-300">Ничего не найдено. Измените запрос или выберите другую редкость.</p>}
       {filteredEntries.map((e) => {
         const subcat = e.props?.['Подкатегория'] || e.category;
         const usedBy = e.props?.['Персонажи'] || e.props?.['Источник'] || '';

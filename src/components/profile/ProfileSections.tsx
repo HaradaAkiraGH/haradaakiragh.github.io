@@ -144,6 +144,8 @@ export function ProfileSections({
                 </Link>
               </div>
 
+              {custom.favoriteCharIds.length === 0 && <p className="rounded-2xl border border-dashed border-white/15 p-5 text-sm text-gray-300">
+                {viewAsVisitor ? 'Витрина пока пуста.' : 'Добавьте любимого резонатора: его портрет и цепь появятся на витрине.'}</p>}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 empty:hidden">
                 {custom.favoriteCharIds.map((cid) => {
                   const char = getCharacterById(cid);

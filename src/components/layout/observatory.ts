@@ -1,3 +1,5 @@
+import type { SkyLook } from '../../utils/wallpaper';
+
 // Неподвижное небо обсерватории. Координаты — в CSS-пикселях.
 type Context = CanvasRenderingContext2D;
 export const TAU = Math.PI * 2;
@@ -53,7 +55,7 @@ function star(ctx: Context, x: number, y: number, size: number, color: string) {
 
 // Процедурная туманность вдоль эклиптики. Мягкой фактуре достаточно
 // четверти разрешения, карта шума нужна только при сборке неба.
-function nebula(ctx: Context, w: number, h: number, colors: Palette) {
+function nebula(ctx: Context, w: number, h: number, colors: Palette, look: SkyLook) {
   const dust = document.createElement('canvas');
   dust.width = Math.min(480, Math.ceil(w / 4));
   dust.height = Math.min(320, Math.ceil(h / 4));
@@ -91,15 +93,18 @@ function nebula(ctx: Context, w: number, h: number, colors: Palette) {
     pixels.data[i * 4] = lit * red + (1 - lit) * 110;
     pixels.data[i * 4 + 1] = lit * green + (1 - lit) * 141;
     pixels.data[i * 4 + 2] = lit * blue + (1 - lit) * 201;
-    pixels.data[i * 4 + 3] = 128 * Math.max(0, gas - 0.17) ** 2 / (1 + 68 * d * d);
+    // Светлая полоса и второе, более широкое облако за ней; шум считается только при перестройке.
+    const filament = Math.max(0, gas - 0.17) ** 2 / (1 + 82 * d * d);
+    const veil = Math.max(0, gas - 0.26) ** 2 / (1 + 31 * (d + 0.23) ** 2);
+    pixels.data[i * 4 + 3] = (133 * filament + 48 * veil) * look.dust;
   }
   source.putImageData(pixels, 0, 0);
   ctx.drawImage(dust, 0, 0, w, h);
 }
 
-function starField(ctx: Context, w: number, h: number, colors: Palette) {
+function starField(ctx: Context, w: number, h: number, colors: Palette, look: SkyLook) {
   const random = seededRandom(431);
-  const count = Math.min(2800, Math.round(w * h / 485));
+  const count = Math.min(2800, Math.round(w * h / 485 * look.stars));
   // Дальний слой пыли и редкие точки вдоль наклонной плоскости эклиптики.
   for (let i = 0; i < count; i++) {
     const x = random();
@@ -217,13 +222,13 @@ function eclipse(ctx: Context, w: number, h: number, colors: Palette) {
   return { x, y, r, dx, dy, track };
 }
 
-export function paintSky(ctx: Context, w: number, h: number, colors: Palette) {
+export function paintSky(ctx: Context, w: number, h: number, colors: Palette, look: SkyLook) {
   ctx.clearRect(0, 0, w, h);
   const extent = Math.max(w, h);
   glow(ctx, w * 0.06, h * 0.78, extent * 0.53, colors.accent, 0.17);
   glow(ctx, w * 0.18, h * 0.11, extent * 0.46, '69 99 155', 0.22);
   glow(ctx, w * 0.77, h * 0.85, extent * 0.46, '82 107 164', 0.18);
-  nebula(ctx, w, h, colors);
-  starField(ctx, w, h, colors);
+  nebula(ctx, w, h, colors, look);
+  starField(ctx, w, h, colors, look);
   return eclipse(ctx, w, h, colors);
 }

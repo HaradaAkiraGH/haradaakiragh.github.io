@@ -1,0 +1,34 @@
+/* Только интерфейс архива и публичной карточки билда. Экран входа не использует .stellar-ui. */
+.stellar-ui {
+  --panel-line: rgb(var(--ivory) / 13%);
+  --panel-shadow: 0 16px 38px -25px rgb(0 0 0 / 74%), inset 0 1px rgb(var(--ivory) / 7%);
+  --tile-radius: 21px;
+}
+/* Тёмные полноразмерные панели почти непрозрачны. Им не нужен живой сэмпл Canvas под каждой секцией. */
+.stellar-ui .route-content :is(.glass-panel, .home-panel):not(dialog *) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.stellar-ui .glass-shell { box-shadow: var(--panel-shadow), inset 1px 0 rgb(var(--rim) / 6%); }
+.stellar-ui[data-sky-budget=lean] .sidebar {
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: linear-gradient(165deg, rgb(var(--bg-elevated) / 97%), rgb(var(--bg-secondary) / 96%));
+}
+.stellar-ui .ui-secondary { box-shadow: inset 0 1px rgb(var(--ivory) / 6%); }
+.stellar-ui .ui-primary:focus-visible, .stellar-ui .focus-ring:focus-visible {
+  outline: 2px solid rgb(var(--accent-light));
+  outline-offset: 3px;
+}
+.stellar-ui .focus-ring:focus-visible:disabled { outline: none; }
+.stellar-ui .ui-title { text-wrap: balance; overflow-wrap: anywhere; }
+.stellar-ui :where(select, input):not([type=checkbox],[type=radio],[type=range]):focus-visible {
+  outline-color: rgb(var(--accent-light));
+}
+.stellar-ui [role='listbox']:not(.archive-search-list) { max-height: min(57dvh, 24rem); max-width: min(88vw, 36rem); overflow-y: auto; overscroll-behavior: contain; }
+.stellar-ui .segmented-control { box-shadow: inset 0 1px 2px rgb(0 0 0 / 23%); }
+.stellar-ui .segmented-control button { min-width: 0; overflow-wrap: anywhere; }
+.stellar-ui .progress-ring strong { font-variant-numeric: tabular-nums lining-nums; }
+.stellar-ui dialog[open] .glass-panel { border-color: rgb(var(--ivory) / 17%); }
+@media (prefers-reduced-motion: reduce) {
+  .stellar-ui *, .stellar-ui *::before, .stellar-ui *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

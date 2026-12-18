@@ -1,3 +1,5 @@
+import { echoScenarioStats, estimateAttack, type AttackType } from './echoDamageScenario';
+import { getEchoCharacterProfile } from './echoProfiles';
 import type { Character } from '../data/types';
 import {
   SUBSTATS,
@@ -13,6 +15,7 @@ export interface EchoSnapshot {
   id?: string;
   sourceCharId?: string;
   cost: 4 | 3 | 1;
+  setName?: string;
   mainStat: string;
   slots: SubstatSlot[];
 }
@@ -32,6 +35,8 @@ export interface EchoComparison {
   nextEval: EchoEvaluation;
   scoreDiff: number;
   cvDiff: number;
+  effectiveDiff: number;
+  damageScenario: { percent: number; attack: AttackType } | null;
   winner: 'next' | 'past' | 'tie';
   statDeltas: EchoStatDelta[];
 }
@@ -88,5 +93,11 @@ export function compareEchoes(
   const relRank: Record<SlotBreakdown['relevance'], number> = { key: 3, useful: 2, filler: 1 };
   statDeltas.sort((a, b) => relRank[b.relevance] - relRank[a.relevance] || Math.abs(b.diff) - Math.abs(a.diff));
 
-  return { pastEval, nextEval, scoreDiff, cvDiff, winner, statDeltas };
+  const profile = getEchoCharacterProfile(char, weaponChoice);
+  const attack = profile.dmgFocus === 'mixed' ? 'basic_dmg' : profile.dmgFocus;
+  const damage = (echo: EchoSnapshot) => estimateAttack(echoScenarioStats([echo], char.element, attack), 100).avgDmg;
+  const damageScenario = profile.scaleBase === 'atk' && !profile.preferHealOn4
+    ? { percent: round1(100 * (damage(next) / damage(past) - 1)), attack } : null;
+  const effectiveDiff = round1(nextEval.rawSubScore - pastEval.rawSubScore);
+  return { pastEval, nextEval, scoreDiff, cvDiff, effectiveDiff, damageScenario, winner, statDeltas };
 }

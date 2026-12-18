@@ -1,4 +1,4 @@
-import { towerRank } from '../utils/characterTier';
+import { getTowerTier, TOWER_TIERS, towerRank } from '../utils/characterTier';
 import { characterTitle } from '../utils/characterTitle';
 import { useMemo, useState } from 'react';
 import {
@@ -8,12 +8,13 @@ import {
   Grid,
   X,
 } from 'lucide-react';
+import { useSettings } from '../hooks/useSettings';
 import { useCharacterCatalog } from '../hooks/useCharacterCatalog';
 import { getCachedResonanceChains } from '../utils/pullMatch';
 import { FilterDropdown } from '../components/ui/FilterDropdown';
 import { StellarMark } from '../components/ui/StellarMark';
 import '../components/characters/encyclopedia.css';
-import { CharacterCard } from '../components/characters/CharacterCard';
+import { CatalogCharacterCard } from '../components/characters/CharacterCard';
 import {
   ELEMENTS,
   WEAPON_LABELS,
@@ -43,12 +44,15 @@ export const CharactersPage = () => {
   const [filterWeapon, setFilterWeapon] = useState<'all' | WeaponType>('all');
   const [filterRarity, setFilterRarity] = useState<'all' | 5 | 4>('all');
   const [filterRole, setFilterRole] = useState('all');
+  const [{ showMetaBadge }] = useSettings();
+  const [filterTier, setFilterTier] = useState('all');
   const [sortBy, setSortBy] = useState('meta');
   const [compactGrid, setCompactGrid] = useState(false);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = characters.filter((c) => {
+      if (filterTier !== 'all' && getTowerTier(c) !== filterTier) return false;
       if (filterElement !== 'all' && c.element !== filterElement) return false;
       if (filterWeapon !== 'all' && c.weapon !== filterWeapon) return false;
       if (filterRarity !== 'all' && c.rarity !== filterRarity) return false;
@@ -78,9 +82,10 @@ export const CharactersPage = () => {
       );
     }
     return list;
-  }, [characters, search, filterElement, filterWeapon, filterRarity, filterRole, sortBy]);
+  }, [characters, search, filterElement, filterWeapon, filterRarity, filterRole, filterTier, sortBy]);
 
   const hasActiveFilters =
+    filterTier !== 'all' ||
     filterElement !== 'all' ||
     filterWeapon !== 'all' ||
     filterRarity !== 'all' ||
@@ -88,6 +93,7 @@ export const CharactersPage = () => {
     search.trim().length > 0;
 
   const resetFilters = () => {
+    setFilterTier('all');
     setFilterElement('all');
     setFilterWeapon('all');
     setFilterRarity('all');
@@ -141,6 +147,8 @@ export const CharactersPage = () => {
           <div className="filter-line">
             <FilterDropdown value={filterRole} ariaLabel="Фильтр по роли" onChange={setFilterRole}
               options={[{ value: 'all', label: 'Все роли' }, ...ROLE_OPTIONS.map(label => ({ value: label, label }))]} />
+            <FilterDropdown value={filterTier} ariaLabel="Фильтр по тиру Башни" onChange={setFilterTier}
+              options={[{ value: 'all', label: 'Все тиры' }, ...TOWER_TIERS.map(t => ({ value: t, label: t }))]} />
             <FilterDropdown value={sortBy} ariaLabel="Сортировка" onChange={setSortBy} align="end" options={[
               { value: 'default', label: 'По умолчанию' },
               { value: 'meta', label: 'По мете (T0 → T3)' },
@@ -167,7 +175,7 @@ export const CharactersPage = () => {
         </div>
       </div>
       <div className="character-grid" data-compact={compactGrid}>
-        {filtered.map(char => <CharacterCard key={char.id} character={char} chain={chains[char.id]} />)}
+        {filtered.map(char => <CatalogCharacterCard key={char.id} showMetaBadge={showMetaBadge !== false} character={char} chain={chains[char.id]} />)}
       </div>
       {!filtered.length && (
         <div className="glass-panel space-y-4 py-12 text-center">

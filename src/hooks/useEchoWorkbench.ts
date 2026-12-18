@@ -1,3 +1,4 @@
+import { resolveEchoMain } from '../utils/echoElements';
 import { useMemo, useState } from 'react';
 import { CHARACTERS, getCharacterById } from '../data/characters';
 import { useLocalStorage } from './useLocalStorage';
@@ -20,31 +21,33 @@ import {
   type WeaponStatChoice,
 } from '../utils/echoScore';
 
-function normalizeCost1MainStat(cost: 4 | 3 | 1, stat: string): string {
-  return cost === 1 && stat === 'DEF 22.8%' ? 'DEF 18%' : stat;
-}
-
 export function useEchoWorkbench() {
   const [selectedCharId, setSelectedCharId] = useState('camellya');
   const [echoCost, setEchoCost] = useState<4 | 3 | 1>(4);
   const [mainStat, setMainStat] = useState<string>(MAIN_STATS_BY_COST[4][0]);
   const [slots, setSlots] = useState<SubstatSlot[]>(DEFAULT_SLOTS);
+  const [setName, setSetName] = useState('');
   const [echoDirty, setEchoDirty] = useState(false);
 
   const [savedEchoes, setSavedEchoes] = useLocalStorage<SavedEchoItem[]>('ww_saved_echoes_v1', []);
   const [loadoutsByChar, setLoadoutsByChar] = useLocalStorage<Record<string, string[]>>('ww_echo_loadouts_v1', {});
-  const [pastEcho, setPastEcho] = useLocalStorage<EchoSnapshot | null>('ww_echo_compare_past_v1', null);
+  const [storedPast, setPastEcho] = useLocalStorage<EchoSnapshot | null>('ww_echo_compare_past_v1', null);
   const [weaponChoice, setWeaponChoice] = useLocalStorage<WeaponStatChoice>('ww_echo_weapon_stat_v1', 'auto');
 
   const selectedChar = useMemo(
     () => getCharacterById(selectedCharId) ?? CHARACTERS[0],
     [selectedCharId],
   );
+  const pastEcho = useMemo(() => storedPast && ({ ...storedPast,
+    mainStat: resolveEchoMain(storedPast.mainStat, storedPast.cost,
+      getCharacterById(storedPast.sourceCharId ?? '')?.element ?? selectedChar.element),
+  }), [storedPast, selectedChar.element]);
   const profile = useMemo(() => getEchoCharacterProfile(selectedChar, weaponChoice), [selectedChar, weaponChoice]);
   const weights = useMemo(() => buildWeightsForCharacter(profile), [profile]);
 
   const validMainStats = MAIN_STATS_BY_COST[echoCost];
-  const resolvedMainStat = validMainStats.includes(mainStat) ? mainStat : validMainStats[0];
+  const currentMain = resolveEchoMain(mainStat, echoCost, selectedChar.element);
+  const resolvedMainStat = validMainStats.includes(currentMain) ? currentMain : validMainStats[0];
 
   const mainStatOptions: StatOption[] = useMemo(
     () =>
@@ -78,11 +81,11 @@ export function useEchoWorkbench() {
   const currentSnapshot: EchoSnapshot = useMemo(
     () => ({
       sourceCharId: selectedChar.id,
-      cost: echoCost,
+      cost: echoCost, setName,
       mainStat: resolvedMainStat,
       slots: slots.map((s) => ({ ...s })),
     }),
-    [echoCost, resolvedMainStat, selectedChar.id, slots],
+    [echoCost, resolvedMainStat, selectedChar.id, slots, setName],
   );
   const comparison = useMemo(
     () => (pastEcho ? compareEchoes(pastEcho, currentSnapshot, selectedChar, weaponChoice) : null),
@@ -95,6 +98,7 @@ export function useEchoWorkbench() {
 
   const handleCharChange = (nextId: string) => {
     setSelectedCharId(nextId);
+    if (!echoDirty) setSetName('');
     const nextChar = getCharacterById(nextId);
     if (!echoDirty && nextChar) {
       const nextProfile = getEchoCharacterProfile(nextChar, weaponChoice);
@@ -148,7 +152,7 @@ export function useEchoWorkbench() {
 
   const buildSavedItem = (): SavedEchoItem => ({
     id: `${Date.now()}`,
-    charId: selectedChar.id,
+    charId: selectedChar.id, setName,
     cost: echoCost,
     mainStat: resolvedMainStat,
     slots: slots.map((s) => ({ ...s })),
@@ -161,9 +165,9 @@ export function useEchoWorkbench() {
     const slotKey = slots.map((s) => `${s.statId}:${s.value}`).join('|');
     return savedEchoes.find(
       (item) =>
-        item.charId === selectedChar.id &&
+        item.charId === selectedChar.id && (item.setName ?? '') === setName &&
         item.cost === echoCost &&
-        normalizeCost1MainStat(item.cost, item.mainStat) === resolvedMainStat &&
+        resolveEchoMain(item.mainStat, item.cost, getCharacterById(item.charId)?.element ?? selectedChar.element) === resolvedMainStat &&
         (item.slots ?? []).map((s) => `${s.statId}:${s.value}`).join('|') === slotKey,
     );
   };
@@ -197,8 +201,9 @@ export function useEchoWorkbench() {
 
   const handleLoadEcho = (item: SavedEchoItem) => {
     if (getCharacterById(item.charId)) setSelectedCharId(item.charId);
+    setSetName(item.setName ?? '');
     setEchoCost(item.cost);
-    setMainStat(normalizeCost1MainStat(item.cost, item.mainStat));
+    setMainStat(resolveEchoMain(item.mainStat, item.cost, getCharacterById(item.charId)?.element ?? selectedChar.element));
     if (item.slots?.length === 5) {
       setEchoDirty(true);
       setSlots(item.slots.map((s) => ({ statId: s.statId, value: snapRollValue(s.statId, s.value) })));
@@ -220,9 +225,9 @@ export function useEchoWorkbench() {
   const handlePinShelfAsPast = (item: SavedEchoItem) => {
     setPastEcho({
       id: item.id,
-      sourceCharId: item.charId,
+      sourceCharId: item.charId, setName: item.setName,
       cost: item.cost,
-      mainStat: normalizeCost1MainStat(item.cost, item.mainStat),
+      mainStat: resolveEchoMain(item.mainStat, item.cost, getCharacterById(item.charId)?.element ?? selectedChar.element),
       slots:
         item.slots?.length === 5
           ? item.slots.map((s) => ({ statId: s.statId, value: snapRollValue(s.statId, s.value) }))
@@ -235,8 +240,9 @@ export function useEchoWorkbench() {
     const prevPast = pastEcho;
     setPastEcho({ ...currentSnapshot });
     setEchoDirty(true);
+    setSetName(prevPast.setName ?? '');
     setEchoCost(prevPast.cost);
-    setMainStat(normalizeCost1MainStat(prevPast.cost, prevPast.mainStat));
+    setMainStat(prevPast.mainStat);
     setSlots(prevPast.slots.map((s) => ({ statId: s.statId, value: snapRollValue(s.statId, s.value) })));
   };
 
@@ -245,6 +251,7 @@ export function useEchoWorkbench() {
   return {
     selectedChar,
     selectedCharId,
+    setName, setSetName: (name: string) => { setSetName(name); setEchoDirty(true); },
     profile,
     weights,
     echoCost,

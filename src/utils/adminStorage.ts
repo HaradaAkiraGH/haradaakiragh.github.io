@@ -29,167 +29,17 @@ export {
 
 const CUSTOM_CHARS_KEY = 'ww_admin_custom_chars_v1';
 const CHAR_OVERRIDES_KEY = 'ww_admin_char_overrides_v1';
-const CUSTOM_IMAGES_KEY = 'ww_admin_custom_images_v1';
-const CUSTOM_ICONS_KEY = 'ww_admin_custom_icons_v1';
-const CUSTOM_SPLASHES_KEY = 'ww_admin_custom_splashes_v1';
-const CUSTOM_ART_POS_KEY = 'ww_admin_custom_art_pos_v1';
+import {
+  CHARACTER_ICONS, CHARACTER_SPLASHES, CHARACTER_ART_TRANSFORMS, DEFAULT_ART_TRANSFORMS, ORIGINAL_IMAGES_SNAPSHOT,
+  getCustomImagesMap, getCustomIconsMap, getCustomSplashesMap, getCustomArtPosMap, saveCharacterArtBundle,
+  type CharacterArtTransforms,
+} from './characterArtStorage';
+export * from './characterArtStorage';
+
 const ORIGINAL_CHARS_SNAPSHOT: Map<string, Character> = new Map(
   CHARACTERS.map((c) => [c.id, JSON.parse(JSON.stringify(c)) as Character]),
 );
-export const ORIGINAL_IMAGES_SNAPSHOT: Readonly<Record<string, string>> = { ...IMAGES };
 let cloudCharacters: Record<string, Record<string, unknown>> = {};
-
-export const CHARACTER_ICONS: Record<string, string> = {};
-export const CHARACTER_SPLASHES: Record<string, string> = {};
-
-export interface ArtPosition {
-  x: number;
-  y: number;
-  scale: number;
-}
-
-export interface CharacterArtTransforms {
-  card: ArtPosition;
-  icon: ArtPosition;
-  splash: ArtPosition;
-}
-
-export const DEFAULT_ART_TRANSFORMS: CharacterArtTransforms = {
-  card: { x: 50, y: 15, scale: 100 },
-  icon: { x: 50, y: 15, scale: 100 },
-  splash: { x: 50, y: 25, scale: 100 },
-};
-
-export const CHARACTER_ART_TRANSFORMS: Record<string, CharacterArtTransforms> = {};
-
-export interface CharacterArtBundle {
-  card: string;
-  icon: string;
-  splash: string;
-  transforms: CharacterArtTransforms;
-}
-
-export const getCustomImagesMap = (): Record<string, string> => {
-  try {
-    const raw = localStorage.getItem(CUSTOM_IMAGES_KEY);
-    return raw ? (JSON.parse(raw) as Record<string, string>) : {};
-  } catch {
-    return {};
-  }
-};
-
-export const getCustomIconsMap = (): Record<string, string> => {
-  try {
-    const raw = localStorage.getItem(CUSTOM_ICONS_KEY);
-    return raw ? (JSON.parse(raw) as Record<string, string>) : {};
-  } catch {
-    return {};
-  }
-};
-
-export const getCustomSplashesMap = (): Record<string, string> => {
-  try {
-    const raw = localStorage.getItem(CUSTOM_SPLASHES_KEY);
-    return raw ? (JSON.parse(raw) as Record<string, string>) : {};
-  } catch {
-    return {};
-  }
-};
-
-export const getCustomArtPosMap = (): Record<string, CharacterArtTransforms> => {
-  try {
-    const raw = localStorage.getItem(CUSTOM_ART_POS_KEY);
-    return raw ? (JSON.parse(raw) as Record<string, CharacterArtTransforms>) : {};
-  } catch {
-    return {};
-  }
-};
-
-export const getCharacterArtUrls = (charId: string): CharacterArtBundle => {
-  // Карты артов заполняются при старте и при каждой записи из редактора.
-  // Не разбираем повторно четыре JSON с изображениями на каждый портрет.
-  const cardUrl = IMAGES[charId] || '';
-  const iconUrl = CHARACTER_ICONS[charId] || '';
-  const splashUrl = CHARACTER_SPLASHES[charId] || '';
-  const savedTransforms = CHARACTER_ART_TRANSFORMS[charId];
-  const transforms: CharacterArtTransforms = {
-    card: { ...DEFAULT_ART_TRANSFORMS.card, ...(savedTransforms?.card ?? {}) },
-    icon: { ...DEFAULT_ART_TRANSFORMS.icon, ...(savedTransforms?.icon ?? {}) },
-    splash: { ...DEFAULT_ART_TRANSFORMS.splash, ...(savedTransforms?.splash ?? {}) },
-  };
-
-  return {
-    card: cardUrl,
-    icon: iconUrl,
-    splash: splashUrl,
-    transforms,
-  };
-};
-
-export const saveCharacterArtBundle = (
-  charId: string,
-  bundle: {
-    card?: string;
-    icon?: string;
-    splash?: string;
-    transforms?: CharacterArtTransforms;
-  },
-): void => {
-  try {
-    if (bundle.card !== undefined) {
-      const cards = getCustomImagesMap();
-      if (bundle.card.trim()) {
-        cards[charId] = bundle.card.trim();
-        IMAGES[charId] = bundle.card.trim();
-      } else {
-        delete cards[charId];
-        if (ORIGINAL_IMAGES_SNAPSHOT[charId]) {
-          IMAGES[charId] = ORIGINAL_IMAGES_SNAPSHOT[charId];
-        } else {
-          delete IMAGES[charId];
-        }
-      }
-      localStorage.setItem(CUSTOM_IMAGES_KEY, JSON.stringify(cards));
-    }
-
-    if (bundle.icon !== undefined) {
-      const icons = getCustomIconsMap();
-      if (bundle.icon.trim()) {
-        icons[charId] = bundle.icon.trim();
-        CHARACTER_ICONS[charId] = bundle.icon.trim();
-      } else {
-        delete icons[charId];
-        delete CHARACTER_ICONS[charId];
-      }
-      localStorage.setItem(CUSTOM_ICONS_KEY, JSON.stringify(icons));
-    }
-
-    if (bundle.splash !== undefined) {
-      const splashes = getCustomSplashesMap();
-      if (bundle.splash.trim()) {
-        splashes[charId] = bundle.splash.trim();
-        CHARACTER_SPLASHES[charId] = bundle.splash.trim();
-      } else {
-        delete splashes[charId];
-        delete CHARACTER_SPLASHES[charId];
-      }
-      localStorage.setItem(CUSTOM_SPLASHES_KEY, JSON.stringify(splashes));
-    }
-
-    if (bundle.transforms !== undefined) {
-      const posMap = getCustomArtPosMap();
-      posMap[charId] = bundle.transforms;
-      CHARACTER_ART_TRANSFORMS[charId] = bundle.transforms;
-      localStorage.setItem(CUSTOM_ART_POS_KEY, JSON.stringify(posMap));
-    }
-  } catch {
-    // игнорируем переполнение localStorage
-  }
-};
-
-export const saveCustomCharacterImage = (charId: string, imageUrl: string): void => {
-  saveCharacterArtBundle(charId, { card: imageUrl });
-};
 
 export const getCustomCharacters = (): Character[] => {
   try {

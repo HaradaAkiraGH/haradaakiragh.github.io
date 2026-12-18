@@ -7,9 +7,6 @@ const sources = {
   Rinata: 'map-rinascita/rc1',
 };
 
-const EMPTY_TILE =
-  'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-
 type Props = {
   region: keyof typeof sources;
   bounds: L.LatLngBoundsExpression;
@@ -35,19 +32,17 @@ export function TilesLayer({ region, bounds, onError }: Props) {
       maxNativeZoom: 12,
       noWrap: true,
       bounds,
-      errorTileUrl: EMPTY_TILE,
+      // Leaflet считает загрузку прозрачной заглушки успехом; вместо неё остаётся фон карты.
       attribution: 'AppSample',
     });
 
+    const resetBatch = () => { loaded = 0; errors = 0; };
     const handleLoadTile = () => {
       loaded += 1;
       onError(false);
     };
     const handleTileError = () => {
       errors += 1;
-      if (loaded === 0 && errors >= 4) {
-        onError(true);
-      }
     };
     const handleAllLoaded = () => {
       if (loaded === 0 && errors > 0) {
@@ -55,11 +50,13 @@ export function TilesLayer({ region, bounds, onError }: Props) {
       }
     };
 
+    layer.on('loading', resetBatch);
     layer.on('tileload', handleLoadTile);
     layer.on('tileerror', handleTileError);
     layer.on('load', handleAllLoaded);
     layer.addTo(map);
     return () => {
+      layer.off('loading', resetBatch);
       layer.off('tileload', handleLoadTile);
       layer.off('tileerror', handleTileError);
       layer.off('load', handleAllLoaded);

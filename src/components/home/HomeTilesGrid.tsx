@@ -19,10 +19,14 @@ export function HomeTilesGrid({ tiles, characterCount, totalPulls, mapPercent }:
 
   return (
     <nav aria-labelledby="home-tools-heading" className="home-archive">
-      <h2 id="home-tools-heading" className="flex items-center gap-2.5 text-xl font-bold">
-        <span className="text-[#efbb8c]"><StellarMark size={17} /></span>
-        Разделы архива
-      </h2>
+      <div className="archive-heading">
+        <h2 id="home-tools-heading" className="flex items-center gap-2.5 text-xl font-bold">
+          <span className="archive-sigil"><StellarMark size={17} /></span>
+          Разделы архива
+        </h2>
+        <span className="archive-rule" aria-hidden="true" />
+        <span className="archive-count" aria-label={`Всего разделов: ${tiles.length}`}>{String(tiles.length).padStart(2, '0')}</span>
+      </div>
       <div className="archive-grid">
         {tiles.map((tile, index) => {
           const badge = badges[tile.id];

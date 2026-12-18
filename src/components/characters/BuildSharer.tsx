@@ -36,10 +36,12 @@ export const BuildSharer = ({ character }: { character: Character }) => {
   const [copiedLink, setCopiedLink] = useState(false);
   const [generatingPng, setGeneratingPng] = useState(false);
 
+  const [manualLink, setManualLink] = useState('');
   const [message, setMessage] = useState('');
 
   const copyShareLink = async () => {
     setCopiedLink(false);
+    setManualLink('');
     setMessage('');
     if (!Number.isInteger(level) || level < 1 || level > 90) {
       setMessage('Укажите целый уровень от 1 до 90.');
@@ -53,7 +55,12 @@ export const BuildSharer = ({ character }: { character: Character }) => {
         atk: parseBuildStat(atk), er: parseBuildStat(er),
       });
       const link = new URL(`${import.meta.env.BASE_URL}build/${code}`, location.origin);
-      await navigator.clipboard.writeText(link.href);
+      try {
+        await navigator.clipboard.writeText(link.href);
+      } catch {
+        setManualLink(link.href);
+        return;
+      }
       setCopiedLink(true);
       window.setTimeout(() => setCopiedLink(false), 2000);
     } catch (error) {
@@ -118,6 +125,10 @@ export const BuildSharer = ({ character }: { character: Character }) => {
           </button>
         </div>
       </div>
+      {manualLink && <label className="block text-xs text-gray-300">Буфер обмена недоступен. Скопируйте ссылку вручную:
+        <input readOnly value={manualLink} aria-label="Ссылка для копирования" className="mt-1 w-full"
+          onFocus={event => event.currentTarget.select()} />
+      </label>}
       {message && <p role="alert" className="text-sm text-rose-300">{message}</p>}
 
       {/* Настройки карточки */}
@@ -172,7 +183,7 @@ export const BuildSharer = ({ character }: { character: Character }) => {
         </label>
 
         <label className="block">
-          <span className="block text-[11px] text-gray-300 mb-1">Crit Rate</span>
+          <span className="block text-[11px] text-gray-300 mb-1">Шанс крита</span>
           <input
             type="text"
             value={critRate}
@@ -182,7 +193,7 @@ export const BuildSharer = ({ character }: { character: Character }) => {
         </label>
 
         <label className="block">
-          <span className="block text-[11px] text-gray-300 mb-1">Crit DMG</span>
+          <span className="block text-[11px] text-gray-300 mb-1">Крит. урон</span>
           <input
             type="text"
             value={critDmg}
@@ -192,7 +203,7 @@ export const BuildSharer = ({ character }: { character: Character }) => {
         </label>
 
         <label className="block">
-          <span className="block text-[11px] text-gray-300 mb-1">ATK</span>
+          <span className="block text-[11px] text-gray-300 mb-1">Атака</span>
           <input
             type="text"
             value={atk}
@@ -202,7 +213,7 @@ export const BuildSharer = ({ character }: { character: Character }) => {
         </label>
 
         <label className="block">
-          <span className="block text-[11px] text-gray-300 mb-1">Energy Regen</span>
+          <span className="block text-[11px] text-gray-300 mb-1">Восст. энергии</span>
           <input
             type="text"
             value={er}
@@ -266,19 +277,19 @@ export const BuildSharer = ({ character }: { character: Character }) => {
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
             <div className="p-2 rounded-xl bg-black/40 border border-white/10">
-              <span className="text-[10px] text-gray-300 block">Crit Rate</span>
+              <span className="text-[10px] text-gray-300 block">Шанс крита</span>
               <strong className="text-sm font-black text-accent-light">{critRate}</strong>
             </div>
             <div className="p-2 rounded-xl bg-black/40 border border-white/10">
-              <span className="text-[10px] text-gray-300 block">Crit DMG</span>
+              <span className="text-[10px] text-gray-300 block">Крит. урон</span>
               <strong className="text-sm font-black text-accent-light">{critDmg}</strong>
             </div>
             <div className="p-2 rounded-xl bg-black/40 border border-white/10">
-              <span className="text-[10px] text-gray-300 block">ATK</span>
+              <span className="text-[10px] text-gray-300 block">Атака</span>
               <strong className="text-sm font-black text-white">{atk}</strong>
             </div>
             <div className="p-2 rounded-xl bg-black/40 border border-white/10">
-              <span className="text-[10px] text-gray-300 block">Energy Regen</span>
+              <span className="text-[10px] text-gray-300 block">Восст. энергии</span>
               <strong className="text-sm font-black text-white">{er}</strong>
             </div>
           </div>

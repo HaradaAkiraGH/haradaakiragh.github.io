@@ -9,12 +9,23 @@ import type { ElementType } from '../../data/types';
 import { ELEMENTS, WEAPON_ICONS, WEAPON_LABELS } from '../../utils/constants';
 import { getCachedResonanceChains } from '../../utils/pullMatch';
 import { characterTitle } from '../../utils/characterTitle';
+import { getCharacterArtUrls, ORIGINAL_IMAGES_SNAPSHOT } from '../../utils/adminStorage';
 import { StellarMark } from '../ui/StellarMark';
 import { ImagePlaceholder } from '../ui/ImagePlaceholder';
 
 const MotionLink = motion.create(Link);
 const SPOTLIGHT_IDS = ['camellya', 'cartethyia', 'shorekeeper', 'changli', 'jinhsi', 'phrolova'];
 const SLIDE_DURATION_MS = 7000;
+// Точка лица в стандартном вертикальном постере. Пользовательский splash и кадрирование не переопределяем.
+const POSTER_Y: Record<string, number> = { camellya: 18, cartethyia: 22, shorekeeper: 26, changli: 17, jinhsi: 19, phrolova: 22 };
+
+function spotlightArt(id: string) {
+  const bundle = getCharacterArtUrls(id);
+  const position = bundle.transforms.splash;
+  if (bundle.splash || bundle.card !== ORIGINAL_IMAGES_SNAPSHOT[id] ||
+      position.x !== 50 || position.y !== 25 || position.scale !== 100) return bundle;
+  return { ...bundle, transforms: { ...bundle.transforms, splash: { ...position, y: POSTER_Y[id] ?? position.y } } };
+}
 
 const ELEMENT_GLOW: Record<ElementType, string> = {
   Havoc: '#863644',
@@ -111,7 +122,7 @@ export function HeroSpotlight() {
             style={{ backgroundImage: `radial-gradient(ellipse at 86% 28%, ${ELEMENT_GLOW[character.element]}99, transparent 70%)` }}
           >
             <div className="spotlight-art">
-              <ImagePlaceholder id={character.id} initials="" element={character.element} variant="splash" className="size-full" />
+              <ImagePlaceholder id={character.id} initials="" element={character.element} artwork={spotlightArt(character.id)} variant="splash" className="size-full" />
             </div>
           </motion.div>
         </AnimatePresence>

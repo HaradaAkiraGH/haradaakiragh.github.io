@@ -29,11 +29,12 @@ export const getAdminNews = (): AdminNewsItem[] => {
   }
 };
 
-export const saveAdminNews = (items: AdminNewsItem[]): void => {
+export const saveAdminNews = (items: AdminNewsItem[]): boolean => {
   try {
     localStorage.setItem(CUSTOM_NEWS_KEY, JSON.stringify(items));
+    return true;
   } catch {
-    // игнорируем
+    return false;
   }
 };
 
@@ -47,10 +48,11 @@ export const getAdminGuides = (): AdminGuideItem[] => {
   }
 };
 
-export const saveAdminGuides = (items: AdminGuideItem[]): void => {
+export const saveAdminGuides = (items: AdminGuideItem[]): boolean => {
   try {
     localStorage.setItem(CUSTOM_GUIDES_KEY, JSON.stringify(items));
+    return true;
   } catch {
-    // игнорируем
+    return false;
   }
 };

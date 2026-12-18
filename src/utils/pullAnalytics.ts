@@ -7,6 +7,30 @@ export const RARITY_COLORS: Record<number, string> = {
   5: 'text-amber-300',
 };
 
+/**
+ * Number of consecutive visible draws below 4★. Gaps and truncated histories
+ * yield a lower bound rather than a made-up starting point.
+ */
+export function fourStarStreaks(pulls: PullEntry[]) {
+  const groups = new Map<string, Map<number, number>>();
+  for (const p of pulls) {
+    const group = groups.get(p.bannerId) ?? new Map<number, number>();
+    group.set(p.pullNumber, Math.max(group.get(p.pullNumber) ?? 0, p.rarity));
+    groups.set(p.bannerId, group);
+  }
+  const result = new Map<string, { count: number; exact: boolean }>();
+  for (const [id, group] of groups) {
+    const numbers = [...group.keys()].sort((a, b) => b - a);
+    let cursor = numbers[0];
+    let count = 0;
+    while (cursor > 0 && group.get(cursor) !== undefined && group.get(cursor)! < 4) {
+      count++; cursor--;
+    }
+    result.set(id, { count, exact: cursor === 0 || (group.get(cursor) ?? 0) >= 4 });
+  }
+  return result;
+}
+
 interface FiveStarTimelineItem {
   id: number;
   name: string;

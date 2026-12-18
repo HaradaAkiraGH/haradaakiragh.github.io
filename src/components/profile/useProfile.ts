@@ -2,13 +2,15 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocalStorage } from '../../hooks/useLocalStorage';
 import { useAuth } from '../../hooks/useAuth';
 import { PlayerProfile } from '../../data/types';
+import { getCharacterById } from '../../data/characters';
 import { MAP_MARKERS } from '../../data/map';
 import { apiGetProfile, apiSaveProfile, apiGetPulls, API_ENABLED } from '../../utils/api';
 import { syncPullHistory } from '../../utils/pullAnalytics';
 import { getCachedResonanceChains, getCachedLuckSummary } from '../../utils/pullMatch';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { AVATAR_FRAMES, PROFILE_TITLES } from './presets';
-import { compressImageFile } from '../../utils/profileImage';
+import { useProfileProgress } from './useProfileProgress';
+import type { CropRequest } from './ProfileCropDialog';
 import { DEFAULT_PLAYER_PROFILE, profileIdentity, readCustomization } from '../../utils/profileOverview';
 
 export const useProfile = () => {
@@ -21,9 +23,17 @@ export const useProfile = () => {
   const [profile, setProfile] = useLocalStorage<PlayerProfile>('ww_profile', DEFAULT_PLAYER_PROFILE);
   const { displayName, details } = profileIdentity(profile, user?.nickname);
   const [custom, updateCustom] = useState(readCustomization);
+  const [appearanceError, setAppearanceError] = useState('');
   const setCustom = (next: typeof custom) => {
-    updateCustom(next);
-    localStorage.setItem('ww_profile_custom_v2', JSON.stringify(next));
+    try {
+      localStorage.setItem('ww_profile_custom_v2', JSON.stringify(next));
+      updateCustom(next);
+      setAppearanceError('');
+      return true;
+    } catch {
+      setAppearanceError('Не удалось сохранить внешний вид в браузере. Проверьте свободное место или выберите меньшее изображение.');
+      return false;
+    }
   };
   const [collected] = useLocalStorage<string[]>('ww_map_collected', []);
 
@@ -45,6 +55,7 @@ export const useProfile = () => {
   >(null);
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
   const [copiedShare, setCopiedShare] = useState(false);
+  const [shareFallback, setShareFallback] = useState('');
 
   // Реальный статус «В сети» / «Не в сети»
   const [isBrowserOnline, setIsBrowserOnline] = useState<boolean>(() =>
@@ -66,29 +77,16 @@ export const useProfile = () => {
   const factualRegistrationDate = useMemo(() => {
     const anyUser = user as unknown as Record<string, unknown> | null;
     const serverDate = anyUser?.createdAt || anyUser?.created_at;
-    if (typeof serverDate === 'string' && serverDate) {
-      const parsed = new Date(serverDate);
-      if (!isNaN(parsed.getTime())) {
-        return parsed.toLocaleDateString('ru-RU', {
-          day: 'numeric',
-          month: 'long',
-          year: 'numeric',
-        });
-      }
-    }
+    const date = typeof serverDate === 'string' ? new Date(serverDate) : null;
+    const label = (d: Date) => d.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+    if (date && Number.isFinite(date.getTime())) return `На сайте с ${label(date)}`;
     const storageKey = `ww_factual_reg_date_${user?.id ?? 'local'}`;
-    let savedIso = localStorage.getItem(storageKey);
-    if (!savedIso) {
-      savedIso = new Date().toISOString();
-      localStorage.setItem(storageKey, savedIso);
-    }
-    const d = new Date(savedIso);
-    if (isNaN(d.getTime())) return '20 октября 2026 г.';
-    return d.toLocaleDateString('ru-RU', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric',
-    });
+    try {
+      const firstSeen = new Date(localStorage.getItem(storageKey) || new Date().toISOString());
+      if (!Number.isFinite(firstSeen.getTime())) return 'Дата регистрации неизвестна';
+      localStorage.setItem(storageKey, firstSeen.toISOString());
+      return `Первый визит здесь: ${label(firstSeen)}`;
+    } catch { return 'Дата регистрации неизвестна'; }
   }, [user]);
 
   const avatarFileInputRef = useRef<HTMLInputElement | null>(null);
@@ -142,105 +140,20 @@ export const useProfile = () => {
     [collected],
   );
 
-  const achievements = useMemo(
-    () => [
-      {
-        id: 'a1',
-        title: 'Первый шаг в Соларис-3',
-        desc: 'Создать и кастомизировать личный профиль Ровера',
-        done: true,
-        reward: 'Титул «Закон звёзд»',
-      },
-      {
-        id: 'a2',
-        title: 'Тактический отряд',
-        desc: 'Собрать минимум 3 любимых резонатора на витрине',
-        done: custom.favoriteCharIds.length >= 3,
-        reward: 'Рамка «Золото Архонта»',
-      },
-      {
-        id: 'a3',
-        title: 'Коллекционер резонанса',
-        desc: 'Импортировать крутки или заполнить витрину',
-        done: Object.keys(pullChains).length > 0 || custom.favoriteCharIds.length >= 4,
-        reward: 'Титул «Собиратель редкостей»',
-      },
-      {
-        id: 'a4',
-        title: 'Первопроходец Хуанлуна',
-        desc: 'Отметить собранными минимум 5 точек на интерактивной карте',
-        done: collected.length >= 5,
-        reward: 'Титул «Доставщик солнца»',
-      },
-      {
-        id: 'a5',
-        title: 'Ветеран Соларис-3',
-        desc: 'Достичь 60+ Union Level в профиле',
-        done: profile.unionLevel >= 60,
-        reward: 'Рамка «Астролябия Соларис»',
-      },
-    ],
-    [pullChains, custom.favoriteCharIds.length, collected.length, profile.unionLevel],
-  );
+  const { achievements, computedLevelData } = useProfileProgress(profile, custom, pullChains, collected);
 
-  const computedLevelData = useMemo(() => {
-    const doneAchievements = achievements.filter((a) => a.done).length;
-    const pulledCharsCount = Object.keys(pullChains).length;
-    const totalXp =
-      profile.unionLevel * 120 +
-      collected.length * 150 +
-      pulledCharsCount * 350 +
-      custom.favoriteCharIds.length * 180 +
-      doneAchievements * 500 +
-      custom.hoursSpent * 25;
-    const lvl = Math.max(1, Math.floor(totalXp / 500));
-    const rem = totalXp % 500;
-    const pct = Math.max(4, Math.round((rem / 500) * 100));
-    const era =
-      lvl >= 50
-        ? 'Астрал Соларис-3'
-        : lvl >= 25
-        ? 'Магма'
-        : lvl >= 10
-        ? 'Резонанс'
-        : 'Пробуждение';
-    return {
-      level: lvl,
-      shortLabel: lvl >= 1000 ? `${(lvl / 1000).toFixed(1)}K` : String(lvl),
-      xpFormatted: totalXp.toLocaleString('ru-RU'),
-      percent: pct,
-      remainingXp: 500 - rem,
-      nextLevel: lvl + 1,
-      era,
-    };
-  }, [
-    achievements,
-    profile.unionLevel,
-    collected.length,
-    pullChains,
-    custom.favoriteCharIds.length,
-    custom.hoursSpent,
-  ]);
-
-  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const dataUrl = await compressImageFile(file, 420, 420);
-      setCustom({ ...custom, avatarUrl: dataUrl });
-    } catch {
-      // игнорируем ошибку чтения
-    }
+  const [cropRequest, setCropRequest] = useState<CropRequest | null>(null);
+  const pickCrop = (e: React.ChangeEvent<HTMLInputElement>, kind: CropRequest['kind']) => {
+    const file = e.currentTarget.files?.[0];
+    e.currentTarget.value = '';
+    if (file) setCropRequest({ file, kind });
   };
-
-  const handleBannerUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const dataUrl = await compressImageFile(file, 1440, 520);
-      setCustom({ ...custom, bannerUrl: dataUrl });
-    } catch {
-      // игнорируем ошибку чтения
+  const handleAvatarUpload = (e: React.ChangeEvent<HTMLInputElement>) => pickCrop(e, 'avatar');
+  const handleBannerUpload = (e: React.ChangeEvent<HTMLInputElement>) => pickCrop(e, 'banner');
+  const saveCrop = (url: string) => {
+    if (!cropRequest) return;
+    if (setCustom({ ...custom, [cropRequest.kind === 'avatar' ? 'avatarUrl' : 'bannerUrl']: url })) {
+      setCropRequest(null);
     }
   };
 
@@ -270,10 +183,23 @@ export const useProfile = () => {
     setCustom({ ...custom, favoriteCharIds: next });
   };
 
-  const handleShare = () => {
-    navigator.clipboard?.writeText(window.location.href);
-    setCopiedShare(true);
-    setTimeout(() => setCopiedShare(false), 2000);
+  const handleShare = async () => {
+    const favorites = custom.favoriteCharIds.map((id) => getCharacterById(id)?.name).filter(Boolean);
+    const card = [
+      `Stellar Wiki · ${displayName}`,
+      currentTitle?.name,
+      profile.unionLevel > 0 ? `Union Level ${profile.unionLevel}` : '',
+      favorites.length ? `Любимые резонаторы: ${favorites.join(', ')}` : '',
+    ].filter(Boolean).join('\n');
+    try {
+      await navigator.clipboard.writeText(card);
+      setShareFallback('');
+      setCopiedShare(true);
+      window.setTimeout(() => setCopiedShare(false), 2000);
+    } catch {
+      setCopiedShare(false);
+      setShareFallback(card);
+    }
   };
 
   const bioLines = useMemo(
@@ -286,6 +212,7 @@ export const useProfile = () => {
   );
 
   return {
+    cropRequest, setCropRequest, saveCrop, appearanceError,
     factualRegistrationDate,
     avatarFileInputRef,
     bannerFileInputRef,
@@ -303,7 +230,7 @@ export const useProfile = () => {
     setViewAsVisitor,
     setAppearanceModal,
     setSettingsModalOpen,
-    copiedShare,
+    copiedShare, shareFallback,
     isBrowserOnline,
     displayName,
     details,

@@ -18,7 +18,7 @@ export function MemberPortrait({ character, caption, chain }: Props) {
       <div className="member-portrait">
         <ImagePlaceholder id={id} initials={name.slice(0, 2)} element={element} variant="icon" className="size-full" />
         <span className="member-element"><img src={el.icon} alt={el.label} /></span>
-        {chain != null && <span className="member-chain" title="Цепь резонанса">S{chain}</span>}
+        {chain != null && <span className="member-chain" title="Ваша цепь резонанса" aria-label={`Ваша цепь резонанса: S${chain}`}>S{chain}</span>}
       </div>
       <span className="member-name">{name}</span>
       {caption && <span className="member-note">{caption}</span>}

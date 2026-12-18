@@ -1,3 +1,4 @@
+import { ATTACK_TYPES } from '../../utils/echoDamageScenario';
 import { ArrowLeftRight, RefreshCw, Scale, X } from 'lucide-react';
 import type { Character } from '../../data/types';
 import type { EchoComparison, EchoSnapshot } from '../../utils/echoCompare';
@@ -68,7 +69,7 @@ function EchoSideCard({
             </span>
           </div>
           <p className="text-xs font-semibold text-ivory mt-1 leading-snug">
-            Cost {snapshot.cost} · {formatMainStatLabel(snapshot.mainStat, element)}{' '}
+            {snapshot.setName && <span>{snapshot.setName} · </span>}Cost {snapshot.cost} · {formatMainStatLabel(snapshot.mainStat, element)}{' '}
             <span className="text-gray-400 font-normal">({COST_FIXED_STAT[snapshot.cost]})</span>
           </p>
         </div>
@@ -192,6 +193,16 @@ export function EchoComparePanel({
         </div>
       </div>
 
+      <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-3 text-xs">
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {[['Итоговый балл', formatSigned(scoreDiff, '')], ['Вклад сабстатов', formatSigned(comparison.effectiveDiff, '')],
+            ['CV', formatSigned(cvDiff, '%')], ['Средний удар', comparison.damageScenario ? formatSigned(comparison.damageScenario.percent, '%') : 'Не рассчитан']].map(([label, value]) =>
+            <div key={label}><dt className="text-gray-300">{label}</dt><dd className="mt-1 font-bold tabular-nums">{value}</dd></div>)}
+        </dl>
+        <p className="mt-3 text-gray-400">{comparison.damageScenario
+          ? `Модель: ${ATTACK_TYPES[comparison.damageScenario.attack].toLowerCase()}, одно Эхо, базовая АТК 900, КШ 5%, КУ 150%. Без оружия, союзников и бонусов комплекта.`
+          : 'АТК-модель не оценивает лечение и умения со скейлом от HP или защиты.'}</p>
+      </div>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <EchoSideCard
           tag="Прошлое Эхо"

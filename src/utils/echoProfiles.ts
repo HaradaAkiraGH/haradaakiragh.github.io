@@ -1,3 +1,4 @@
+import { mainElement, GENERIC_ELEMENT } from './echoElements';
 import type { Character } from '../data/types';
 import { ENGLISH_ECHO_SETS } from '../data/prydwenMeta';
 import {
@@ -41,6 +42,7 @@ const DMG_LABEL_RU: Record<DamageFocus, string> = {
   skill_dmg: 'Урон навыка (Skill)',
   lib_dmg: 'Урон Высвобождения',
   mixed: 'Урон навыков',
+  echo_skill: 'Урон навыка Эхо',
 };
 
 const SCALE_LABEL: Record<StatScaleBase, string> = {
@@ -85,6 +87,8 @@ export function formatElementDmgRu(element: string): string {
 }
 
 export function formatMainStatLabel(mainStat: string, element?: string): string {
+  const explicit = mainElement(mainStat);
+  if (explicit) return formatElementDmgRu(explicit);
   if (mainStat === 'Element DMG 30%') {
     return element ? formatElementDmgRu(element) : 'Бонус стихии 30%';
   }
@@ -162,7 +166,7 @@ export function getEchoCharacterProfile(
     ? ['Восст. энергии (ER)', scaleLabel, ...(scaleBase === 'hp' ? ['Крит. урон'] : []), 'Плоский ' + scaleBase.toUpperCase()]
     : [
         ...(activeWeaponStat === 'cr' ? ['Крит. урон', 'Крит. шанс'] : ['Крит. шанс', 'Крит. урон']),
-        ...(dmgFocus !== 'mixed' ? [DMG_LABEL_RU[dmgFocus]] : ['Skill / Liberation']),
+        ...(dmgFocus === 'echo_skill' ? [] : dmgFocus === 'mixed' ? ['Навык / Высвобождение'] : [DMG_LABEL_RU[dmgFocus]]),
         scaleLabel,
         ...(erNeed !== 'normal' ? ['Восст. энергии (ER)'] : []),
       ];
@@ -218,6 +222,11 @@ export function evaluateMainStat(
 ): MainStatVerdict {
   const recommended =
     cost === 4 ? profile.recommendedCost4 : cost === 3 ? profile.recommendedCost3 : profile.recommendedCost1;
+  const explicitElement = mainElement(mainStat);
+  if (explicitElement && explicitElement !== element) {
+    return { tier: 'mismatch', factor: 0.62, label: 'Другая стихия', hint: 'Бонус не усиливает урон стихии выбранного резонатора.' };
+  }
+  if (explicitElement) mainStat = GENERIC_ELEMENT;
   const normalizedMain = cost === 1 && mainStat === 'DEF 22.8%' ? 'DEF 18%' : mainStat;
 
   if (recommended.includes(normalizedMain)) {

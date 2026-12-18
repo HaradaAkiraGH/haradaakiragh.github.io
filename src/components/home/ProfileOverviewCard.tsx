@@ -16,11 +16,17 @@ interface Props {
   nickname?: string;
 }
 
+// Тикает только текст таймера, а не оба кольца, шапка и все ссылки каждую секунду.
+function ResetClock() {
+  const reset = dailyResetParts(useNow());
+  return <strong className="reset-clock">{reset.h}:{reset.m}:{reset.s}</strong>;
+}
+
 export function ProfileOverviewCard({ characterCount, luck, mapPercent, isAdmin, nickname }: Props) {
   const [profile] = useLocalStorage('ww_profile', DEFAULT_PLAYER_PROFILE);
   const [{ avatarUrl, bannerUrl, titleId }] = useState(readCustomization);
   const { displayName, details } = profileIdentity(profile, nickname);
-  const reset = dailyResetParts(useNow());
+
   const title = PROFILE_TITLES.find((item) => item.id === titleId)?.name;
 
   return (
@@ -70,7 +76,7 @@ export function ProfileOverviewCard({ characterCount, luck, mapPercent, isAdmin,
         </Link>
         <div>
           <Clock3 size={16} aria-hidden="true" /> Ежедневный сброс
-          <strong>{reset.h}:{reset.m}:{reset.s}</strong>
+          <ResetClock />
         </div>
       </div>
 

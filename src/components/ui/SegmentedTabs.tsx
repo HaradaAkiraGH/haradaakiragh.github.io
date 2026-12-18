@@ -17,7 +17,7 @@ export function SegmentedTabs<T extends string | number>({ label, value, options
     quad: ['grid grid-cols-2 sm:grid-cols-4 gap-1.5 rounded-xl', 'rounded-lg p-2 text-[11px] whitespace-nowrap font-bold'],
   }[layout];
   return (
-    <div role="group" aria-label={label} className={`${group} max-w-full border border-glass-border bg-bg-secondary p-1`}>
+    <div role="group" aria-label={label} className={`segmented-control ${group} max-w-full border border-glass-border bg-bg-secondary p-1`}>
       {options.map((option) => (
         <button
           key={option.value}

@@ -49,8 +49,14 @@ export const AdminPage = () => {
 
   const notify = (type: 'ok' | 'err', text: string) => {
     setStatusMsg({ type, text });
-    setTimeout(() => setStatusMsg(null), 5000);
+
   };
+
+  useEffect(() => {
+    if (!statusMsg || statusMsg.type === 'err') return;
+    const timeout = window.setTimeout(() => setStatusMsg(null), 5000);
+    return () => clearTimeout(timeout);
+  }, [statusMsg]);
 
   // Хуки остаются смонтированными при смене вкладки, чтобы не терять черновики.
   const actions = { token, notify, setBusy };
@@ -181,6 +187,7 @@ export const AdminPage = () => {
 
       {statusMsg && (
         <div
+          role={statusMsg.type === 'ok' ? 'status' : 'alert'}
           className={`glass-panel px-5 py-3.5 flex items-center justify-between gap-3 border ${
             statusMsg.type === 'ok'
               ? 'border-emerald-400/50 text-emerald-200'
@@ -197,6 +204,7 @@ export const AdminPage = () => {
           </div>
           <button
             type="button"
+            aria-label="Закрыть сообщение"
             onClick={() => setStatusMsg(null)}
             className="text-gray-400 hover:text-white"
           >

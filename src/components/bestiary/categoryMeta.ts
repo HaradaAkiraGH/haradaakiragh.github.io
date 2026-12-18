@@ -8,8 +8,6 @@ export const CATEGORY_META = new Map(Object.entries({
     borderGlow: 'hover:border-amber-400/50',
     accentText: 'text-amber-300',
     icon: Gem,
-    coverArt:
-      'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=900&q=80',
   },
   Оружие: {
     subtitle:
@@ -18,8 +16,6 @@ export const CATEGORY_META = new Map(Object.entries({
     borderGlow: 'hover:border-rose-400/50',
     accentText: 'text-rose-300',
     icon: Swords,
-    coverArt:
-      'https://images.unsplash.com/photo-1534447677768-be436bb09401?auto=format&fit=crop&w=900&q=80',
   },
   Эхо: {
     subtitle:
@@ -28,8 +24,6 @@ export const CATEGORY_META = new Map(Object.entries({
     borderGlow: 'hover:border-cyan-400/50',
     accentText: 'text-cyan-300',
     icon: Sparkles,
-    coverArt:
-      'https://images.unsplash.com/photo-1509198397868-475647b2a1e5?auto=format&fit=crop&w=900&q=80',
   },
   Враги: {
     subtitle:
@@ -38,7 +32,5 @@ export const CATEGORY_META = new Map(Object.entries({
     borderGlow: 'hover:border-purple-400/50',
     accentText: 'text-purple-300',
     icon: Skull,
-    coverArt:
-      'https://images.unsplash.com/photo-1508739773434-c26b3d09e071?auto=format&fit=crop&w=900&q=80',
   },
 }));

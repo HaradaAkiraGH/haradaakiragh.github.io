@@ -1,38 +1,22 @@
-// Красивая 404: Камеллия съела страницу + OG-теги
 import { Link } from 'react-router-dom';
-import { Home, Users } from 'lucide-react';
+import { Home, Radio, Users } from 'lucide-react';
 import { ImagePlaceholder } from '../components/ui/ImagePlaceholder';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
+import '../components/editorial/editorial.css';
 
 export const NotFoundPage = () => {
-  useDocumentMeta({ title: '404', description: 'Камеллия съела эту страницу. Вернись на главную или в каталог персонажей.' });
-  return (
-    <div className="flex flex-col items-center justify-center py-20 text-center animate-fade-in [text-shadow:0_1px_3px_#000,0_0_6px_#000]">
-      <ImagePlaceholder
-        id="camellya"
-        initials="Ca"
-        element="Havoc"
-        className="w-40 h-52 rounded-2xl border border-glass-border shadow-glow rotate-[-4deg] mb-6"
-      />
-      <p className="text-7xl font-extrabold text-accent-light">404</p>
-      <h2 className="text-xl font-bold text-ivory mt-3">Камеллия съела эту страницу</h2>
-      <p className="text-white text-sm mt-2 max-w-sm">
-        «Хехе… Я всего лишь играла. Хочешь, покажу то, что действительно существует?»
-      </p>
-      <div className="flex gap-3 mt-6">
-        <Link
-          to="/characters"
-          className="ui-primary [text-shadow:none] text-sm"
-        >
-          <Users size={16} /> К персонажам
-        </Link>
-        <Link
-          to="/home"
-          className="ui-secondary text-sm"
-        >
-          <Home size={16} /> На главную
-        </Link>
-      </div>
+  useDocumentMeta({ title: '404', description: 'Страница не найдена. Вернитесь на главную или в каталог резонаторов.' });
+  return <section className="observatory-missing mx-auto my-6 max-w-3xl rounded-3xl p-6 sm:my-14 sm:p-10">
+    <p className="editorial-kicker"><Radio size={16}/> Обсерватория Соларис-3</p>
+    <div className="mt-6 grid items-center gap-5 sm:grid-cols-[1fr,8rem]">
+      <div><p className="text-6xl font-extrabold tracking-tighter text-white">404</p>
+        <h1 className="mt-3 text-2xl font-bold text-white">Координаты не найдены</h1>
+        <p className="mt-2 text-gray-200 leading-relaxed">Похоже, Камеллия спрятала эту страницу. На главной и в каталоге связь по-прежнему есть.</p></div>
+      <ImagePlaceholder id="camellya" initials="Ca" element="Havoc" className="hidden sm:block aspect-[3/4] rounded-2xl border border-white/20" />
     </div>
-  );
+    <nav aria-label="Вернуться к сайту" className="mt-6 flex flex-wrap gap-2">
+      <Link to="/home" className="ui-primary focus-ring"><Home size={16}/> На главную</Link>
+      <Link to="/characters" className="ui-secondary focus-ring"><Users size={16}/> К персонажам</Link>
+    </nav>
+  </section>;
 };

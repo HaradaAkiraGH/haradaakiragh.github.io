@@ -78,7 +78,7 @@ export const TrainerPage = () => {
           </div>
         )}
       </div>
-      <TeamRotationTrainer team={team} />
+      <TeamRotationTrainer key={team.id} team={team} />
     </div>
   );
 };

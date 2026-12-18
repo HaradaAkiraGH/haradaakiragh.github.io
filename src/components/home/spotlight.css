@@ -2,7 +2,7 @@
   --inset: clamp(24px, 2.45vw, 44px);
   display: flex;
   flex-direction: column;
-  border-color: rgb(255 235 214 / 18%);
+  border-color: rgb(var(--rim) / 25%);
   background: rgb(11 12 15 / 92%);
   box-shadow: var(--panel-shadow), -5px -5px 32px -17px rgb(var(--rim) / 42%);
 }
@@ -31,7 +31,7 @@
   gap: 19px;
 }
 
-.spotlight .home-kicker { color: #f4c59c; }
+.spotlight .home-kicker { color: color-mix(in srgb, rgb(var(--rim)) 60%, rgb(var(--ivory))); }
 .spotlight .home-kicker svg { filter: drop-shadow(0 0 7px #f4af7566); }
 
 .spotlight-copy { max-width: 100%; }
@@ -109,7 +109,7 @@
 }
 
 .spotlight-tier { color: #e1dcd6; }
-.spotlight-tier b { color: #ffca95; }
+.spotlight-tier b { color: color-mix(in srgb, rgb(var(--rim)) 66%, rgb(var(--ivory))); }
 
 .spotlight-strengths {
   margin-top: 15px;
@@ -165,8 +165,8 @@
 }
 
 .spotlight-portrait[aria-pressed='true'] {
-  border-color: #ffd3a6;
-  box-shadow: 0 0 0 2px #151416, 0 0 0 3px #efb681, 0 2px 16px #f2a45d33;
+  border-color: rgb(var(--ivory) / 87%);
+  box-shadow: 0 0 0 2px #151416, 0 0 0 3px rgb(var(--rim)), 0 2px 16px rgb(var(--rim) / 24%);
 }
 
 .spotlight-portrait:is([aria-pressed='true'], :hover) img { filter: none; }

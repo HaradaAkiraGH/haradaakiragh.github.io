@@ -23,14 +23,15 @@ export function CmsTab({
       <div className="glass-panel p-6 space-y-4">
         <h3 className="text-lg font-black text-white flex items-center gap-2">
           <Newspaper size={18} className="text-accent-light" />
-          <span>Публикация Новостей ({newsList.length})</span>
+          <span>Новости ({newsList.length})</span>
         </h3>
 
+        <p className="text-xs text-gray-300">Материалы этой формы видны в этом браузере.</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input
             value={newNews.title}
             onChange={(e) => setNewNews({ ...newNews, title: e.target.value })}
-            placeholder="Заголовок новости"
+            aria-label="Заголовок новости" placeholder="Заголовок новости"
             className={inputCls}
           />
           <select
@@ -51,7 +52,7 @@ export function CmsTab({
           rows={3}
           value={newNews.summary}
           onChange={(e) => setNewNews({ ...newNews, summary: e.target.value })}
-          placeholder="Краткий текст новости..."
+          aria-label="Краткий текст новости" placeholder="Краткий текст новости..."
           className={inputCls}
         />
 
@@ -103,14 +104,15 @@ export function CmsTab({
       <div className="glass-panel p-6 space-y-4">
         <h3 className="text-lg font-black text-white flex items-center gap-2">
           <BookOpen size={18} className="text-accent-light" />
-          <span>Публикация Гайдов ({guidesList.length})</span>
+          <span>Гайды ({guidesList.length})</span>
         </h3>
 
+        <p className="text-xs text-gray-300">Материалы этой формы видны в этом браузере.</p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <input
             value={newGuide.title}
             onChange={(e) => setNewGuide({ ...newGuide, title: e.target.value })}
-            placeholder="Название гайда"
+            aria-label="Название гайда" placeholder="Название гайда"
             className={inputCls}
           />
           <select
@@ -131,7 +133,7 @@ export function CmsTab({
           rows={3}
           value={newGuide.content}
           onChange={(e) => setNewGuide({ ...newGuide, content: e.target.value })}
-          placeholder="Содержание и ключевые советы гайда..."
+          aria-label="Содержание и ключевые советы гайда" placeholder="Содержание и ключевые советы гайда..."
           className={inputCls}
         />
 

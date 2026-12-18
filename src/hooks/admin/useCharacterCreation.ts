@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CHARACTERS } from '../../data/characters';
 import { apiSaveCharacterOverride } from '../../utils/api';
 import {
   getCustomCharacters,
@@ -35,6 +36,14 @@ export function useCharacterCreation(
       return;
     }
 
+    if (CHARACTERS.some(c => c.id === cleanId) || getCustomCharacters().some(c => c.id === cleanId)) {
+      notify('err', 'Этот ID уже занят. Измените ID или откройте существующую карточку в редакторе.');
+      return;
+    }
+    if (!['hp', 'atk', 'def'].every(key => Number.isFinite(newChar.stats?.[key]) && newChar.stats[key] >= 0)) {
+      notify('err', 'HP, ATK и DEF должны быть неотрицательными числами.');
+      return;
+    }
     setBusy(true);
     try {
       const finalChar = {

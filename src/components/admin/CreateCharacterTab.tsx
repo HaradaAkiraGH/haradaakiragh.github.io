@@ -1,10 +1,10 @@
 import { UserPlus, Sparkles } from 'lucide-react';
 import { ELEMENTS, WEAPON_LABELS } from '../../utils/constants';
 import type { ElementType, WeaponType, CharacterRole } from '../../data/types';
-import { PrydwenTier } from '../../data/prydwenMeta';
+import { CreateCharacterStats } from './CreateCharacterStats';
 import { CharacterCard } from '../characters/CharacterCard';
 import { slugifyName } from '../../utils/adminCharacterDraft';
-import { ROLES, PRYDWEN_TIERS, inputCls, labelCls } from './editorOptions';
+import { ROLES, inputCls, labelCls } from './editorOptions';
 import { ArtSlotUploader } from './ArtSlotUploader';
 import type { CreationModel } from '../../hooks/admin/useCharacterCreation';
 
@@ -172,121 +172,7 @@ export function CreateCharacterTab({
           onChangeTransforms={setNewTransforms}
         />
 
-        <div className="grid grid-cols-2 sm:grid-cols-6 gap-3">
-          <label className="block">
-            <span className={labelCls}>Мета ToA (T0–T3)</span>
-            <select
-              value={newChar.prydwenMeta?.toa ?? 'T0'}
-              onChange={(e) =>
-                setNewChar({
-                  ...newChar,
-                  prydwenMeta: {
-                    ...newChar.prydwenMeta,
-                    toa: e.target.value as PrydwenTier,
-                  },
-                })
-              }
-              className={inputCls}
-            >
-              {PRYDWEN_TIERS.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="block">
-            <span className={labelCls}>Мета Wastes (T0–T3)</span>
-            <select
-              value={newChar.prydwenMeta?.wastes ?? 'T0'}
-              onChange={(e) =>
-                setNewChar({
-                  ...newChar,
-                  prydwenMeta: {
-                    ...newChar.prydwenMeta,
-                    wastes: e.target.value as PrydwenTier,
-                  },
-                })
-              }
-              className={inputCls}
-            >
-              {PRYDWEN_TIERS.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-          </label>
-
-          <label className="block">
-            <span className={labelCls}>HP (Ур. 90)</span>
-            <input
-              type="number"
-              value={newChar.stats.hp}
-              onChange={(e) =>
-                setNewChar({
-                  ...newChar,
-                  stats: { ...newChar.stats, hp: Number(e.target.value) },
-                })
-              }
-              className={inputCls}
-            />
-          </label>
-
-          <label className="block">
-            <span className={labelCls}>ATK (Ур. 90)</span>
-            <input
-              type="number"
-              value={newChar.stats.atk}
-              onChange={(e) =>
-                setNewChar({
-                  ...newChar,
-                  stats: { ...newChar.stats, atk: Number(e.target.value) },
-                })
-              }
-              className={inputCls}
-            />
-          </label>
-
-          <label className="block">
-            <span className={labelCls}>DEF (Ур. 90)</span>
-            <input
-              type="number"
-              value={newChar.stats.def}
-              onChange={(e) =>
-                setNewChar({
-                  ...newChar,
-                  stats: { ...newChar.stats, def: Number(e.target.value) },
-                })
-              }
-              className={inputCls}
-            />
-          </label>
-
-          <label className="block">
-            <span className={labelCls}>Патч / Дата</span>
-            <input
-              type="text"
-              value={newChar.releaseDate ?? ''}
-              onChange={(e) =>
-                setNewChar({ ...newChar, releaseDate: e.target.value })
-              }
-              placeholder="2026-10 (3.7)"
-              className={inputCls}
-            />
-          </label>
-        </div>
-
-        <label className="block">
-          <span className={labelCls}>Лор и биография резонатора</span>
-          <textarea
-            rows={4}
-            value={newChar.lore}
-            onChange={(e) => setNewChar({ ...newChar, lore: e.target.value })}
-            className={inputCls}
-          />
-        </label>
+        <CreateCharacterStats newChar={newChar} setNewChar={setNewChar} />
 
         <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-white/[0.08]">
           <button
@@ -301,22 +187,23 @@ export function CreateCharacterTab({
         </div>
       </div>
 
-      <div className="glass-panel p-5 space-y-4">
-        <div className="flex items-center justify-between">
+      <div className="glass-panel p-5 space-y-4 min-w-0 xl:sticky xl:top-4">
+        <div className="flex flex-wrap gap-2 items-center justify-between">
           <span className="text-xs font-extrabold uppercase tracking-wider text-accent-light flex items-center gap-1.5">
             <Sparkles size={14} />
             <span>Живое превью карточки</span>
           </span>
-          <span className="text-[11px] font-mono text-gray-400">
+          <span className="text-[11px] font-mono text-gray-300 break-all">
             /characters/{previewNewChar.id}
           </span>
         </div>
 
-        <div className="max-w-[250px] mx-auto">
+        <div inert className="max-w-[250px] mx-auto">
           <CharacterCard character={previewNewChar} artwork={{
             card: newCardUrl, icon: newIconUrl, splash: newSplashUrl, transforms: newTransforms,
           }} />
         </div>
+        <p className="text-xs text-gray-300">Так карточка будет выглядеть в каталоге. Предпросмотр не открывает страницу и не сохраняет изменения.</p>
       </div>
     </div>
   );

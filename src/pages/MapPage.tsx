@@ -2,7 +2,7 @@
 // Мобильный вид: HUD — нижняя шторка до 45% экрана, панель координат сверху,
 // высота карты учитывает safe-area таб-бара.
 import 'leaflet/dist/leaflet.css';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { MapContainer, Marker, Popup, Tooltip, useMap, useMapEvents } from 'react-leaflet';
 import * as L from 'leaflet';
 import type { LatLngBoundsExpression } from 'leaflet';
@@ -54,7 +54,7 @@ const ZoomButtons = ({ map, region, editMode, setEditMode }: { map: L.Map | null
   const btn = 'w-9 h-9 rounded-xl bg-bg-secondary/95 border border-glass-border text-ivory hover:border-[rgb(var(--rim)/40%)] flex items-center justify-center transition-colors focus-ring';
   return (
     <div className="absolute top-3 right-3 z-[500] flex flex-col gap-2">
-      <button className={btn} onClick={() => setEditMode(!editMode)} title="Режим расстановки: клик по карте даст координаты" aria-label="Режим расстановки маркеров">
+      <button className={btn} onClick={() => setEditMode(!editMode)} title="Режим расстановки: клик по карте даст координаты" aria-pressed={editMode} aria-label="Режим расстановки маркеров">
         <Crosshair size={16} className={editMode ? 'text-accent-light' : ''} />
       </button>
       <button className={btn} onClick={() => map?.zoomIn()} aria-label="Приблизить"><Plus size={16} /></button>
@@ -63,7 +63,7 @@ const ZoomButtons = ({ map, region, editMode, setEditMode }: { map: L.Map | null
     </div>
   );
 };
-const markerIcon = (type: MapMarkerType, isDone: boolean) =>
+const createMarkerIcon = (type: MapMarkerType, isDone: boolean) =>
   L.divIcon({
     className: 'ww-marker',
     html: `<img src="${MARKER_TYPES[type].icon}" alt="" style="width:30px;height:30px;${
@@ -74,6 +74,14 @@ const markerIcon = (type: MapMarkerType, isDone: boolean) =>
     popupAnchor: [0, -14],
     tooltipAnchor: [0, -18],
   });
+
+// Иконок всего двенадцать: смена фильтра не должна пересоздавать DOM каждого маркера.
+const iconCache = new Map<string, L.DivIcon>();
+function markerIcon(type: MapMarkerType, done: boolean) {
+  const key = `${type}:${done}`;
+  if (!iconCache.has(key)) iconCache.set(key, createMarkerIcon(type, done));
+  return iconCache.get(key)!;
+}
 
 export const MapPage = () => {
   useDocumentMeta({
@@ -87,6 +95,7 @@ export const MapPage = () => {
   const [hideCollected, setHideCollected] = useState(false);
   const [editMode, setEditMode] = useState(false);
   const [picked, setPicked] = useState<[number, number] | null>(null);
+  const [copyError, setCopyError] = useState(false);
   const [copied, setCopied] = useState(false);
   const [map, setMap] = useState<L.Map | null>(null);
   const [hudOpen, setHudOpen] = useState(() => typeof window !== 'undefined' && window.innerWidth >= 1024);
@@ -100,20 +109,26 @@ export const MapPage = () => {
   };
   const copyPicked = async () => {
     if (!picked) return;
-    await navigator.clipboard.writeText(`[${picked[0]}, ${picked[1]}]`);
+    setCopyError(false);
+    try {
+      await navigator.clipboard.writeText(`[${picked[0]}, ${picked[1]}]`);
+    } catch {
+      setCopyError(true);
+      return;
+    }
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
-  const visible = MAP_MARKERS.filter((m) => {
-    if (m.region !== region) return false;
+  const collectedIds = useMemo(() => new Set(collected), [collected]);
+  const regionMarkers = useMemo(() => MAP_MARKERS.filter(m => m.region === region), [region]);
+  const visible = regionMarkers.filter((m) => {
     if (!activeTypes.includes(m.type)) return false;
-    if (hideCollected && collected.includes(m.id)) return false;
+    if (hideCollected && collectedIds.has(m.id)) return false;
     return true;
   });
-  const regionMarkers = MAP_MARKERS.filter((m) => m.region === region);
-  const regionCollected = regionMarkers.filter((m) => collected.includes(m.id)).length;
+  const regionCollected = regionMarkers.filter((m) => collectedIds.has(m.id)).length;
   return (
-    <div className="relative h-[calc(100vh-6rem-env(safe-area-inset-bottom,0px))] md:h-[calc(100vh-4rem)]">
+    <div className="relative h-[calc(100dvh-6rem-env(safe-area-inset-bottom,0px))] md:h-[calc(100vh-4rem)]">
       {/* Карта на всю область */}
       <div className="absolute inset-0 glass-panel overflow-hidden">
         <MapContainer
@@ -131,7 +146,7 @@ export const MapPage = () => {
           <MapRefSetter onMap={setMap} />
           <TilesLayer key={`${region}-${attempt}`} region={region} bounds={REGIONS[region].bounds} onError={setFailed} />
           {visible.map((m) => {
-            const isDone = collected.includes(m.id);
+            const isDone = collectedIds.has(m.id);
             return (
               <Marker key={m.id} title={m.name} position={m.position} icon={markerIcon(m.type, isDone)}>
                 <Tooltip direction="top" offset={[0, -8]}>{m.name}</Tooltip>
@@ -159,20 +174,20 @@ export const MapPage = () => {
             );
           })}
         </MapContainer>
+        <ZoomButtons map={map} region={region} editMode={editMode} setEditMode={setEditMode} />
+      </div>
         {failed && (
-          <div role="alert" className="glass-panel absolute z-10 left-1/2 -translate-x-1/2 top-12 w-64 p-4 text-center text-sm text-ivory">
-            Не удалось загрузить карту региона «{REGIONS[region].label}».
+          <div role="alert" className="glass-panel pointer-events-auto absolute z-[600] left-1/2 -translate-x-1/2 top-12 w-64 lg:left-[calc(50%+6rem)] p-4 text-center text-sm text-ivory">
+            Не удалось загрузить фон региона «{REGIONS[region].label}». Маркеры и отметки по-прежнему доступны.
             <button type="button" className="ui-secondary mx-auto mt-3 min-h-9 px-4 text-xs"
               onClick={() => { setFailed(false); setAttempt((n) => n + 1); }}>
               Повторить
             </button>
           </div>
         )}
-        <ZoomButtons map={map} region={region} editMode={editMode} setEditMode={setEditMode} />
-      </div>
       {/* HUD: на телефоне — нижняя шторка, на десктопе — левая колонка */}
       {hudOpen ? (
-        <div className="absolute z-[550] glass-panel p-4 flex flex-col gap-4 overflow-y-auto animate-fade-in left-4 right-4 bottom-4 max-h-[45vh] lg:left-4 lg:right-auto lg:top-4 lg:bottom-4 lg:max-h-none lg:w-72 lg:max-w-[85vw] lg:gap-5">
+        <div className="absolute z-[550] glass-panel p-4 flex flex-col gap-4 overflow-y-auto animate-fade-in left-4 right-4 bottom-4 max-h-[38dvh] lg:left-4 lg:right-auto lg:top-4 lg:bottom-auto lg:max-h-[calc(100%-2rem)] lg:w-72 lg:max-w-[85vw] lg:gap-5">
           <div className="flex items-center justify-between">
             <h3 className="font-semibold text-ivory">Фильтры карты</h3>
             <button
@@ -213,7 +228,7 @@ export const MapPage = () => {
             <div className="space-y-2">
               {ALL_TYPES.map((t) => {
                 const total = regionMarkers.filter((m) => m.type === t).length;
-                const done = regionMarkers.filter((m) => m.type === t && collected.includes(m.id)).length;
+                const done = regionMarkers.filter((m) => m.type === t && collectedIds.has(m.id)).length;
                 return (
                   <label key={t} className="flex items-center gap-2 text-sm text-gray-300 cursor-pointer hover:text-ivory transition-colors">
                     <input type="checkbox" checked={activeTypes.includes(t)} onChange={() => toggleType(t)} className="rounded" />
@@ -230,6 +245,7 @@ export const MapPage = () => {
             Скрыть собранные
           </label>
           <div className="mt-auto pt-4 border-t border-glass-border">
+            <p aria-live="polite" className="text-xs text-gray-300 mb-1">На карте: {visible.length} из {regionMarkers.length}</p>
             <p className="text-sm text-gray-400 mb-2">Собрано в регионе: <span className="text-ivory font-semibold">{regionCollected}</span> / {regionMarkers.length}</p>
             <div className="h-2 rounded-full bg-bg-secondary overflow-hidden">
               <div className="h-full bg-gradient-to-r from-[rgb(var(--rim))] to-ivory transition-all duration-300" style={{ width: `${regionMarkers.length ? (regionCollected / regionMarkers.length) * 100 : 0}%` }} />
@@ -252,7 +268,8 @@ export const MapPage = () => {
           <span className="text-xs text-gray-400 shrink-0">Кликни по карте →</span>
           {picked ? (
             <>
-              <code className="text-sm text-accent-light font-mono truncate">{`position: [${picked[0]}, ${picked[1]}]`}</code>
+              <code title={copyError ? 'Выделите координаты, чтобы скопировать вручную' : undefined} className="text-sm text-accent-light font-mono select-all">{`position: [${picked[0]}, ${picked[1]}]`}</code>
+              {copyError && <span role="status" className="text-xs">Скопируйте вручную</span>}
               <button onClick={copyPicked} className="p-1.5 rounded-lg bg-glass border border-glass-border hover:border-accent/50 focus-ring shrink-0" aria-label="Скопировать координаты">
                 {copied ? <Check size={14} className="text-green-400" /> : <Copy size={14} className="text-gray-300" />}
               </button>

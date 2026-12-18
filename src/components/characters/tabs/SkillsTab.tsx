@@ -1,4 +1,5 @@
 import { Sparkles, Shield } from 'lucide-react';
+import { SkillScales } from './SkillScales';
 import type { Character } from '../../../data/types';
 
 export function SkillsTab({ character }: { character: Character }) {
@@ -15,6 +16,7 @@ export function SkillsTab({ character }: { character: Character }) {
 
   return (
     <div className="space-y-4 animate-fade-in">
+      <SkillScales id={character.id} />
       {skillPriorityList.length > 0 && (
         <div className="spec-panel space-y-3">
           <h2 className="text-lg font-black text-white">
@@ -30,6 +32,7 @@ export function SkillsTab({ character }: { character: Character }) {
                   <span className="text-xs font-extrabold text-white block">
                     {sp.name || sp.skill}
                   </span>
+                  {sp.note && <p className="text-xs text-gray-300">{sp.note}</p>}
                   {sp.level && (
                     <span className="text-[11px] text-gray-300">
                       Рекомендуемый ур.: {sp.level}
@@ -37,7 +40,7 @@ export function SkillsTab({ character }: { character: Character }) {
                   )}
                 </div>
                 <span className="text-rim text-xs font-black">
-                  {'★'.repeat(Number(sp.priority) || 5)}
+                  {sp.priority == null ? `#${idx + 1}` : '★'.repeat(Math.max(0, Math.min(5, Number(sp.priority) || 0)))}
                 </span>
               </div>
             ))}

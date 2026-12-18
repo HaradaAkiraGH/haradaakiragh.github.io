@@ -69,6 +69,11 @@ export function useAdminTiles({ token, notify, setBusy }: AdminActions) {
   };
 
   const handleSaveAllHomeTiles = async () => {
+    const invalid = homeTiles.findIndex(tile => !tile.title.trim() || !tile.path.startsWith('/') || tile.path.startsWith('//') || tile.path.includes('\\'));
+    if (invalid >= 0) {
+      notify('err', 'Плитка №' + (invalid + 1) + ': укажите название и внутренний путь, например /characters.');
+      return;
+    }
     setBusy(true);
     try {
       saveHomeTiles(homeTiles);

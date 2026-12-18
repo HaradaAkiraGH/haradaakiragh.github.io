@@ -1,113 +1,134 @@
 import { useEffect, useRef } from 'react';
 import { MOTION_CHANGE, useSettings } from '../../hooks/useSettings';
+import { WALLPAPERS, WALLPAPER_CHANGE, wallpaperId, type WallpaperId } from '../../utils/wallpaper';
 import { paintSky, readPalette, TAU } from './observatory';
-import { createResonance } from './resonance';
+import { createResonance, paintStreams } from './resonance';
+import '../ui/glassSurfaces.css';
+import './observatory.css';
 
 const FPS = 60;
-const LOOP_FRAMES = FPS * 96;
+const LOOP_MS = 96_000;
 const MAX_PIXELS = 2_500_000;
 
-function mountObservatory(sky: HTMLCanvasElement, flows: HTMLCanvasElement, reduceMotion: boolean) {
+function mountObservatory(root: HTMLElement, reduceMotion: boolean, initialMode: WallpaperId) {
+  const [sky, flows] = Array.from(root.querySelectorAll('canvas'));
   const base = sky.getContext('2d');
   const lights = flows.getContext('2d');
   if (!base || !lights) return;
 
   const media = window.matchMedia('(prefers-reduced-motion: reduce)');
   let still = reduceMotion;
-  let position = 0;
-  let lastTime: number | null = null;
+  let mode = initialMode;
+  let elapsed = 0;
+  let previous: number | null = null;
   let frame = 0;
+  let lastBuild = '';
+  let sampleStart = 0;
+  let sampleFrames = 0;
+  const shell = root.closest<HTMLElement>('.stellar-ui');
   let draw: ReturnType<typeof createResonance> | undefined;
-
-  function render() {
-    draw?.(TAU * position / LOOP_FRAMES);
-  }
+  const render = () => draw?.(TAU * elapsed / LOOP_MS);
 
   function tick(now: number) {
     frame = requestAnimationFrame(tick);
-    if (lastTime === null) lastTime = now;
-    // Ограничиваем частоту отрисовки на быстрых экранах, сохраняя остаток времени.
-    const steps = Math.floor((now - lastTime + 0.25) * FPS / 1000);
-    if (steps < 1) return;
-    lastTime += steps * 1000 / FPS;
-    position = (position + Math.min(steps, 4)) % LOOP_FRAMES;
+    if (previous === null) previous = now;
+    const delta = now - previous;
+    if (delta + 0.25 < 1000 / FPS) return;
+    // Остаток сохраняет частоту на 90/120/144 Гц без дрейфа 96-секундного цикла.
+    const steps = Math.floor((delta + 0.25) * FPS / 1000);
+    const advanced = steps * 1000 / FPS;
+    previous += advanced;
+    elapsed = (elapsed + advanced) % LOOP_MS;
+    // На слабом GPU сохраняем движение неба, но не пересчитываем размытие под непрозрачным сайдбаром.
+    if (shell && !shell.dataset.skyBudget) {
+      if (!sampleStart) sampleStart = now;
+      sampleFrames++;
+      if (now - sampleStart >= 1800) {
+        if ((now - sampleStart) / sampleFrames > 22) shell.dataset.skyBudget = 'lean';
+        sampleFrames = 0;
+        sampleStart = 0;
+      }
+    }
     render();
   }
 
   function syncMotion() {
     cancelAnimationFrame(frame);
-    lastTime = null;
-    if (draw && !still && !media.matches && !document.hidden) {
-      frame = requestAnimationFrame(tick);
-    }
+    previous = null;
+    sampleStart = sampleFrames = 0;
+    const moving = !!draw && !still && !media.matches && !document.hidden;
+    root.dataset.moving = String(moving);
+    if (moving) frame = requestAnimationFrame(tick);
   }
 
-  function onPreference(event: Event) {
-    still = (event as CustomEvent<boolean>).detail;
-    syncMotion();
-  }
-
-  // Смена темы и размера не сбрасывает фазу. В покое рисуем ровно один кадр.
-  const rebuild = () => {
-    const w = sky.clientWidth;
-    const h = sky.clientHeight;
-    if (!w || !h) return;
-    const scale = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(MAX_PIXELS / (w * h)));
-    for (const context of [base, lights]) {
-      const canvas = context.canvas;
-      canvas.width = Math.floor(w * scale);
-      canvas.height = Math.floor(h * scale);
-      context.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0);
-    }
+  function rebuild() {
+    const w = root.clientWidth;
+    const h = root.clientHeight;
+    if (!w || !h || document.hidden) return;
     const colors = readPalette();
-    const sun = paintSky(base, w, h, colors);
-    draw = createResonance(lights, w, h, colors, sun);
+    const scale = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(MAX_PIXELS / (w * h)));
+    const fingerprint = [w, h, scale, colors.light, colors.ivory, colors.rim, mode].join('|');
+    // Открытие модального окна меняет style у html, но не нуждается в расчёте нового неба.
+    if (lastBuild === fingerprint) return;
+    lastBuild = fingerprint;
+    root.dataset.wallpaper = mode;
+    const look = WALLPAPERS[mode];
+    for (const context of [base!, lights!]) {
+      // Движущиеся огоньки мягкие: их слой не нуждается в суперсэмплинге.
+      const ratio = context === base ? scale : Math.min(scale, 0.8);
+      context.canvas.width = Math.max(1, Math.round(w * ratio));
+      context.canvas.height = Math.max(1, Math.round(h * ratio));
+      context.setTransform(context.canvas.width / w, 0, 0, context.canvas.height / h, 0, 0);
+    }
+    const sun = paintSky(base!, w, h, colors, look);
+    paintStreams(base!, w, h, colors, look);
+    base!.save();
+    base!.scale(w, h);
+    const edge = base!.createRadialGradient(0.5, 0.44, 0.29, 0.5, 0.44, 0.77);
+    edge.addColorStop(0, 'transparent'); edge.addColorStop(1, 'rgb(4 5 9 / 35%)');
+    base!.fillStyle = edge;
+    base!.fillRect(0, 0, 1, 1);
+    base!.restore();
+    draw = createResonance(lights!, w, h, colors, sun, look);
     render();
     syncMotion();
-  };
+  }
+
+  const onMotion = (e: Event) => { still = !!(e as CustomEvent<boolean>).detail; syncMotion(); };
+  const onWallpaper = (e: Event) => { mode = wallpaperId((e as CustomEvent).detail); rebuild(); };
+  const onVisibility = () => { if (!document.hidden) rebuild(); syncMotion(); };
 
   const size = new ResizeObserver(rebuild);
-  size.observe(sky);
-  // applyPalette меняет CSS-переменные :root и при уже открытой странице.
+  size.observe(root);
   const palette = new MutationObserver(rebuild);
   palette.observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
-  document.addEventListener('visibilitychange', syncMotion);
+  document.addEventListener('visibilitychange', onVisibility);
   media.addEventListener('change', syncMotion);
-  window.addEventListener(MOTION_CHANGE, onPreference);
-
+  window.addEventListener(MOTION_CHANGE, onMotion);
+  window.addEventListener(WALLPAPER_CHANGE, onWallpaper);
   return () => {
     cancelAnimationFrame(frame);
+    if (shell) delete shell.dataset.skyBudget;
     size.disconnect();
     palette.disconnect();
-    document.removeEventListener('visibilitychange', syncMotion);
+    document.removeEventListener('visibilitychange', onVisibility);
     media.removeEventListener('change', syncMotion);
-    window.removeEventListener(MOTION_CHANGE, onPreference);
+    window.removeEventListener(MOTION_CHANGE, onMotion);
+    window.removeEventListener(WALLPAPER_CHANGE, onWallpaper);
   };
 }
 
 export const BackgroundFX = () => {
-  const sky = useRef<HTMLCanvasElement>(null);
-  const flows = useRef<HTMLCanvasElement>(null);
-  const [{ reduceMotion }] = useSettings();
-
+  const root = useRef<HTMLDivElement>(null);
+  const [{ reduceMotion, wallpaper }] = useSettings();
   useEffect(() => {
-    if (sky.current && flows.current) return mountObservatory(sky.current, flows.current, reduceMotion);
-  }, [reduceMotion]);
-
+    if (root.current) return mountObservatory(root.current, reduceMotion, wallpaperId(wallpaper));
+  }, [reduceMotion, wallpaper]);
   return (
-    <div
-      aria-hidden="true"
-      className="fixed inset-0 pointer-events-none select-none z-0 overflow-hidden bg-bg"
-      style={{
-        backgroundImage: 'radial-gradient(ellipse at 82% 22%, rgb(var(--accent) / 10%), transparent 57%), '
-          + 'linear-gradient(154deg, rgb(var(--bg-secondary)), rgb(var(--bg-primary)) 74%)',
-      }}
-    >
-      <canvas ref={sky} className="absolute inset-0 size-full" />
-      <canvas ref={flows} className="absolute inset-0 size-full" />
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_44%,transparent_43%,rgb(4_5_9/35%)_100%)]" />
+    <div ref={root} aria-hidden="true" className="observatory fixed inset-0 pointer-events-none select-none z-0 overflow-hidden bg-bg">
+      <canvas className="absolute inset-0 size-full" />
+      <canvas className="absolute inset-0 size-full" />
     </div>
   );
 };
-
 export default BackgroundFX;

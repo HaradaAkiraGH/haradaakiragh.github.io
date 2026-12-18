@@ -7,6 +7,7 @@ import type { LucideIcon } from 'lucide-react';
 import { NAV_ITEMS } from '../../utils/constants';
 import { CHARACTERS } from '../../data/characters';
 import type { LuckSummaryCache } from '../../utils/pullMatch';
+import { useRailHint } from './useRailHint';
 import { ActivePill } from '../ui/ActivePill';
 
 const ICONS: Record<string, LucideIcon> = {
@@ -56,6 +57,7 @@ interface Props {
 }
 
 export function SidebarNavigation({ collapsed, isAdmin, luckSummary, mapPercent }: Props) {
+  const { handlers, hintElement } = useRailHint(collapsed);
   const badges: Record<string, string> = {
     characters: String(CHARACTERS.length),
     pulls: luckSummary?.luckGrade && luckSummary.luckGrade !== '—' ? luckSummary.luckGrade : '50/50',
@@ -67,7 +69,7 @@ export function SidebarNavigation({ collapsed, isAdmin, luckSummary, mapPercent 
   const pillId = collapsed ? 'sidebar-collapsed' : 'sidebar-expanded';
 
   return (
-    <nav aria-label="Основная навигация" className="sidebar-nav min-h-0 flex-1 overflow-y-auto overscroll-contain">
+    <nav {...handlers} aria-label="Основная навигация" className="sidebar-nav min-h-0 flex-1 overflow-y-auto overscroll-contain">
       {groups.map((group) => {
         const items = isAdmin && group.key === 'system' ? [...group.items, admin] : group.items;
         return (
@@ -79,7 +81,7 @@ export function SidebarNavigation({ collapsed, isAdmin, luckSummary, mapPercent 
                 <NavLink
                   key={item.id}
                   to={item.path}
-                  title={collapsed ? item.label : undefined}
+                  data-rail-label={item.label}
                   aria-label={collapsed ? item.label : undefined}
                   className="sidebar-link focus-ring"
                 >
@@ -101,6 +103,7 @@ export function SidebarNavigation({ collapsed, isAdmin, luckSummary, mapPercent 
           </div>
         );
       })}
+      {hintElement}
     </nav>
   );
 }

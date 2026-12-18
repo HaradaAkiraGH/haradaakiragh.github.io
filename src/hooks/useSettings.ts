@@ -1,8 +1,10 @@
 // Настройки сайта + глобальные режимы (анимации off, палитра)
 import { useLocalStorage } from './useLocalStorage';
+import type { WallpaperId } from '../utils/wallpaper';
 import { PaletteId } from '../utils/palette';
 
 export interface SiteSettings {
+  wallpaper?: WallpaperId; // в более ранних бэкапах этого ключа нет
   reduceMotion: boolean;   // отключить все анимации и переходы
   showMetaBadge: boolean;  // бейдж тира T0–T3 на карточках
   palette: PaletteId;      // акцент-палитра интерфейса

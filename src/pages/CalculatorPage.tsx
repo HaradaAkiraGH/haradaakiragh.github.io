@@ -92,6 +92,17 @@ export const CalculatorPage = () => {
                 </div>
               </div>
 
+              <label className="block">
+                <span className="block ui-label uppercase mb-1.5">Соната Эхо</span>
+                <input className="ui-input w-full" list="echo-set-names" value={wb.setName} maxLength={70}
+                  placeholder="Без указанного сета" onChange={(event) => wb.setSetName(event.target.value)} />
+                <datalist id="echo-set-names">
+                  {[...new Set([wb.profile.sonataName, ...wb.selectedChar.echoSets.map((set) => set.name)])]
+                    .map((name) => <option key={name} value={name} />)}
+                </datalist>
+                <span className="block mt-1 text-[11px] text-gray-400">Название сохраняется с Эхо. Бонусы полного сета не прибавляются автоматически.</span>
+              </label>
+
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                   <span className="ui-label uppercase">Оружие (стат пушки)</span>

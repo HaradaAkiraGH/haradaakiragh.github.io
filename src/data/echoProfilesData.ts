@@ -1,7 +1,7 @@
 // Актуальные Эхо-профили всех 61 резонатора (до патча 3.7):
 // базовый скейл, ключевой тип урона, потребность в ER, стат сигнатурного оружия, Соната-сет и босс Cost 4.
 export type StatScaleBase = 'atk' | 'hp' | 'def';
-export type DamageFocus = 'basic_dmg' | 'heavy_dmg' | 'skill_dmg' | 'lib_dmg' | 'mixed';
+export type DamageFocus = 'basic_dmg' | 'heavy_dmg' | 'skill_dmg' | 'lib_dmg' | 'echo_skill' | 'mixed';
 export type ErNeed = 'normal' | 'medium' | 'high';
 export type WeaponStatType = 'cr' | 'cd' | 'other';
 export type WeaponStatChoice = 'auto' | WeaponStatType;
@@ -80,7 +80,7 @@ export const CHAR_ECHO_SPECS: Record<string, CharacterEchoSpec> = {
     note: 'Скейлится от DEF% и конвертирует ER (до ~260%) в крит-бафф отряда.' },
   'luuk-herssen': { dmgFocus: 'basic_dmg', erNeed: 'normal', sigStat: 'cr', sonataName: 'Rite of Gilded Revelation', sonataSummary: '5pc Усиление Spectro и Basic Attack в сериях', cost4Echo: 'Twin Nova: Nebulous Cannon',
     note: 'Воздушные и базовые комбо: упор на Crit Rate/DMG, ATK% и Basic DMG.' },
-  sigrika: { dmgFocus: 'skill_dmg', erNeed: 'high', sigStat: 'cd', preferErOn3: true, sonataName: 'Sound of True Name', sonataSummary: '5pc Бонус Aero и урона навыков Эхо', cost4Echo: 'Nameless Explorer',
+  sigrika: { dmgFocus: 'echo_skill', erNeed: 'high', sigStat: 'cd', preferErOn3: true, sonataName: 'Sound of True Name', sonataSummary: '5pc Бонус Aero и урона навыков Эхо', cost4Echo: 'Nameless Explorer',
     note: 'Требует ~150% ER под механику усиления; ключевые — CR/CD, ER и ATK%.' },
   zani: { dmgFocus: 'heavy_dmg', erNeed: 'medium', sigStat: 'cd', ...RADIANCE, cost4Echo: 'Capitaneus / Nightmare: Mourning Aix',
     note: 'Стойка усиливает Heavy Attack DMG; важно ~115% ER под стабильную ульту.' },
@@ -94,7 +94,7 @@ export const CHAR_ECHO_SPECS: Record<string, CharacterEchoSpec> = {
     note: 'Классический критовый приоритет с ATK%, ER до комфорта и Heavy DMG.' },
   lynae: { dmgFocus: 'basic_dmg', erNeed: 'medium', sigStat: 'cr', sonataName: 'Trailblazing Star / Neonlight Leap', sonataSummary: '5pc Поддержка Tune Rupture и урона с атак', cost4Echo: 'Sigillum / Hyvatia',
     note: 'Личный урон идёт со скользящих Basic-атак; плюс ~120%+ ER для ротации.' },
-  denia: { dmgFocus: 'lib_dmg', erNeed: 'medium', sigStat: 'other', sonataName: 'Chromatic Foam / Neonlight Leap', sonataSummary: '5pc Fusion-урон и поддержка Tune Strain', cost4Echo: 'Reminiscence: Denia',
+  denia: { dmgFocus: 'lib_dmg', erNeed: 'medium', sigStat: 'cr', sonataName: 'Chromatic Foam / Neonlight Leap', sonataSummary: '5pc Fusion-урон и поддержка Tune Strain', cost4Echo: 'Reminiscence: Denia',
     note: 'Приоритет — Crit Rate/DMG, ATK%, ~120% ER и Resonance Liberation DMG.' },
   hsin: { dmgFocus: 'skill_dmg', erNeed: 'medium', sigStat: 'cr', sonataName: 'Heart of Sworn Vigil', sonataSummary: '5pc Усиление Unison и Resonance Skill DMG', cost4Echo: 'Reminiscence: Suhsin the Inevitable',
     note: 'Главный источник урона — Resonance Skill + Unison и ~115–125% ER.' },

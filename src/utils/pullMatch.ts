@@ -10,7 +10,10 @@ import type { PullEntry } from './api';
 
 export const normalizeName = (s: string): string =>
   s
+    .normalize('NFKC')
     .toLowerCase()
+    .replace(/ё/g, 'е')
+    .replace(/['’ʼ]/g, '')
     .replace(/[^a-zа-яё0-9]+/gi, ' ')
     .trim();
 
@@ -37,6 +40,7 @@ const BY_NAME: Map<string, Character> = (() => {
   const m = new Map<string, Character>();
   for (const c of CHARACTERS) {
     m.set(normalizeName(c.name), c);
+    m.set(normalizeName(c.id), c);
   }
   for (const [alias, id] of Object.entries(CHAR_ALIASES)) {
     const c = CHARACTERS.find((x) => x.id === id);

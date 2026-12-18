@@ -1,5 +1,5 @@
 // Публичная страница билда по ссылке /build/<code> (без логина)
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Share2, Check, Backpack, AlertTriangle } from 'lucide-react';
 import { decodeBuild } from '../utils/buildShare';
@@ -7,14 +7,16 @@ import { getCharacterById } from '../data/characters';
 import { ImagePlaceholder } from '../components/ui/ImagePlaceholder';
 import { ELEMENTS, WEAPON_ICONS } from '../utils/constants';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
+import '../components/characters/publicBuild.css';
 import { BackgroundFX } from '../components/layout/BackgroundFX';
 
 export const BuildPage = () => {
   const code = useParams()['*'];
-  const build = code ? decodeBuild(code) : null;
+  const build = useMemo(() => code ? decodeBuild(code) : null, [code]);
   const char = build ? getCharacterById(build.c) : undefined;
   const [copied, setCopied] = useState(false);
 
+  const [manualCopy, setManualCopy] = useState(false);
   const el = char ? ELEMENTS[char.element] : ELEMENTS.Spectro;
 
   useDocumentMeta({
@@ -26,7 +28,13 @@ export const BuildPage = () => {
   });
 
   const copy = async () => {
-    await navigator.clipboard.writeText(window.location.href);
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+    } catch {
+      setManualCopy(true);
+      return;
+    }
+    setManualCopy(false);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   };
@@ -37,7 +45,7 @@ export const BuildPage = () => {
         <BackgroundFX />
         <div className="relative glass-panel p-8 max-w-md text-center animate-slide-up">
           <AlertTriangle size={36} className="text-red-400 mx-auto mb-4" />
-          <h1 className="text-xl font-bold text-ivory">Ссылка на билд побита</h1>
+          <h1 className="text-xl font-bold text-ivory">Не удалось открыть билд</h1>
           <p className="text-gray-400 text-sm mt-2">Код повреждён или устарел. Загляни в каталог и собери билд заново.</p>
           <Link to="/characters" className="ui-primary mt-5 text-sm">
             <ArrowLeft size={16} /> К персонажам
@@ -53,11 +61,11 @@ export const BuildPage = () => {
   return (
     <div className="stellar-ui relative min-h-screen flex items-center justify-center p-4">
       <BackgroundFX />
-      <div className="relative w-full max-w-2xl glass-panel p-6 md:p-8 animate-slide-up">
+      <div className="relative w-full max-w-2xl glass-panel public-build-card p-6 md:p-8 animate-slide-up">
         <div className="flex items-center gap-4 mb-6">
           <ImagePlaceholder id={char.id} initials={char.name.slice(0, 2)} element={char.element} className="w-20 aspect-[3/4] rounded-xl border border-glass-border shadow-glow" />
           <div className="min-w-0">
-            <p className="text-[10px] font-bold tracking-widest uppercase text-accent-light mb-1">Готовый билд</p>
+            <p className="text-[10px] font-bold tracking-widest uppercase text-accent-light mb-1">Архив сборок · Stellar Wiki</p>
             <h1 className="text-3xl font-bold text-ivory leading-tight">{char.name}</h1>
             <p className="text-sm mt-0.5 flex items-center gap-1.5 text-gray-400">
               <img src={el.icon} alt="" className="w-4 h-4" draggable={false} /> {el.label} · {char.role}
@@ -85,15 +93,15 @@ export const BuildPage = () => {
         <div className="grid grid-cols-3 gap-3 mb-6">
           <div className="p-3 rounded-xl bg-bg-secondary/70 border border-glass-border text-center">
             <p className="text-base sm:text-lg font-bold text-accent-light tabular-nums break-words">{build.cr}%</p>
-            <p className="text-[10px] text-gray-400">Crit Rate</p>
+            <p className="text-[10px] text-gray-400">Шанс крита</p>
           </div>
           <div className="p-3 rounded-xl bg-bg-secondary/70 border border-glass-border text-center">
             <p className="text-base sm:text-lg font-bold text-accent-light tabular-nums break-words">{build.cd}%</p>
-            <p className="text-[10px] text-gray-400">Crit DMG</p>
+            <p className="text-[10px] text-gray-400">Крит. урон</p>
           </div>
           <div className="p-3 rounded-xl bg-bg-secondary/70 border border-glass-border text-center">
             <p className="text-base sm:text-lg font-bold text-accent-light tabular-nums break-words">{build.flatAtk ? build.atk : `+${build.atk}%`}</p>
-            <p className="text-[10px] text-gray-400">ATK</p>
+            <p className="text-[10px] text-gray-400">Атака</p>
           </div>
         </div>
 
@@ -119,6 +127,10 @@ export const BuildPage = () => {
             В вики
           </Link>
         </div>
+        {manualCopy && <label className="block mt-4 text-xs text-gray-300">Скопируйте ссылку вручную
+          <input className="mt-1 w-full" aria-label="Ссылка на этот билд" readOnly value={window.location.href}
+            onFocus={event => event.currentTarget.select()} />
+        </label>}
       </div>
     </div>
   );

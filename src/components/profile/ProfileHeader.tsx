@@ -26,7 +26,7 @@ export function ProfileHeader({
   setViewAsVisitor,
   setAppearanceModal,
   setSettingsModalOpen,
-  copiedShare,
+  copiedShare, shareFallback,
   isBrowserOnline,
   details,
   displayName,
@@ -139,7 +139,7 @@ export function ProfileHeader({
 
                 <span className="inline-flex items-center gap-1.5 text-gray-300">
                   <Calendar size={12} className="text-gray-300" />
-                  <span>На сайте с {factualRegistrationDate}</span>
+                  <span>{factualRegistrationDate}</span>
                 </span>
               </div>
 
@@ -165,6 +165,10 @@ export function ProfileHeader({
             </div>
           </div>
 
+          {shareFallback && <label className="mt-4 block text-xs text-gray-300">
+            Браузер не разрешил копирование. Выдели и скопируй текст визитки:
+            <textarea readOnly value={shareFallback} onFocus={(event) => event.currentTarget.select()} className="ui-input mt-2 w-full" />
+          </label>}
           {viewAsVisitor ? (
             <button type="button" className="ui-secondary focus-ring mt-5 w-full" onClick={() => setViewAsVisitor(false)}>
               <EyeOff size={15} /> Выйти из режима просмотра
@@ -177,6 +181,7 @@ export function ProfileHeader({
               <button
                 type="button"
                 onClick={handleShare}
+                title="Скопировать текст визитки без UID, почты и личных заметок"
                 className="ui-secondary text-xs px-2.5 focus-ring"
               >
                 {copiedShare ? (
@@ -187,7 +192,7 @@ export function ProfileHeader({
                 ) : (
                   <>
                     <Share2 size={14} className="text-gray-300" />
-                    <span>Поделиться</span>
+                    <span>Скопировать визитку</span>
                   </>
                 )}
               </button>

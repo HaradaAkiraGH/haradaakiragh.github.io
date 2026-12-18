@@ -8,10 +8,10 @@ import { getCharacterById } from '../../data/characters';
 import { ImagePlaceholder } from '../ui/ImagePlaceholder';
 import { TIER_STYLES } from '../../utils/constants';
 
-type Grade = 'PERFECT' | 'GOOD' | 'OK' | 'LATE' | 'MISS';
-const GRADE_SCORE: Record<Grade, number> = { PERFECT: 100, GOOD: 75, OK: 45, LATE: 20, MISS: 0 };
+type Grade = 'PERFECT' | 'GOOD' | 'OK' | 'EARLY' | 'LATE' | 'MISS';
+const GRADE_SCORE: Record<Grade, number> = { PERFECT: 100, GOOD: 75, OK: 45, EARLY: 20, LATE: 20, MISS: 0 };
 const GRADE_COLOR: Record<Grade, string> = {
-  PERFECT: 'text-accent-light', GOOD: 'text-green-400', OK: 'text-yellow-300', LATE: 'text-orange-400', MISS: 'text-red-400',
+  PERFECT: 'text-accent-light', GOOD: 'text-green-400', OK: 'text-yellow-300', EARLY: 'text-orange-400', LATE: 'text-orange-400', MISS: 'text-red-400',
 };
 const W_PERFECT = 0.25, W_GOOD = 0.6, W_OK = 1.1, W_MISS = 1.5;
 interface RunState { idx: number; grades: Grade[]; errors: number; combo: number; maxCombo: number; }
@@ -19,6 +19,7 @@ interface RunState { idx: number; grades: Grade[]; errors: number; combo: number
 export const TeamRotationTrainer = ({ team }: { team: TeamRotation }) => {
   const steps = team.steps;
   const [phase, setPhase] = useState<'idle' | 'running' | 'done'>('idle');
+  const [feedback, setFeedback] = useState('');
   const [hints, setHints] = useState(true);
   const [, setFrame] = useState(0);
   const [flash, setFlash] = useState<Record<string, { kind: 'hit' | 'err'; key: number }>>({});
@@ -31,6 +32,7 @@ export const TeamRotationTrainer = ({ team }: { team: TeamRotation }) => {
   const finish = () => {
     const run = runRef.current;
     while (run.grades.length < steps.length) run.grades.push('MISS');
+    phaseRef.current = 'done';
     setPhase('done');
   };
   const start = () => {
@@ -38,6 +40,7 @@ export const TeamRotationTrainer = ({ team }: { team: TeamRotation }) => {
     startRef.current = performance.now();
     elapsedRef.current = 0;
     setFlash({});
+    setFeedback('');
     phaseRef.current = 'running';
     setPhase('running');
   };
@@ -46,16 +49,26 @@ export const TeamRotationTrainer = ({ team }: { team: TeamRotation }) => {
     const run = runRef.current;
     if (run.idx >= steps.length) return;
     const elapsed = (performance.now() - startRef.current) / 1000;
+    elapsedRef.current = elapsed;
+    while (run.idx < steps.length && elapsed > steps[run.idx].t + W_MISS) {
+      run.grades.push('MISS');
+      run.idx++;
+      run.combo = 0;
+    }
+    if (run.idx === steps.length) return finish();
     const step = steps[run.idx];
-    if (charId !== step.char) {
+    const offset = elapsed - step.t;
+    if (offset < -W_MISS || charId !== step.char) {
       run.errors++;
       run.combo = 0;
+      setFeedback(offset < -W_MISS ? 'Слишком рано: шаг ещё не открыт' : 'Другой резонатор');
       setFlash((f) => ({ ...f, [charId]: { kind: 'err', key: Date.now() } }));
-      setFrame((f) => f + 1);
       return;
     }
-    const delta = Math.abs(elapsed - step.t);
-    const grade: Grade = delta <= W_PERFECT ? 'PERFECT' : delta <= W_GOOD ? 'GOOD' : delta <= W_OK ? 'OK' : 'LATE';
+    const delta = Math.abs(offset);
+    const grade: Grade = delta <= W_PERFECT ? 'PERFECT' : delta <= W_GOOD ? 'GOOD'
+      : delta <= W_OK ? 'OK' : offset < 0 ? 'EARLY' : 'LATE';
+    setFeedback(`${grade} · ${offset < 0 ? '−' : '+'}${Math.round(delta * 1000)} мс`);
     run.grades.push(grade);
     run.combo++;
     run.maxCombo = Math.max(run.maxCombo, run.combo);
@@ -89,7 +102,8 @@ export const TeamRotationTrainer = ({ team }: { team: TeamRotation }) => {
   }, [phase]);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (phaseRef.current !== 'running') return;
+      if (phaseRef.current !== 'running' || e.repeat || e.altKey || e.ctrlKey || e.metaKey
+        || (e.target instanceof HTMLElement && (e.target.isContentEditable || e.target.closest('input,textarea,select')))) return;
       const n = Number(e.key);
       if (n >= 1 && n <= team.members.length) press(team.members[n - 1]);
     };
@@ -115,7 +129,7 @@ export const TeamRotationTrainer = ({ team }: { team: TeamRotation }) => {
             <Target size={16} className="text-accent-light shrink-0" /> Тренажёр ротации команды
           </h4>
           <p className="text-xs text-gray-200 [text-shadow:0_1px_3px_#000] mt-0.5">
-            Жми кнопки персонажей в порядке и в тайминги (клавиши 1–{team.members.length}). Окна баффов важнее скорости!
+            Жми кнопки персонажей в порядке и в тайминги (клавиши 1–{team.members.length}). Точно: ±0,25 с. Хорошо: ±0,6 с. За пределами ±1,5 с шаг не засчитывается.
           </p>
         </div>
         <div className="flex items-center gap-2 shrink-0">
@@ -168,6 +182,7 @@ export const TeamRotationTrainer = ({ team }: { team: TeamRotation }) => {
           <span className="text-gray-400">Шаг {Math.min(run.idx + 1, steps.length)} / {steps.length}</span>
           <span className="text-gray-400">Комбо: <span className="text-ivory font-semibold">{run.combo}</span></span>
           <span className={`ml-auto ${run.errors ? 'text-red-400' : 'text-gray-200 [text-shadow:0_1px_3px_#000]'}`}>Промахов: {run.errors}</span>
+          {feedback && <span role="status" className="text-xs tabular-nums text-accent-light">{feedback}</span>}
           <div className="w-full flex items-center gap-2">
             <span className="text-xs text-gray-200 [text-shadow:0_1px_3px_#000] shrink-0">Сейчас:</span>
             {current && (

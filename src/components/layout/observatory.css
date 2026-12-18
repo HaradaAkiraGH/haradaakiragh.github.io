@@ -1,0 +1,17 @@
+.observatory {
+  background-image: radial-gradient(ellipse at 82% 22%, rgb(var(--accent) / 10%), transparent 57%),
+    linear-gradient(154deg, rgb(var(--bg-secondary)), rgb(var(--bg-primary)) 74%);
+}
+.wallpaper-option {
+  cursor: pointer; display: flex; align-items: center; gap: .75rem; min-width: 0; padding: .8rem;
+  border: 1px solid var(--panel-line); border-radius: 16px; background: rgb(var(--bg-primary) / 60%);
+}
+.wallpaper-option[data-selected=true] { border-color: rgb(var(--rim) / 65%); background: rgb(var(--rim) / 8%); }
+.wallpaper-option:focus-within { outline: 2px solid rgb(var(--ivory)); outline-offset: 3px; }
+.wallpaper-swatch {
+  width: 1.7rem; aspect-ratio: 1; flex: none; border-radius: 50%; border: 1px solid rgb(var(--ivory)/25%);
+  background: radial-gradient(circle at 64% 38%, #16151b 23%, rgb(var(--rim)) 27%, transparent 38%),
+    linear-gradient(145deg, #0d0e18, rgb(var(--accent) / 60%));
+}
+[data-scene=deep] .wallpaper-swatch { background-color: #494a78; background-blend-mode: screen; }
+[data-scene=quiet] .wallpaper-swatch { filter: saturate(.35); opacity: .75; }

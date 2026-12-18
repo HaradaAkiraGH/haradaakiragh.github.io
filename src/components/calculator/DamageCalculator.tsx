@@ -1,187 +1,110 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { CheckCircle2, Sparkles, RotateCcw } from 'lucide-react';
 import type { DamagePrefill } from '../../utils/echoScore';
+import { ATTACK_TYPES, estimateAttack } from '../../utils/echoDamageScenario';
+import { useLocalStorage } from '../../hooks/useLocalStorage';
 
-interface Props {
-  prefill?: { data: DamagePrefill; key: number } | null;
+type Stats = { baseAtk: number; critRatePct: number; critDmgPct: number; elemBonusPct: number; skillMultPct: number };
+const DEFAULT: Stats = { baseAtk: 2350, critRatePct: 72, critDmgPct: 266, elemBonusPct: 82, skillMultPct: 420 };
+const fields = [
+  ['baseAtk', 'Итоговая атака (АТК)', 0, 10000, 1],
+  ['critRatePct', 'Критический шанс (%)', 0, 100, 0.1],
+  ['critDmgPct', 'Критический урон (%)', 100, 600, 0.1],
+  ['elemBonusPct', 'Бонус стихии и выбранного типа атаки (%)', 0, 600, 0.1],
+  ['skillMultPct', 'Множитель одного удара (%)', 0, 5000, 0.1],
+] as const;
+type Field = (typeof fields)[number];
+
+function StatControl({ field: [key, title, min, max, step], value, onValue }: {
+  field: Field; value: number; onValue: (key: keyof Stats, val: number) => void;
+}) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const commit = () => {
+    if (draft !== null && draft.trim()) {
+      const n = Number(draft.replace(',', '.'));
+      if (Number.isFinite(n)) onValue(key, Math.min(max, Math.max(min, Math.round(n / step) * step)));
+    }
+    setDraft(null);
+  };
+  return <div>
+    <div className="mb-1 flex items-center justify-between gap-2 text-xs">
+      <label htmlFor={`damage-${key}`} className="font-semibold text-gray-300">{title}</label>
+      <input aria-label={`Точное значение: ${title}`} inputMode="decimal" value={draft ?? value}
+        onFocus={() => setDraft(String(value))} onChange={e => setDraft(e.target.value)}
+        onBlur={commit} onKeyDown={e => {
+          if (e.key === 'Enter') e.currentTarget.blur();
+          if (e.key === 'Escape') { e.preventDefault(); setDraft(null); }
+        }}
+        className="w-20 rounded-lg border border-white/15 bg-bg px-2 py-1 text-right font-mono text-ivory focus-ring" />
+    </div>
+    <input id={`damage-${key}`} type="range" min={min} max={max} step={step} value={value}
+      onChange={e => { setDraft(null); onValue(key, Number(e.target.value)); }} className="w-full" />
+  </div>;
 }
 
-export function DamageCalculator({ prefill }: Props) {
-  // Состояние Калькулятора урона
-  const [baseAtk, setBaseAtk] = useState(2350);
-  const [critRatePct, setCritRatePct] = useState(72);
-  const [critDmgPct, setCritDmgPct] = useState(266);
-  const [elemBonusPct, setElemBonusPct] = useState(82);
-  const [skillMultPct, setSkillMultPct] = useState(420);
-  const [appliedPrefillKey, setAppliedPrefillKey] = useState<number | null>(null);
-  const [activePresetLabel, setActivePresetLabel] = useState<string | null>(null);
+export function DamageCalculator({ prefill }: { prefill?: { data: DamagePrefill; key: number } | null }) {
+  const [stats, setStats] = useState<Stats>(DEFAULT);
+  const [applied, setApplied] = useState<number | null>(null);
+  const [label, setLabel] = useState('');
+  const [name, setName] = useState('');
+  const [presets, setPresets] = useLocalStorage<{ name: string; stats: Stats }[]>('ww_damage_presets_v1', []);
+  const [revision, setRevision] = useState(0);
+  const [saveMessage, setSaveMessage] = useState('');
 
-  if (prefill && prefill.key !== appliedPrefillKey) {
-    setAppliedPrefillKey(prefill.key);
-    setBaseAtk(prefill.data.baseAtk);
-    setCritRatePct(prefill.data.critRatePct);
-    setCritDmgPct(prefill.data.critDmgPct);
-    setElemBonusPct(prefill.data.elemBonusPct);
-    setActivePresetLabel(prefill.data.sourceLabel);
+  if (prefill && applied !== prefill.key) {
+    const { data } = prefill;
+    setApplied(prefill.key);
+    setStats({ baseAtk: Math.round(data.baseAtk), critRatePct: Number(data.critRatePct.toFixed(1)),
+      critDmgPct: Number(data.critDmgPct.toFixed(1)), elemBonusPct: Number(data.elemBonusPct.toFixed(1)), skillMultPct: stats.skillMultPct });
+    setLabel(`${data.sourceLabel} · ${ATTACK_TYPES[data.attackType]}`);
+    setRevision(n => n + 1);
   }
-
-  const resetDefaults = () => {
-    setBaseAtk(2350);
-    setCritRatePct(72);
-    setCritDmgPct(266);
-    setElemBonusPct(82);
-    setSkillMultPct(420);
-    setActivePresetLabel(null);
+  const applyStats = (values: Stats, tag: string) => {
+    setStats(values); setLabel(tag); setRevision(n => n + 1);
   };
-
-  // Расчёт урона для вкладки 2
-  const damageResult = useMemo(() => {
-    const mult = skillMultPct / 100;
-    const bonus = 1 + elemBonusPct / 100;
-    const defFactor = 0.48; // стандартное сопротивление и защита босса 90 ур.
-    const nonCrit = Math.round(baseAtk * mult * bonus * defFactor);
-    const critHit = Math.round(nonCrit * (critDmgPct / 100));
-    const clampedCr = Math.min(100, Math.max(0, critRatePct)) / 100;
-    const avgDmg = Math.round(nonCrit * (1 - clampedCr) + critHit * clampedCr);
-    return { nonCrit, critHit, avgDmg };
-  }, [baseAtk, critRatePct, critDmgPct, elemBonusPct, skillMultPct]);
-
-  return (
-    <div className="grid grid-cols-1 lg:grid-cols-[1fr,340px] gap-6 items-start">
-      <div className="glass-panel p-5 sm:p-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-lg font-bold text-ivory">Параметры атаки резонатора</h3>
-          <button
-            type="button"
-            onClick={resetDefaults}
-            className="text-xs text-gray-400 hover:text-ivory inline-flex items-center gap-1 focus-ring rounded-lg px-2 py-1"
-          >
-            <RotateCcw size={12} /> Сбросить
-          </button>
+  const damage = estimateAttack(stats, stats.skillMultPct);
+  const named = name.trim();
+  return <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr),340px]">
+    <div className="glass-panel space-y-4 p-5 sm:p-6">
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <h3 className="text-lg font-bold text-ivory">Параметры атаки резонатора</h3>
+        <button type="button" className="ui-secondary focus-ring text-xs" onClick={() => applyStats(DEFAULT, '')}>
+          <RotateCcw size={12} /> Сбросить</button>
+      </header>
+      {label && <p className="flex items-center gap-2 rounded-xl border border-white/10 p-3 text-xs text-accent-light">
+        <Sparkles size={14} />{label}</p>}
+      {fields.map(field => <StatControl key={`${field[0]}-${revision}`} field={field} value={stats[field[0]]}
+        onValue={(key, n) => { setStats(s => ({ ...s, [key]: Number(n.toFixed(1)) })); setLabel('Пользовательские параметры'); }} />)}
+      <details className="rounded-2xl border border-white/10 p-3">
+        <summary className="cursor-pointer font-semibold text-sm">Мои сценарии оружия и отряда</summary>
+        <p className="my-2 text-xs text-gray-300">Введите итоговые статы с нужными баффами и сохраните комбинацию в этом браузере.</p>
+        <div className="flex flex-wrap gap-2">
+          <input value={name} onChange={e => setName(e.target.value)} maxLength={70} aria-label="Название сценария"
+            placeholder="Например: Камеллия · с баффом" className="min-w-0 flex-1 rounded-xl border border-white/10 bg-bg p-2 text-sm" />
+          <button type="button" disabled={!named} className="ui-secondary text-xs focus-ring disabled:opacity-50" onClick={() => {
+            if (presets.length >= 8 && !presets.some(p => p.name === named)) { setSaveMessage('Сохранено 8 сценариев. Сначала удалите ненужный.'); return; }
+            try { setPresets([{ name: named, stats: { ...stats } }, ...presets.filter(p => p.name !== named)]); setSaveMessage('Сценарий сохранён.'); }
+            catch { setSaveMessage('Не удалось записать сценарий в браузер.'); }
+          }}>{presets.some(p => p.name === named) ? 'Обновить' : 'Сохранить'}</button>
         </div>
-
-        {activePresetLabel && (
-          <div className="px-3.5 py-2 rounded-xl border border-[rgb(var(--rim)/35%)] bg-[rgb(var(--rim)/10%)] text-xs text-[#f2d2b4] flex items-center gap-2">
-            <Sparkles size={13} className="shrink-0" />
-            <span>Подставлены статы комплекта: <strong>{activePresetLabel}</strong></span>
-          </div>
-        )}
-
-        <label className="block">
-          <div className="flex justify-between text-xs mb-1">
-            <span className="text-gray-300 font-semibold">Итоговая Атака (ATK)</span>
-            <span className="font-mono text-accent-light font-bold">{baseAtk}</span>
-          </div>
-          <input
-            type="range"
-            min={800}
-            max={4500}
-            step={25}
-            value={baseAtk}
-            onChange={(e) => setBaseAtk(Number(e.target.value))}
-            className="w-full"
-          />
-        </label>
-
-        <label className="block">
-          <div className="flex justify-between text-xs mb-1">
-            <span className="text-gray-300 font-semibold">Crit Rate (%)</span>
-            <span className="font-mono text-accent-light font-bold">{critRatePct}%</span>
-          </div>
-          <input
-            type="range"
-            min={5}
-            max={100}
-            step={1}
-            value={critRatePct}
-            onChange={(e) => setCritRatePct(Number(e.target.value))}
-            className="w-full"
-          />
-        </label>
-
-        <label className="block">
-          <div className="flex justify-between text-xs mb-1">
-            <span className="text-gray-300 font-semibold">Crit DMG (%)</span>
-            <span className="font-mono text-accent-light font-bold">{critDmgPct}%</span>
-          </div>
-          <input
-            type="range"
-            min={150}
-            max={380}
-            step={2}
-            value={critDmgPct}
-            onChange={(e) => setCritDmgPct(Number(e.target.value))}
-            className="w-full"
-          />
-        </label>
-
-        <label className="block">
-          <div className="flex justify-between text-xs mb-1">
-            <span className="text-gray-300 font-semibold">Бонус элементального и тип-урона (%)</span>
-            <span className="font-mono text-accent-light font-bold">{elemBonusPct}%</span>
-          </div>
-          <input
-            type="range"
-            min={0}
-            max={200}
-            step={2}
-            value={elemBonusPct}
-            onChange={(e) => setElemBonusPct(Number(e.target.value))}
-            className="w-full"
-          />
-        </label>
-
-        <label className="block">
-          <div className="flex justify-between text-xs mb-1">
-            <span className="text-gray-300 font-semibold">Множитель навыка / ульты (%)</span>
-            <span className="font-mono text-accent-light font-bold">{skillMultPct}%</span>
-          </div>
-          <input
-            type="range"
-            min={50}
-            max={1500}
-            step={10}
-            value={skillMultPct}
-            onChange={(e) => setSkillMultPct(Number(e.target.value))}
-            className="w-full"
-          />
-        </label>
-      </div>
-
-      <div className="glass-panel p-6 space-y-4">
-        <h4 className="text-base font-bold text-ivory flex items-center gap-2">
-          <CheckCircle2 size={17} className="text-emerald-400" />
-          <span>Расчёт по боссу 90 ур.</span>
-        </h4>
-
-        <div className="p-4 rounded-2xl border border-[rgb(var(--rim)/30%)] bg-bg-elevated text-center">
-          <span className="ui-label uppercase block">
-            Критический удар
-          </span>
-          <strong className="text-3xl font-bold text-ivory tabular-nums mt-1 block">
-            {damageResult.critHit.toLocaleString('ru-RU')}
-          </strong>
-        </div>
-
-        <div className="grid grid-cols-2 gap-3 text-center">
-          <div className="p-3 rounded-xl bg-white/[0.04] border border-white/10">
-            <span className="text-[10px] text-gray-400 uppercase font-bold block">
-              Средний урон
-            </span>
-            <strong className="text-lg font-black text-white tabular-nums">
-              {damageResult.avgDmg.toLocaleString('ru-RU')}
-            </strong>
-          </div>
-          <div className="p-3 rounded-xl bg-white/[0.04] border border-white/10">
-            <span className="text-[10px] text-gray-400 uppercase font-bold block">
-              Без крита
-            </span>
-            <strong className="text-lg font-black text-gray-300 tabular-nums">
-              {damageResult.nonCrit.toLocaleString('ru-RU')}
-            </strong>
-          </div>
-        </div>
-      </div>
+        <p role="status" className="text-xs text-gray-300">{saveMessage}</p>
+        {presets.map(p => <div key={p.name} className="mt-2 flex min-w-0 items-center gap-2">
+          <button type="button" className="ui-secondary min-w-0 break-all text-left text-xs" onClick={() => { applyStats(p.stats, p.name); setName(p.name); }}>{p.name}</button>
+          <button type="button" aria-label={`Удалить сценарий ${p.name}`} className="text-xs text-gray-300" onClick={() => {
+            try { setPresets(presets.filter(entry => entry.name !== p.name)); setSaveMessage('Сценарий удалён.'); }
+            catch { setSaveMessage('Не удалось удалить сценарий.'); }
+          }}>Убрать</button></div>)}
+      </details>
     </div>
-  );
+    <section className="glass-panel space-y-4 p-6">
+      <h4 className="flex items-center gap-2 font-bold text-ivory"><CheckCircle2 size={17} className="text-emerald-400" /> Модель одного удара</h4>
+      <p className="text-xs leading-relaxed text-gray-300">Скейл от АТК, общий множитель цели 0,48. Это сравнение при равных условиях, не точный DPS. Перенос Эхо использует базовую АТК 900 без бонусов оружия, союзников и сонаты.</p>
+      <dl className="grid grid-cols-2 gap-3 text-center">
+        {([['Критический удар', damage.critHit], ['Средний урон', damage.avgDmg], ['Без крита', damage.nonCrit]] as const).map(([title, n], i) =>
+          <div key={title} className={`rounded-2xl border border-white/10 bg-white/[0.03] p-3 ${i === 0 ? 'col-span-2' : ''}`}>
+            <dt className="ui-label">{title}</dt><dd className={`font-bold tabular-nums text-ivory ${i === 0 ? 'text-3xl' : 'text-lg'}`}>{Math.round(n).toLocaleString('ru-RU')}</dd>
+          </div>)}
+      </dl>
+    </section>
+  </div>;
 }

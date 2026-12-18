@@ -168,11 +168,18 @@ export function SubstatRow({
             className={`px-2 py-0.5 rounded-full border text-[11px] font-bold tabular-nums shrink-0 ${RELEVANCE_STYLE[breakdown.relevance]}`}
             title="Вклад сабстата в оценку Эхо"
           >
-            +{breakdown.contribution} pt
+            +{breakdown.contribution} б.
           </span>
         </div>
       </div>
 
+      <div>
+        <div className="mb-1 flex justify-between text-[11px] text-gray-300">
+          <span>Сила ролла</span><span className="font-semibold tabular-nums text-ivory">{breakdown.capPercent}% от максимума</span>
+        </div>
+        <meter aria-label={`Сила ролла: ${def.label}`} min={0} max={100} value={breakdown.capPercent}
+          className="w-full h-2 block accent-[rgb(var(--rim))]" />
+      </div>
       <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] pt-1 border-t border-white/[0.05]">
         <div className="flex items-center gap-2 text-gray-400">
           <span

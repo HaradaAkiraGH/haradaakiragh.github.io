@@ -19,5 +19,13 @@
 - `src/utils/` — API, расчёт урона, крутки, палитры, аудио и общие утилиты.
 - Вне репозитория (`../`): лежат папки `../полезные файлы для сайта/` и `../референс/`.
 
+## Текущие локальные модули
+- Пресеты обоев и обсерватория: `utils/wallpaper.ts`, `components/layout/BackgroundFX.tsx`.
+- Эхо: `utils/echoRolls.ts`, `utils/echoElements.ts`, `utils/echoDamageScenario.ts`.
+- Бэкап настроек: `components/settings/BackupPanel.tsx`, `utils/localBackup.ts`.
+- Справочные статы и шкалы навыков 3.8.9: `data/resonatorReference.ts`.
+- Материалы: `data/materialsCatalogData.ts`; Leaflet — отдельный ленивый чанк.
+- Доменная и локальная браузерная проверка: `scripts/domain-checks.mjs`, `scripts/qa/`.
+
 ## Ограничения
 - Подробные правила кода и ограничения (`git push` / деплой) — в `AGENTS.md`.

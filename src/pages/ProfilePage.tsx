@@ -1,5 +1,6 @@
 import '../components/characters/encyclopedia.css';
 import { useProfile } from '../components/profile/useProfile';
+import { ProfileCropDialog } from '../components/profile/ProfileCropDialog';
 import { ProfileHeader } from '../components/profile/ProfileHeader';
 import { ProfileSections } from '../components/profile/ProfileSections';
 import { AppearanceDialog } from '../components/profile/AppearanceDialog';
@@ -13,6 +14,8 @@ export const ProfilePage = () => {
       <ProfileSections {...model} />
       <AppearanceDialog {...model} />
       <ProfileSettings {...model} />
+      {model.cropRequest && <ProfileCropDialog request={model.cropRequest} storageError={model.appearanceError}
+        onCancel={() => model.setCropRequest(null)} onSave={model.saveCrop} />}
     </div>
   );
 };

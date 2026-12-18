@@ -71,8 +71,9 @@ export const MobileNav = ({ onOpenSearch }: { onOpenSearch: () => void }) => {
       {sheetOpen && (
         <Modal label="Ещё разделы" className="md:hidden z-[60] bg-black/60 backdrop-blur-sm" onClose={() => setSheetOpen(false)}>
           <ModalPanel
-            className="absolute bottom-0 inset-x-0 max-h-full overflow-y-auto rounded-t-panel bg-bg-secondary border-t border-glass-border px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
+            className="stellar-more-sheet absolute bottom-0 inset-x-0 max-h-full overflow-y-auto rounded-t-panel bg-bg-secondary border-t border-glass-border px-5 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))]"
           >
+            <span aria-hidden="true" className="stellar-sheet-grip" />
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-lg font-bold text-ivory">Ещё разделы</h3>
               <button onClick={() => setSheetOpen(false)} className="size-10 grid place-items-center rounded-full bg-glass text-gray-200 hover:text-ivory focus-ring" aria-label="Закрыть">
