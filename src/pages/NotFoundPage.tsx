@@ -1,22 +1,37 @@
-import { Link } from 'react-router-dom';
-import { Home, Radio, Users } from 'lucide-react';
-import { ImagePlaceholder } from '../components/ui/ImagePlaceholder';
+import { useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Flight } from '../components/notFound/Flight';
+import { Petals } from '../components/notFound/Petals';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
-import '../components/editorial/editorial.css';
+import { useMotionDisabled } from '../utils/motion';
+import '../components/notFound/scene.css';
 
-export const NotFoundPage = () => {
-  useDocumentMeta({ title: '404', description: 'Страница не найдена. Вернитесь на главную или в каталог резонаторов.' });
-  return <section className="observatory-missing mx-auto my-6 max-w-3xl rounded-3xl p-6 sm:my-14 sm:p-10">
-    <p className="editorial-kicker"><Radio size={16}/> Обсерватория Соларис-3</p>
-    <div className="mt-6 grid items-center gap-5 sm:grid-cols-[1fr,8rem]">
-      <div><p className="text-6xl font-extrabold tracking-tighter text-white">404</p>
-        <h1 className="mt-3 text-2xl font-bold text-white">Координаты не найдены</h1>
-        <p className="mt-2 text-gray-200 leading-relaxed">Похоже, Камеллия спрятала эту страницу. На главной и в каталоге связь по-прежнему есть.</p></div>
-      <ImagePlaceholder id="camellya" initials="Ca" element="Havoc" className="hidden sm:block aspect-[3/4] rounded-2xl border border-white/20" />
-    </div>
-    <nav aria-label="Вернуться к сайту" className="mt-6 flex flex-wrap gap-2">
-      <Link to="/home" className="ui-primary focus-ring"><Home size={16}/> На главную</Link>
-      <Link to="/characters" className="ui-secondary focus-ring"><Users size={16}/> К персонажам</Link>
-    </nav>
-  </section>;
-};
+export function NotFoundPage() {
+  useDocumentMeta({ title: '404', description: 'Страница не найдена.' });
+  const navigate = useNavigate();
+  const moving = !useMotionDisabled();
+
+  useEffect(() => {
+    function leave(event: KeyboardEvent) {
+      if (event.key === 'Escape' && !event.defaultPrevented && !event.isComposing && !event.repeat) {
+        navigate('/home');
+      }
+    }
+    window.addEventListener('keydown', leave);
+    return () => window.removeEventListener('keydown', leave);
+  }, [navigate]);
+
+  return (
+    <main className="stellar-ui missing-scene" data-moving={moving}>
+      <div className="missing-stage">
+        <Flight moving={moving} />
+        <h1 className="missing-number">
+          <Link to="/home" aria-label="404 — вернуться на главную">
+            <span>4</span><span>0</span><span>4</span>
+          </Link>
+        </h1>
+        <Petals />
+      </div>
+    </main>
+  );
+}

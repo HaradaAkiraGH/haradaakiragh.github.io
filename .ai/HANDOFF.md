@@ -1,4 +1,18 @@
-# HANDOFF.md — Stellar Wiki, волна улучшений (Astra + Antigravity)
+# HANDOFF.md — Stellar Wiki, полноэкранная 404 (Codex)
+
+База `df17e9d` в `main`. Изменения только локально. Ждём просмотра и отдельной команды на публикацию.
+
+- `App.tsx` и `NotFoundPage.tsx` открывают 404 вне Guard и Layout. Ссылка и Escape ведут на /home.
+- В `components/notFound/` добавлены локальные WebP, движение крыльев в WebGL2 и CSS-слои лепестков.
+- Идея взмаха взята из https://codepen.io/timothyguo/pen/jbarzP. Отрисовка и ритм собственные.
+- SiteMotion останавливает всю сцену. Без WebGL2 мышь статична. Из `editorial.css` удалены старые стили.
+- `npx oxlint src` прошёл без замечаний, `npm run build` успешен. Вход и Supabase не менялись.
+- Обновлён `scripts/qa/routes.mjs`. Изолированный `acceptance.mjs` прошёл 60 проверок на двух ширинах.
+- Проверены гость, демо-вход, клик, Tab/Enter, Escape, обе настройки движения и отключение WebGL2.
+- PNG 1440×900, 1280×800, 375×812, статичные кадры, MP4 и отчёты сохранены вне репозитория в
+  `C:/Users/Harada/.codex/visualizations/2026/12/09/01a25bcb-2973-7151-9270-b99a3840d53a/404-review/`.
+
+## Предыдущая публикация (Astra + Antigravity)
 
 База: `d52c28a` → влито в `main` по команде владельца (`stellarwiki.ru`).
 

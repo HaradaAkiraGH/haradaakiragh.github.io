@@ -60,6 +60,7 @@ export function App() {
             <Routes>
               <Route path="/login" element={<LoginPage />} />
               <Route path="/build/*" element={<BuildPage />} />
+              <Route path="*" element={<NotFoundPage />} />
               <Route path="/" element={<Guard />}>
                 <Route index element={<Navigate to="/home" replace />} />
                 <Route path="home" element={<HomePage />} />
@@ -77,7 +78,6 @@ export function App() {
                 <Route path="settings" element={<SettingsPage />} />
                 <Route path="news" element={<NewsPage />} />
                 <Route path="guides" element={<GuidesPage />} />
-                <Route path="*" element={<NotFoundPage />} />
               </Route>
             </Routes>
           </Suspense>

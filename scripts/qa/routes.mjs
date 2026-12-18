@@ -9,7 +9,11 @@ export const routes = [
 ];
 export async function inspectPage(s, route, target) {
   await open(s,route,target); const p=s.page;
-  await p.waitForFunction(()=>!document.querySelector('[aria-label="Загрузка"]') && document.body.innerText.trim().length>20);
+  const missing = route === '/qa-no-such-route';
+  await p.waitForFunction(is404 => {
+    const text = document.body.innerText.trim();
+    return !document.querySelector('[aria-label="Загрузка"]') && (is404 ? text === '404' : text.length > 20);
+  }, missing);
   await p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
   assert.equal(new URL(p.url()).pathname,route);
   const metrics = await p.evaluate(()=>({
@@ -20,7 +24,13 @@ export async function inspectPage(s, route, target) {
   assert.ok(metrics.scroll<=metrics.viewport,`overflow ${metrics.scroll}>${metrics.viewport}`);
   assert.equal(metrics.brokenLocalImages.length,0,'broken local images: '+metrics.brokenLocalImages.join(', '));
   if(route==='/characters/camellya' || route.endsWith(code)) assert.match(metrics.heading || '',/Camellya/i);
-  if(route==='/qa-no-such-route') assert.match(await p.locator('main').innerText(),/404/);
+  if (missing) {
+    const home = p.getByRole('link', {name:'404 — вернуться на главную', exact:true});
+    assert.equal(await home.getAttribute('href'), '/home');
+    assert.equal(await p.locator('main').innerText(), '404');
+    assert.equal(await p.locator('aside, header, footer, nav, button').count(), 0);
+    assert.ok(await p.evaluate(() => document.documentElement.scrollHeight <= innerHeight));
+  }
   if(route==='/bestiary/materials') assert.match(await p.locator('main').innerText(),/Материалы/i);
   return metrics;
 }

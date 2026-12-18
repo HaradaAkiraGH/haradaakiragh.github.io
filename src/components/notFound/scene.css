@@ -1,0 +1,136 @@
+.missing-scene {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  width: 100vw;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  user-select: none;
+  background:
+    radial-gradient(ellipse at 47% 47%, transparent 36%, rgb(0 0 0 / 65%) 94%),
+    radial-gradient(ellipse 42% 65% at 32% 40%, #36363a 0, #18191c 43%, transparent 90%),
+    radial-gradient(ellipse 55% 62% at 64% 57%, #171518 4%, transparent 83%),
+    #060608;
+}
+
+/* Subtle stationary grain breaks up the shadows without a full-frame blur. */
+.missing-scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: .045;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23grain)' d='M0 0h160v160H0z'/%3E%3C/svg%3E");
+}
+
+.missing-stage {
+  position: relative;
+  width: min(100vw, 174svh);
+  aspect-ratio: 1.6;
+  container-type: inline-size;
+}
+
+.missing-flight {
+  position: absolute;
+  z-index: 3;
+  left: 30%;
+  top: 39%;
+  width: 63%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  rotate: -12deg;
+  pointer-events: none;
+  filter: drop-shadow(.6cqw 1.2cqw .85cqw rgb(0 0 0 / 64%));
+}
+
+.missing-flight canvas, .missing-flight img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+}
+
+.missing-flight img { width: 85%; }
+.missing-flight canvas[data-ready] + img { visibility: hidden; }
+
+/* All three glyphs share the same stacking context as the bat. */
+.missing-number {
+  position: absolute;
+  left: 33%;
+  top: 57.5%;
+  margin-top: -.5em;
+  font: 560 34cqw/1 var(--font-body);
+  font-variant-numeric: proportional-nums lining-nums;
+  letter-spacing: 0;
+  white-space: nowrap;
+  color: #fafafa;
+}
+
+.missing-number a {
+  display: inline-block;
+  outline: none;
+}
+
+.missing-number span {
+  position: relative;
+  z-index: 2;
+  transition: text-shadow .25s, color .25s;
+  text-shadow: 0 .025em .09em rgb(0 0 0 / 45%);
+}
+
+.missing-number span + span {
+  margin-left: -.145em;
+  z-index: 4;
+  text-shadow: -.019em .014em .034em rgb(0 0 0 / 57%);
+}
+
+.missing-number span:last-child { z-index: 5; }
+.missing-number a:is(:hover, :focus-visible) span {
+  color: white;
+  text-shadow: -.019em .014em .034em #0009, 0 0 .055em #fff3;
+}
+.missing-number a:focus-visible span {
+  text-shadow: -.019em .014em .034em #0009, 0 0 .085em #fff7;
+}
+
+.missing-petal {
+  position: absolute;
+  background: url('./petals.webp') 0 0 / 300% 300% no-repeat;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  pointer-events: none;
+  animation: missing-drift ease-in-out infinite;
+}
+
+.missing-petal[data-depth="far"] { z-index: 0; opacity: .68; filter: blur(.17cqw); }
+.missing-petal[data-depth="middle"] { z-index: 1; }
+.missing-petal[data-depth="front"] {
+  z-index: 6;
+  filter: brightness(1.55) drop-shadow(.16cqw .36cqw .27cqw #0009);
+}
+.missing-petal[data-depth="near"] {
+  z-index: 7;
+  opacity: .88;
+  filter: blur(.28cqw) drop-shadow(.4cqw .6cqw .65cqw #0009);
+}
+
+@keyframes missing-drift {
+  0%, 100% { transform: translate(-.9cqw, .7cqw) rotate(-21deg) rotateY(18deg); }
+  37% { transform: translate(-.1cqw, -1.6cqw) rotate(25deg) rotateY(-46deg); }
+  68% { transform: translate(1.1cqw, -.2cqw) rotate(8deg) rotateY(-16deg); }
+}
+
+.missing-scene[data-moving=false] .missing-petal { animation: none; }
+.missing-scene[data-moving=false] .missing-number span { transition: none; }
+
+@media (max-aspect-ratio: 9/10) {
+  .missing-stage { width: min(100vw, 88svh); aspect-ratio: .68; }
+  .missing-scene {
+    background: radial-gradient(ellipse 72% 45% at 47% 39%, #303034, #151517 50%, transparent 92%), #050507;
+  }
+  .missing-flight { width: 108%; left: 49%; top: 39%; rotate: -8deg; }
+  .missing-number { left: 4.5%; top: 61%; font-size: 54cqw; }
+  .missing-petal { scale: 1.55; }
+}
