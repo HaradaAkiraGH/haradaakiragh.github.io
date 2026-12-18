@@ -1,0 +1,543 @@
+/* Полноэкранная страница 404 в палитре Обсерватории Соларис-3 с деликатными помехами сигнала */
+
+.signal-page {
+  --signal-cold: 178 216 250;
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  width: 100%;
+  padding: max(2rem, env(safe-area-inset-top, 0px)) clamp(1.25rem, 4vw, 3rem) max(2rem, env(safe-area-inset-bottom, 0px));
+  overflow-x: clip;
+}
+
+.signal-atmos {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.signal-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 48%, rgb(var(--bg-primary) / 62%) 0%, rgb(var(--bg-primary) / 24%) 62%, transparent 100%),
+    radial-gradient(circle at 50% 50%, transparent 45%, rgb(4 5 9 / 50%) 100%);
+}
+
+.signal-grain {
+  position: absolute;
+  inset: -12%;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+  mix-blend-mode: screen;
+  animation: signal-grain-shift 4.6s steps(2, end) infinite;
+}
+
+.signal-scanlines {
+  position: absolute;
+  inset: -8px 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 3px,
+    rgb(255 255 255 / 2.6%) 3px 4px
+  );
+  opacity: 0.55;
+  animation: signal-scan-drift 9s linear infinite;
+}
+
+.signal-sweep {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 18vh;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgb(var(--rim) / 4%) 48%,
+    rgb(var(--ivory) / 9%) 52%,
+    rgb(var(--rim) / 2%) 56%,
+    transparent 100%
+  );
+  transform: translateY(-24vh);
+  animation: signal-sweep 7.2s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+}
+
+.signal-bars {
+  position: absolute;
+  inset: 0;
+}
+
+.signal-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  opacity: 0;
+  transform: translateX(0);
+}
+
+.signal-bar--a {
+  top: 29%;
+  background: linear-gradient(90deg, transparent, rgb(var(--rim) / 72%) 28%, rgb(var(--ivory) / 90%) 52%, transparent 86%);
+  animation: signal-bar-a 4.6s steps(1, end) infinite;
+}
+
+.signal-bar--b {
+  top: 52%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent 8%, rgb(var(--signal-cold) / 68%) 34%, rgb(var(--ivory) / 75%) 60%, transparent 94%);
+  animation: signal-bar-b 4.6s steps(1, end) infinite;
+}
+
+.signal-bar--c {
+  top: 71%;
+  background: linear-gradient(90deg, transparent 14%, rgb(var(--rim) / 62%) 46%, transparent 82%);
+  animation: signal-bar-c 4.6s steps(1, end) infinite;
+}
+
+.signal-reticle {
+  position: absolute;
+  width: clamp(14px, 2vw, 22px);
+  height: clamp(14px, 2vw, 22px);
+  border-color: rgb(var(--ivory) / 24%);
+  border-style: solid;
+  border-width: 0;
+}
+
+.signal-reticle--tl { top: clamp(14px, 2.6vw, 28px); left: clamp(14px, 2.6vw, 28px); border-top-width: 1px; border-left-width: 1px; }
+.signal-reticle--tr { top: clamp(14px, 2.6vw, 28px); right: clamp(14px, 2.6vw, 28px); border-top-width: 1px; border-right-width: 1px; }
+.signal-reticle--bl { bottom: clamp(14px, 2.6vw, 28px); left: clamp(14px, 2.6vw, 28px); border-bottom-width: 1px; border-left-width: 1px; }
+.signal-reticle--br { bottom: clamp(14px, 2.6vw, 28px); right: clamp(14px, 2.6vw, 28px); border-bottom-width: 1px; border-right-width: 1px; }
+
+/* Центральная сцена прямо поверх живого фона */
+.signal-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  width: 100%;
+  max-width: 44rem;
+}
+
+.signal-logo-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-bottom: clamp(1.1rem, 2.4vw, 1.75rem);
+  cursor: pointer;
+  user-select: none;
+}
+
+.signal-logo-halo {
+  position: absolute;
+  width: 168px;
+  height: 168px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(var(--rim) / 22%) 0%, rgb(var(--accent) / 9%) 42%, transparent 72%);
+  pointer-events: none;
+}
+
+.signal-logo-shell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: rgb(var(--ivory));
+  animation: signal-logo-glitch 4.6s steps(1, end) infinite;
+}
+
+.signal-logo-shell.is-bursting {
+  animation: signal-logo-burst 480ms steps(1, end) 1;
+}
+
+.signal-logo-core,
+.signal-logo-echo {
+  grid-area: 1 / 1;
+}
+
+.signal-logo-echo {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.signal-logo-echo--warm {
+  color: rgb(var(--rim));
+  animation: signal-echo-warm 4.6s steps(1, end) infinite;
+}
+
+.signal-logo-echo--cold {
+  color: rgb(var(--signal-cold));
+  animation: signal-echo-cold 4.6s steps(1, end) infinite;
+}
+
+.signal-logo-shell.is-bursting .signal-logo-echo--warm {
+  animation: signal-echo-warm-burst 480ms steps(1, end) 1;
+}
+
+.signal-logo-shell.is-bursting .signal-logo-echo--cold {
+  animation: signal-echo-cold-burst 480ms steps(1, end) 1;
+}
+
+/* Подпись сигнала */
+.signal-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0 0 0.7rem;
+  padding: 0.36rem 0.85rem;
+  border-radius: 999px;
+  border: 1px solid rgb(var(--rim) / 24%);
+  background: rgb(var(--bg-primary) / 48%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font: 600 clamp(0.64rem, 1.4vw, 0.72rem) / 1 var(--font-code);
+  letter-spacing: 0.14em;
+  color: rgb(var(--ivory) / 84%);
+  text-transform: uppercase;
+}
+
+.signal-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgb(var(--rim));
+  box-shadow: 0 0 10px rgb(var(--rim) / 85%);
+  animation: signal-dot-pulse 2.2s ease-in-out infinite;
+}
+
+.signal-sep {
+  opacity: 0.45;
+}
+
+.signal-freq {
+  color: rgb(var(--rim));
+  min-width: 10.5ch;
+  text-align: left;
+}
+
+/* Монументальная цифра 404 со срезами помех */
+.signal-code {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(4.7rem, 18.5vw, 12.2rem);
+  line-height: 0.94;
+  letter-spacing: -0.05em;
+  cursor: pointer;
+  user-select: none;
+  filter: drop-shadow(0 18px 42px rgb(0 0 0 / 55%));
+}
+
+.signal-code-base {
+  grid-area: 1 / 1;
+  background: linear-gradient(180deg, #ffffff 0%, rgb(var(--ivory) / 96%) 54%, rgb(var(--rim) / 88%) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: rgb(var(--ivory));
+  animation: signal-base-flicker 4.6s steps(1, end) infinite;
+}
+
+.signal-code-layer {
+  grid-area: 1 / 1;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.signal-code-layer--warm {
+  color: rgb(var(--rim) / 72%);
+  mix-blend-mode: screen;
+  text-shadow: 2px 0 12px rgb(var(--rim) / 52%);
+  animation: signal-slice-warm 4.6s steps(1, end) infinite;
+}
+
+.signal-code-layer--cold {
+  color: rgb(var(--signal-cold) / 66%);
+  mix-blend-mode: screen;
+  text-shadow: -2px 0 12px rgb(var(--signal-cold) / 48%);
+  animation: signal-slice-cold 4.6s steps(1, end) infinite;
+}
+
+.signal-code-layer--tear {
+  color: rgb(var(--ivory));
+  text-shadow: 0 0 14px rgb(var(--ivory) / 35%);
+  animation: signal-slice-tear 4.6s steps(1, end) infinite;
+}
+
+.signal-code.is-bursting .signal-code-base {
+  animation: signal-base-burst 480ms steps(1, end) 1;
+}
+
+.signal-code.is-bursting .signal-code-layer--warm {
+  animation: signal-slice-warm-burst 480ms steps(1, end) 1;
+}
+
+.signal-code.is-bursting .signal-code-layer--cold {
+  animation: signal-slice-cold-burst 480ms steps(1, end) 1;
+}
+
+.signal-code.is-bursting .signal-code-layer--tear {
+  animation: signal-slice-tear-burst 480ms steps(1, end) 1;
+}
+
+/* Тонкая линия-разделитель с точкой-резонатором */
+.signal-rule {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(21rem, 72vw);
+  height: 1px;
+  margin: clamp(1rem, 2.2vw, 1.45rem) 0 clamp(1.1rem, 2.4vw, 1.5rem);
+  background: linear-gradient(90deg, transparent, rgb(var(--ivory) / 28%) 30%, rgb(var(--rim) / 68%) 50%, rgb(var(--ivory) / 28%) 70%, transparent);
+}
+
+.signal-rule-node {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgb(var(--ivory));
+  box-shadow: 0 0 12px 2px rgb(var(--rim) / 72%);
+  animation: signal-dot-pulse 2.2s ease-in-out infinite reverse;
+}
+
+.signal-title {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: clamp(1.25rem, 2.8vw, 1.75rem);
+  letter-spacing: -0.025em;
+  color: rgb(var(--ivory));
+}
+
+.signal-copy {
+  margin: 0.55rem 0 0;
+  max-width: 42ch;
+  font-size: clamp(0.9rem, 1.7vw, 0.98rem);
+  line-height: 1.62;
+  color: rgb(var(--ivory) / 74%);
+  text-shadow: 0 2px 12px rgb(0 0 0 / 72%);
+}
+
+.signal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.65rem;
+  margin-top: clamp(1.4rem, 2.8vw, 1.9rem);
+}
+
+.signal-hint {
+  margin: 1.15rem 0 0;
+  font: 500 0.7rem / 1.4 var(--font-code);
+  letter-spacing: 0.06em;
+  color: rgb(var(--ivory) / 52%);
+  text-shadow: 0 2px 10px rgb(0 0 0 / 85%);
+}
+
+/* ==================== KEYFRAMES ПОМЕХ ==================== */
+
+@keyframes signal-scan-drift {
+  from { transform: translateY(0); }
+  to { transform: translateY(8px); }
+}
+
+@keyframes signal-sweep {
+  0%, 10% { transform: translateY(-24vh); opacity: 0; }
+  14% { opacity: 1; }
+  58% { opacity: 0.7; }
+  66%, 100% { transform: translateY(112vh); opacity: 0; }
+}
+
+@keyframes signal-grain-shift {
+  0%, 66%, 94%, 100% { opacity: 0.04; background-position: 0 0; }
+  69% { opacity: 0.11; background-position: -32px 18px; }
+  72% { opacity: 0.05; background-position: 24px -12px; }
+  82% { opacity: 0.13; background-position: -48px -22px; }
+  85% { opacity: 0.08; background-position: 36px 30px; }
+  88% { opacity: 0.12; background-position: -14px 42px; }
+}
+
+@keyframes signal-bar-a {
+  0%, 67%, 72%, 84%, 89%, 100% { opacity: 0; }
+  68% { opacity: 0.85; transform: translateX(-18px); }
+  85% { opacity: 0.95; transform: translateX(26px) scaleY(1.8); }
+  87% { opacity: 0.4; transform: translateX(-10px); }
+}
+
+@keyframes signal-bar-b {
+  0%, 79%, 84%, 88%, 92%, 100% { opacity: 0; }
+  81% { opacity: 0.9; transform: translateX(34px); }
+  82% { opacity: 0.5; transform: translateX(-22px); }
+  89% { opacity: 0.8; transform: translateX(14px); }
+}
+
+@keyframes signal-bar-c {
+  0%, 69%, 73%, 86%, 90%, 100% { opacity: 0; }
+  70% { opacity: 0.7; transform: translateX(20px); }
+  87% { opacity: 0.85; transform: translateX(-30px) scaleY(1.5); }
+}
+
+@keyframes signal-dot-pulse {
+  0%, 100% { opacity: 0.55; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+@keyframes signal-logo-glitch {
+  0%, 67%, 73%, 80%, 92%, 100% { transform: translate(0, 0); }
+  68% { transform: translate(-2px, 0); }
+  70% { transform: translate(1px, 0); }
+  82% { transform: translate(3px, -1px) skewX(-2deg); }
+  84% { transform: translate(-3px, 1px); }
+  87% { transform: translate(2px, 0); }
+  89% { transform: translate(-1px, 0); }
+}
+
+@keyframes signal-echo-warm {
+  0%, 67%, 73%, 80%, 92%, 100% { opacity: 0; transform: translate(0, 0); }
+  68% { opacity: 0.55; transform: translate(-4px, 0); clip-path: inset(10% 0 42% 0); }
+  82% { opacity: 0.72; transform: translate(-6px, 1px); clip-path: inset(28% 0 22% 0); }
+  85% { opacity: 0.55; transform: translate(5px, -1px); clip-path: inset(56% 0 12% 0); }
+  88% { opacity: 0.4; transform: translate(-3px, 0); clip-path: inset(18% 0 58% 0); }
+}
+
+@keyframes signal-echo-cold {
+  0%, 67%, 73%, 80%, 92%, 100% { opacity: 0; transform: translate(0, 0); }
+  69% { opacity: 0.5; transform: translate(4px, 0); clip-path: inset(52% 0 14% 0); }
+  83% { opacity: 0.68; transform: translate(6px, -1px); clip-path: inset(12% 0 54% 0); }
+  86% { opacity: 0.52; transform: translate(-5px, 1px); clip-path: inset(44% 0 26% 0); }
+  89% { opacity: 0.35; transform: translate(3px, 0); clip-path: inset(64% 0 10% 0); }
+}
+
+@keyframes signal-base-flicker {
+  0%, 67%, 72%, 80%, 91%, 100% { opacity: 1; transform: translate(0, 0) skewX(0); }
+  68% { opacity: 0.9; transform: translate(-2px, 0); }
+  81% { opacity: 0.86; transform: translate(3px, 0) skewX(-2deg); }
+  84% { opacity: 1; transform: translate(-2px, 0) skewX(1.2deg); }
+  86% { opacity: 0.74; }
+  88% { opacity: 0.96; transform: translate(1px, 0); }
+}
+
+@keyframes signal-slice-warm {
+  0%, 67%, 72%, 80%, 91%, 100% { opacity: 0; clip-path: inset(0 0 100% 0); transform: translate(0, 0); }
+  68% { opacity: 0.62; clip-path: inset(18% 0 68% 0); transform: translate(-7px, 0); }
+  70% { opacity: 0.45; clip-path: inset(69% 0 19% 0); transform: translate(5px, 0); }
+  81% { opacity: 0.68; clip-path: inset(20% 0 64% 0); transform: translate(-9px, -1px) skewX(-2.5deg); }
+  83% { opacity: 0.55; clip-path: inset(57% 0 29% 0); transform: translate(8px, 1px); }
+  85% { opacity: 0.6; clip-path: inset(9% 0 79% 0); transform: translate(-6px, 0); }
+  88% { opacity: 0.46; clip-path: inset(75% 0 13% 0); transform: translate(6px, 0); }
+}
+
+@keyframes signal-slice-cold {
+  0%, 67%, 72%, 80%, 91%, 100% { opacity: 0; clip-path: inset(0 0 100% 0); transform: translate(0, 0); }
+  69% { opacity: 0.58; clip-path: inset(50% 0 36% 0); transform: translate(7px, 0); }
+  82% { opacity: 0.64; clip-path: inset(62% 0 24% 0); transform: translate(9px, 1px) skewX(2deg); }
+  84% { opacity: 0.52; clip-path: inset(28% 0 60% 0); transform: translate(-8px, -1px); }
+  87% { opacity: 0.48; clip-path: inset(41% 0 47% 0); transform: translate(6px, 0); }
+}
+
+@keyframes signal-slice-tear {
+  0%, 68%, 71%, 81%, 89%, 100% { opacity: 0; clip-path: inset(0 0 100% 0); transform: translateX(0); }
+  69% { opacity: 0.92; clip-path: inset(40% 0 49% 0); transform: translateX(11px); }
+  83% { opacity: 0.95; clip-path: inset(47% 0 42% 0); transform: translateX(-14px); }
+  86% { opacity: 0.88; clip-path: inset(30% 0 62% 0); transform: translateX(12px); }
+}
+
+/* Мгновенная вспышка помех при клике/наведении */
+@keyframes signal-logo-burst {
+  0% { transform: translate(-3px, 0) skewX(-2.5deg); }
+  22% { transform: translate(3px, 1px) skewX(1.8deg); }
+  45% { transform: translate(-2px, -1px); }
+  70% { transform: translate(1px, 0); }
+  100% { transform: translate(0, 0); }
+}
+
+@keyframes signal-echo-warm-burst {
+  0% { opacity: 0.58; transform: translate(-6px, 0); clip-path: inset(16% 0 58% 0); }
+  30% { opacity: 0.5; transform: translate(5px, 0); clip-path: inset(56% 0 22% 0); }
+  60% { opacity: 0.35; transform: translate(-3px, 0); clip-path: inset(30% 0 54% 0); }
+  100% { opacity: 0; }
+}
+
+@keyframes signal-echo-cold-burst {
+  0% { opacity: 0.54; transform: translate(6px, 0); clip-path: inset(52% 0 28% 0); }
+  35% { opacity: 0.46; transform: translate(-5px, 0); clip-path: inset(18% 0 62% 0); }
+  65% { opacity: 0.3; transform: translate(3px, 0); clip-path: inset(64% 0 20% 0); }
+  100% { opacity: 0; }
+}
+
+@keyframes signal-base-burst {
+  0% { opacity: 0.88; transform: translate(3px, 0) skewX(-2deg); }
+  25% { opacity: 1; transform: translate(-3px, 0) skewX(1.5deg); }
+  50% { opacity: 0.84; transform: translate(2px, 0); }
+  75% { opacity: 0.96; transform: translate(-1px, 0); }
+  100% { opacity: 1; transform: translate(0, 0); }
+}
+
+@keyframes signal-slice-warm-burst {
+  0% { opacity: 0.65; clip-path: inset(18% 0 66% 0); transform: translate(-10px, 0); }
+  28% { opacity: 0.58; clip-path: inset(62% 0 24% 0); transform: translate(8px, 0); }
+  58% { opacity: 0.45; clip-path: inset(34% 0 54% 0); transform: translate(-6px, 0); }
+  100% { opacity: 0; }
+}
+
+@keyframes signal-slice-cold-burst {
+  0% { opacity: 0.6; clip-path: inset(52% 0 32% 0); transform: translate(10px, 0); }
+  32% { opacity: 0.54; clip-path: inset(22% 0 66% 0); transform: translate(-9px, 0); }
+  62% { opacity: 0.42; clip-path: inset(70% 0 18% 0); transform: translate(5px, 0); }
+  100% { opacity: 0; }
+}
+
+@keyframes signal-slice-tear-burst {
+  0% { opacity: 0.96; clip-path: inset(39% 0 50% 0); transform: translateX(-14px); }
+  36% { opacity: 0.92; clip-path: inset(54% 0 37% 0); transform: translateX(12px); }
+  68% { opacity: 0.72; clip-path: inset(25% 0 67% 0); transform: translateX(-7px); }
+  100% { opacity: 0; }
+}
+
+/* Отключение анимаций (и системное, и настройка сайта) */
+.signal-page[data-moving='false'] *,
+.signal-page[data-moving='false'] *::before,
+.signal-page[data-moving='false'] *::after {
+  animation: none !important;
+}
+
+.signal-page[data-moving='false'] :is(.signal-logo-echo, .signal-code-layer, .signal-bar, .signal-sweep) {
+  opacity: 0;
+}
+
+.signal-page[data-moving='false'] .signal-grain {
+  opacity: 0.03;
+}
+
+@media (max-width: 480px) {
+  .signal-logo-shell svg {
+    width: 62px;
+    height: 62px;
+  }
+
+  .signal-logo-halo {
+    width: 132px;
+    height: 132px;
+  }
+
+  .signal-actions {
+    width: 100%;
+    max-width: 18rem;
+    flex-direction: column;
+  }
+
+  .signal-hint {
+    display: none;
+  }
+}
