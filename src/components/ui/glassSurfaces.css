@@ -15,6 +15,25 @@
   background: linear-gradient(165deg, rgb(var(--bg-elevated) / 97%), rgb(var(--bg-secondary) / 96%));
 }
 .stellar-ui .ui-secondary { box-shadow: inset 0 1px rgb(var(--ivory) / 6%); }
+.stellar-ui .ui-input {
+  color-scheme: dark;
+  min-height: 2.65rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgb(var(--ivory) / 14%);
+  background: rgb(var(--bg-primary) / 92%);
+  padding: 0.55rem 0.875rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: rgb(var(--ivory));
+  transition: border-color 180ms ease, background 180ms ease;
+}
+.stellar-ui .ui-input::placeholder { color: rgb(var(--ivory) / 42%); }
+.stellar-ui .ui-input:hover { border-color: rgb(var(--ivory) / 24%); }
+.stellar-ui .ui-input:focus-visible {
+  outline: 2px solid rgb(var(--accent-light));
+  outline-offset: 2px;
+  border-color: rgb(var(--rim) / 60%);
+}
 .stellar-ui .ui-primary:focus-visible, .stellar-ui .focus-ring:focus-visible {
   outline: 2px solid rgb(var(--accent-light));
   outline-offset: 3px;
